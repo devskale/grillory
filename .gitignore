@@ -7,9 +7,10 @@ node_modules/
 .DS_Store
 *.log
 
-# env / local secrets — never commit
+# env / local secrets — never commit (the repo is public)
 .env
 .env.*
+!.env.example
 
 # pi project-scope MCP config (may contain tokens)
 .pi/

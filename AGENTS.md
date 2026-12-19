@@ -53,9 +53,11 @@ Publish geht auf **Staging** und heißt im Editor durchgehend „Send to staging
 | **Send to staging** | Caret-Button | Webhook an den Hook → Content-Commit (einer je Lauf) + Push nach GitHub → Build `BASE=/grillory-stage` → Deploy nach pi5 → `https://rokkasa.com/grillory-stage/` |
 | **Publish · go live** | schwarzes Widget unten links im Editor oder http://localhost:4398/ | Build `BASE=/grillory` aus dem **committeten** Stand → Deploy nach pi5 → `https://rokkasa.com/grillory/` |
 
-- **Login:** lokal `grillory/.env` mit `CARET_EDIT_PASSWORD=demo` — nur dieser Rechner, der
-  Server lauscht auf 127.0.0.1. Nie committen, nie auf einen Host kopieren; der gehostete
-  Editor bekommt ein eigenes Passwort + `CARET_SESSION_SECRET`.
+- **Login:** das lokale Editor-Passwort steht nur in `grillory/.env` (`CARET_EDIT_PASSWORD`, nicht
+  getrackt; Vorlage `.env.example`). Abruf: `cat grillory/.env`. Server lauscht auf 127.0.0.1. Nie
+  committen, nie auf einen Host kopieren; der gehostete Editor bekommt ein eigenes Passwort + `CARET_SESSION_SECRET`.
+  **Keine Credentials im Repo** (öffentlich): auch kein Demo-Wert in der Doku — steht er doch mal
+  drin, Wert wechseln und rausnehmen.
 - **Editierbar** ist alles mit `data-caret`-Marker (Hero, Abschnitts-Titel/Kicker, Kontakt)
   und automatisch der Markdown-Rumpf der Abschnitte (Absätze, Listen, H3). Studio
   (`/admin/cms`): Abschnitte anlegen / löschen / Reihenfolge (schreibt `order`).
