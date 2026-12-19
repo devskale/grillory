@@ -6,5 +6,5 @@ heroLead: "Hausordnungen"
 heroCta: "Kontakt"
 contactTitle: "Kontakt"
 contactLead: "Platzhalter: Kontaktweg und Erreichbarkeit folgen."
-metaDescription: "Grillory Hausverwaltung — Entwurf. Die Seitenbeschreibung folgt mit den Seitentexten."
+metaDescription: "Waldherr Hausverwaltung — Entwurf. Die Seitenbeschreibung folgt mit den Seitentexten."
 ---
