@@ -132,7 +132,7 @@ eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das L
 - Hausverwaltung: **seit 2001**, und zwar **ausschließlich für dieses Haus** — es gibt keine anderen Objekte.
   Texte dürfen also nicht wie eine Verwaltung klingen, die neue Mandate sucht (keine „Leistungen für Eigentümer“-Werbung).
 - Haus: **Grillgasse 22, 1110 Wien** (Postleitzahl laut Stadtmessungsamt Wien bestätigt).
-- **Zwei Geschoße, sieben Wohnungen:** Erdgeschoß 1, 2, 3; Obergeschoß 11, 12, 13, 14
+- **Eckhaus, zwei Geschoße, sieben Wohnungen:** Erdgeschoß 1, 2, 3; Obergeschoß 11, 12, 13, 14
   (`src/content/floors/`, angezeigt auf der Seite `/das-haus/`). Die Bleistiftzeichnung zeigt deshalb zwei Geschoße.
 - Kontakte: siehe `src/content/contacts/` — Hausverwaltung Stefan Waldherr (WhatsApp +43 664 2250390),
   Hausbetreuung Johann Waldherr. Im Haus nur **Restmüll- und Papiertonnen**.
