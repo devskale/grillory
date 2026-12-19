@@ -125,7 +125,8 @@ eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das L
 
 ## Verifizierte Fakten (vom Eigentümer genannt, 19.12.2026)
 
-- Hausverwaltung: **seit 2001** (Kopf, Einleitung der Leistungen, Seitenbeschreibung).
+- Hausverwaltung: **seit 2001**, und zwar **ausschließlich für dieses Haus** — es gibt keine anderen Objekte.
+  Texte dürfen also nicht wie eine Verwaltung klingen, die neue Mandate sucht (keine „Leistungen für Eigentümer“-Werbung).
 - Haus: **Grillgasse 22, 1110 Wien** (Postleitzahl laut Stadtmessungsamt Wien bestätigt).
 - Kontakte: siehe `src/content/contacts/` — Hausverwaltung Stefan Waldherr (WhatsApp +43 664 2250390),
   Hausbetreuung Johann Waldherr. Im Haus nur **Restmüll- und Papiertonnen**.
