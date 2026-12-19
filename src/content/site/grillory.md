@@ -1,8 +1,8 @@
 ---
 # Page copy for the one-pager (singleton `grillory`). DRAFT placeholders.
 heroKicker: "Hausverwaltung"
-heroTitle: "Grillory Hausverwaltung"
-heroLead: "Platzhalter: Hier steht der Einleitungstext — was Grillory für Eigentümerinnen, Eigentümer und Mieter tut."
+heroTitle: "Waldherr Hausverwaltung"
+heroLead: "Hausordnungen"
 heroCta: "Kontakt"
 contactTitle: "Kontakt"
 contactLead: "Platzhalter: Kontaktweg und Erreichbarkeit folgen."
