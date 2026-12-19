@@ -1,0 +1,34 @@
+---
+// Footer — brand + verified contact (only fields that are set). Legal links
+// are added once the Impressum/Datenschutz pages exist (no dead links).
+import { business } from '@data/site.js';
+import { withBase } from '@lib/withBase';
+
+const year = new Date().getFullYear();
+const addressLine = [business.address.street, [business.address.zip, business.address.city].filter(Boolean).join(' ')]
+  .filter(Boolean)
+  .join(', ');
+---
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-id">
+      <span class="brand-name">{business.name}</span>
+      <span class="brand-sub">{business.tagline}</span>
+    </div>
+
+    {
+      (business.email || addressLine) && (
+        <address class="footer-contact">
+          {business.email && <a href={`mailto:${business.email}`}>{business.email}</a>}
+          {addressLine && <span>{addressLine}</span>}
+        </address>
+      )
+    }
+
+    <div class="footer-meta">
+      <a href={withBase('/')}>Nach oben</a>
+      <span>© {year}{business.legalName ? ` ${business.legalName}` : ''}</span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,30 @@
+---
+// Nav — brand + in-page anchor links (passed in by the page, no JS, no burger).
+import { business } from '@data/site.js';
+import { withBase } from '@lib/withBase';
+
+interface Props {
+  links?: { id: string; label: string }[];
+}
+
+const { links = [] } = Astro.props;
+---
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href={withBase('/')}>
+      <span class="brand-name">{business.name}</span>
+      <span class="brand-sub">{business.tagline}</span>
+    </a>
+
+    {
+      links.length > 0 && (
+        <nav class="nav-links" aria-label="Seitenabschnitte">
+          {links.map((l) => (
+            <a href={`#${l.id}`}>{l.label}</a>
+          ))}
+        </nav>
+      )
+    }
+  </div>
+</header>

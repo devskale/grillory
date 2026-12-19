@@ -1,0 +1,20 @@
+# build output
+dist/
+# generated types
+.astro/
+
+node_modules/
+.DS_Store
+*.log
+
+# env / local secrets — never commit
+.env
+.env.*
+
+# pi project-scope MCP config (may contain tokens)
+.pi/
+
+# CaretCMS local state: drafts, dev password, revision history
+# (published content in src/content/ IS tracked)
+.caret/
+.caretcms/

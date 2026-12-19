@@ -1,0 +1,70 @@
+---
+// BaseLayout — shell for every page: <head>/SEO/fonts + draft notice + Nav +
+// Footer + <slot>. One place for the head (no per-page copies).
+// Canonical = astro `site` + base + page path — deterministic in dev and build.
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/geist-sans/400.css';
+import '@fontsource/geist-sans/500.css';
+import '@fontsource/geist-sans/600.css';
+import '@fontsource/geist-mono/400.css';
+import '@fontsource/geist-mono/500.css';
+import '@styles/global.css';
+import Nav from '@components/Nav.astro';
+import Footer from '@components/Footer.astro';
+import { business } from '@data/site.js';
+import { withBase } from '@lib/withBase';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Page path relative to the site (without base), e.g. '/' or '/impressum/'. */
+  path?: string;
+  /** In-page anchor links for the nav. */
+  nav?: { id: string; label: string }[];
+}
+
+const { title, description = business.tagline, path = '/', nav = [] } = Astro.props;
+
+const pathname = withBase(path);
+const canonical = Astro.site ? new URL(pathname, Astro.site).href : pathname;
+// Draft (business.draft) stays out of the index until the texts are final.
+const robots = business.draft ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+---
+
+<!doctype html>
+<html lang="de-AT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#f7f7f3" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:locale" content="de_AT" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Zum Inhalt springen</a>
+
+    {business.draft && <p class="draft-note">Entwurf — Texte sind Platzhalter, nicht zur Veröffentlichung</p>}
+
+    <Nav links={nav} />
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>

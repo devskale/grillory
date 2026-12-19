@@ -1,0 +1,4 @@
+# Own workspace root (www/ has a pnpm-workspace.yaml too — the nearest one wins).
+allowBuilds:
+  esbuild: true
+  sharp: true

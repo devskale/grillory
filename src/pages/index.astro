@@ -1,0 +1,107 @@
+---
+// One-pager: hero + content sections (src/content/sections/) + contact.
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { business } from '@data/site.js';
+
+const site = await getEntry('site', 'grillory');
+if (!site) throw new Error('src/content/site/grillory.md fehlt (Collection `site`).');
+
+const sections = (await getCollection('sections')).sort(
+  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
+);
+// render(entry) returns { Content, headings, … } — destructure, the component is NOT the return value.
+const blocks = await Promise.all(
+  sections.map(async (entry) => {
+    const { Content } = await render(entry);
+    return { entry, Content };
+  }),
+);
+
+// Nav anchors: one per section + contact.
+const contactTitle = site.data.contactTitle ?? 'Kontakt';
+const nav = [...sections.map((s) => ({ id: s.id, label: s.data.title })), { id: 'kontakt', label: contactTitle }];
+
+// Contact renders only verified fields (see src/data/site.js).
+const phone = business.phone && business.phoneHref ? { label: business.phone, href: `tel:${business.phoneHref}` } : null;
+const email = business.email ? { label: business.email, href: `mailto:${business.email}` } : null;
+const addressLine = [business.address.street, [business.address.zip, business.address.city].filter(Boolean).join(' ')]
+  .filter(Boolean)
+  .join(', ');
+const hasContact = Boolean(phone || email || addressLine);
+---
+
+<BaseLayout title={`${business.name} – ${business.tagline}`} description={site.data.metaDescription} nav={nav}>
+  <section class="hero">
+    <div class="container">
+      {site.data.heroKicker && (
+        <p class="kicker" data-caret="site::grillory::heroKicker">
+          {site.data.heroKicker}
+        </p>
+      )}
+      <h1 data-caret="site::grillory::heroTitle">{site.data.heroTitle}</h1>
+      {site.data.heroLead && (
+        <p class="lead" data-caret="site::grillory::heroLead">
+          {site.data.heroLead}
+        </p>
+      )}
+      {site.data.heroCta && (
+        <a class="btn btn--primary" href="#kontakt" data-caret="site::grillory::heroCta">
+          {site.data.heroCta}
+        </a>
+      )}
+    </div>
+  </section>
+
+  {
+    blocks.map(({ entry, Content }, i) => (
+      <section id={entry.id} class:list={['section', { 'section--soft': i % 2 === 1 }]}>
+        <div class="container">
+          <header class="section-head">
+            {entry.data.kicker && (
+              <p class="kicker" data-caret={`sections::${entry.id}::kicker`}>
+                {entry.data.kicker}
+              </p>
+            )}
+            <h2 data-caret={`sections::${entry.id}::title`}>{entry.data.title}</h2>
+          </header>
+          <div class="prose">
+            <Content />
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section id="kontakt" class="section section--accent">
+    <div class="container">
+      <header class="section-head">
+        <h2 data-caret="site::grillory::contactTitle">{contactTitle}</h2>
+        {site.data.contactLead && (
+          <p data-caret="site::grillory::contactLead">
+            {site.data.contactLead}
+          </p>
+        )}
+      </header>
+      {
+        hasContact ? (
+          <ul class="contact-list">
+            {phone && (
+              <li>
+                <a href={phone.href}>{phone.label}</a>
+              </li>
+            )}
+            {email && (
+              <li>
+                <a href={email.href}>{email.label}</a>
+              </li>
+            )}
+            {addressLine && <li>{addressLine}</li>}
+          </ul>
+        ) : (
+          <p class="contact-pending">Kontaktangaben folgen.</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
