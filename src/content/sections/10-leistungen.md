@@ -4,7 +4,7 @@ kicker: "Seit 2001, ausschließlich für dieses Haus"
 order: 10
 ---
 
-Die Hausverwaltung besteht seit 2001. Sie betreut das Haus in allen administrativen, kaufmännischen und technischen Angelegenheiten und hält die Eigentümerinnen und Eigentümer am Laufenden.
+Die Hausverwaltung besteht seit 2001 und betreut ausschließlich dieses Haus. Sie erledigt alle administrativen, kaufmännischen und technischen Angelegenheiten rund um die Liegenschaft und hält die Eigentümerinnen und Eigentümer am Laufenden.
 
 - **Mietverträge:** Abschluss und Vergebührung, Übergaben und Rückgaben mit Protokoll, Überwachung der Vertragsfristen
 - **Mieten und Betriebskosten:** Vorschreibung und Einhebung, Indexanpassungen, Kautionsverwaltung, Mahnwesen
