@@ -30,7 +30,9 @@ pnpm build          # → dist/  (dist/ WIRD unter /grillory/ ausgeliefert)
 pnpm preview        # Build lokal ausliefern: http://localhost:4321/grillory/
 pnpm deploy stage   # Staging von Hand deployen (analog live;  --dry = ohne Upload)
 pnpm check         # Build + Seiten-Checks (ein H1, Titel, Links, Anker, Marker, Präfix)
-pnpm page /hausordnung/ [--outline] [--source local|staging|live]   # gerenderte Seite lesen
+pnpm page /hausordnung/ [--outline] [--json] [--source local|staging|live]   # gerenderte Seite lesen
+pnpm changes       # wo steht Inhalt: Editor-Entwürfe (+Diff), uncommittete Dateien, Staging/Live
+pnpm content …     # Quelle lesen/editieren: list · show · get · set · body · new (mit Schutz)
 BASE= pnpm build    # Root-Build (falls die Seite je auf eine eigene Domain wandert)
 ```
 
@@ -135,21 +137,23 @@ echten Daten. Die aktuellen Texte sind Platzhalter.
 **A — Editor (CaretCMS).** `pnpm dev:cms` → `/admin` → Text anklicken → Save → „Send to staging“
 → „Publish · go live“. Für alle, die am Bildschirm schreiben.
 
-**B — Agentisch.** Der Agent liest, editiert und prüft direkt an den Dateien:
+**B — Agentisch.** Der Agent liest, editiert und prüft direkt an den Dateien, mit diesen Befehlen:
 
-1. **Lesen:** Quelle in `src/content/**`; gerendert per `pnpm page /hausordnung/ --outline`
-   (Titel, Beschreibung, Gliederung, Wortzahl) oder ohne `--outline` für den ganzen Text.
-   Ohne `--source` nimmt der Befehl den laufenden Editor, sonst Staging.
-2. **Editieren:** Markdown-Dateien. Frontmatter-Schema steht in `src/content.config.ts`.
-   - Werte mit `: ` oder `#` **in Anführungszeichen** (sonst bricht YAML).
-   - Keine einzelnen `*` im Fließtext (Markdown liest sie als Kursivierung).
-   - Verweise zwischen Seiten in Markdown als **relative Links mit Trailingslash** schreiben
-     (`[Müllordnung](muellordnung/)` in der Hausordnung) — sie funktionieren unter jedem Base.
-     Astro lässt Markdown-Links unverändert; `pnpm check` löst sie vom Seitenverzeichnis aus auf.
-3. **Prüfen:** `pnpm check` (Build + strukturelle Checks am gerenderten `dist/`) → `pnpm page …`
-   lesen → `pnpm deploy stage` → Staging-URL ansehen.
-4. **Committen** mit expliziten Pfaden. **Live nur auf Ansage** (`pnpm deploy live` oder
-   „Publish · go live“).
+1. **Stand:** `pnpm changes` — welche Entwürfe im Editor offen sind (mit Alt/Neu), welche Dateien
+   uncommittet sind, ob Staging = HEAD ist. Vor jedem Editieren: ein offener Entwurf am selben
+   Eintrag heißt, die Datei nicht anfassen (`pnpm content …` verweigert das ohne `--force`).
+2. **Lesen:** `pnpm content list` (alle Einträge) · `pnpm content show docs/hausordnung` (Quelle
+   und URLs) · `pnpm page /hausordnung/ --outline` (gerendert: Titel, Beschreibung, Gliederung,
+   Wortzahl; `--json` für maschinell, `--source staging|live` für die Quelle).
+3. **Editieren:** `pnpm content set docs/hausordnung kicker "…"` (ein Frontmatter-Feld,
+   YAML-sicher) · `pnpm content body docs/hausordnung --set --stdin` oder `--append` ·
+   `pnpm content new docs <slug> --title "…" --parent hausordnung`. Die Skripte quoten Werte
+   selbst, schreiben erst nach erfolgreichem Parse-Check und prüfen `parent`. Wer von Hand
+   editiert, beachtet die drei Regeln unter „Editieren“ unten.
+4. **Prüfen:** `pnpm check` (Build + strukturelle Checks am gerenderten `dist/`) → `pnpm page …`
+   lesen → `pnpm deploy stage` (oder ein „Send to staging“ im Editor) → Staging-URL ansehen.
+5. **Committen** mit expliziten Pfaden (oder den Hook committen lassen). **Live nur auf Ansage**
+   (`pnpm deploy live` oder „Publish · go live“).
 
 Zusammenspiel A ↔ B:
 

@@ -5,6 +5,7 @@
 //   pnpm page /hausordnung/                  → local editor server if it runs, else staging
 //   pnpm page /hausordnung/ --source live    → local | staging | live
 //   pnpm page / --outline                    → outline only
+//   pnpm page / --json                       → machine-readable (title, description, outline, text, words)
 //
 // Paths are site-relative (without base); the base is added per source.
 import { dirname, join } from 'node:path';
@@ -18,6 +19,7 @@ const args = process.argv.slice(2);
 const path = args.find((a) => !a.startsWith('--')) ?? '/';
 const source = args.includes('--source') ? args[args.indexOf('--source') + 1] : null;
 const outlineOnly = args.includes('--outline');
+const jsonOut = args.includes('--json');
 
 const ENTITIES = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', szlig: 'ß',
@@ -101,6 +103,10 @@ if (!hit) {
 }
 
 const page = analyze(hit.html);
+if (jsonOut) {
+  console.log(JSON.stringify({ source: used, url: hit.url, ...page }, null, 2));
+  process.exit(0);
+}
 console.log(`Quelle:       ${used}  ${hit.url}`);
 console.log(`Titel:        ${page.title}`);
 console.log(`Beschreibung: ${page.description}`);
