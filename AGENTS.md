@@ -206,10 +206,15 @@ public/                 ← favicon.svg, Caret-Uploads (public/uploads/)
   Template per `withBase('/…')` — nie hardcoded (sonst 404 unter dem Präfix).
 - **`render(entry)`** gibt `{ Content, headings, … }` zurück — destrukturieren, das Component
   ist NICHT der Rückgabewert (sonst `NoMatchingRenderer`).
+- **Eingebettete Inhalte nur nach Klick:** Der Stadtplan Wien (in der Müllordnung) lädt
+  Statistik der Stadt Wien. Er steht daher in `<details class="map">` mit lazy iframe — erst der
+  Klick auf „Karte laden“ lädt ihn, ohne JavaScript. Gleiches Muster für jeden weiteren Drittanbieter.
 - **Widget-CSS/JS**: `LiveWidgetPanel` wird nur gerendert, wenn der Hook konfiguriert ist
   (dev + CARET_EDIT) — ein bloß importiertes, nicht gerendertes Component lässt weder CSS
   noch Script in die Seite.
 - **Entwurf-Modus**: `business.draft = true` → `noindex, follow` + gelber Entwurf-Hinweis.
+- **Datenschutzerklärung vor Live:** Eingebetteter Stadtplan (Stadt Wien, Siteimprove-Statistik,
+  erst nach Klick) muss dort genannt werden.
 - **Rechtliches vor Live**: Impressum (§ 5 ECG) + Datenschutzerklärung (DSGVO) als eigene
   Seiten (LegalLayout-Muster aus `../baumschneider/`), Footer-Links erst dann. Außerdem
   `@astrojs/sitemap`, og:image 1200×630, favicon.ico + apple-touch-icon.

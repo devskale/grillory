@@ -449,6 +449,42 @@ ol {
   font-size: 0.9rem;
 }
 
+/* Embedded map (Stadtplan Wien): click-to-load via <details> — the lazy iframe
+   only loads once the summary is opened, so nothing third-party loads on page view. */
+.prose .map {
+  margin: 1.5em 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+.prose .map > summary {
+  padding: 0.9rem 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.prose .map[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+.prose .map-note {
+  margin: 0;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+.prose .map iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 0;
+}
+@media (max-width: 600px) {
+  .prose .map iframe {
+    aspect-ratio: 4 / 5;
+  }
+}
+
 /* Home: the document pages as a list */
 .doc-list {
   display: grid;
