@@ -50,7 +50,7 @@ Publish geht auf **Staging** und heißt im Editor durchgehend „Send to staging
 | Schritt | Wo | Was passiert |
 |---|---|---|
 | Save | Editor | persönlicher Entwurf (nur dieser Browser), liegt in `.caret/drafts/` |
-| **Send to staging** | Caret-Button | Webhook an den Hook → Content-Commit (einer je Lauf) → Build `BASE=/grillory-stage` → Deploy nach pi5 → `https://rokkasa.com/grillory-stage/` |
+| **Send to staging** | Caret-Button | Webhook an den Hook → Content-Commit (einer je Lauf) + Push nach GitHub → Build `BASE=/grillory-stage` → Deploy nach pi5 → `https://rokkasa.com/grillory-stage/` |
 | **Publish · go live** | schwarzes Widget unten links im Editor oder http://localhost:4398/ | Build `BASE=/grillory` aus dem **committeten** Stand → Deploy nach pi5 → `https://rokkasa.com/grillory/` |
 
 - **Login:** lokal `grillory/.env` mit `CARET_EDIT_PASSWORD=demo` — nur dieser Rechner, der
@@ -69,6 +69,8 @@ Publish geht auf **Staging** und heißt im Editor durchgehend „Send to staging
   rsync nach pi5, atomarer Swap über `/tmp`, Rechte `a+rX` (rsync -a übernimmt sonst die 700
   des mktemp-Quellordners → nginx 403). `live` verlangt einen sauberen Tree.
 - **Rollback:** `git revert <Content-Commit>` + „Publish · go live".
+- **GitHub:** privates Repo `devskale/grillory` (`origin`), wie baumschneider. Content-Commits des Hooks
+  pusht der Hook selbst; Code-Commits pusht, wer sie macht (`git push`).
 - **pi5 einmalig eingerichtet:** `/var/www/html/grillory{,-stage}` (root, 755); nginx braucht
   nichts (`location /`). `Disallow: /grillory/` + `/grillory-stage/` stehen in
   `/var/www/rokkasa-robots.txt` (Backup `/root/rokkasa-robots.txt.bak-20261219`).
