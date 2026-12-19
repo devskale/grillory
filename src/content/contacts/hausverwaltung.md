@@ -7,4 +7,5 @@ city: "Frauenkirchen"
 email: "verwaltung@rokkasa.com"
 whatsapp: "+43 664 2250390"
 order: 10
+email2: "sw@rokkasa.com"
 ---
