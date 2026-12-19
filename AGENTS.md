@@ -109,13 +109,18 @@ identisch mit npm 0.7.2 (dort nur `export` an einer Testfunktion, Doku, Repo-Hoo
 |-----|-------|--------|
 | Hero, Kontakt-Aufforderung, Meta-Description | `src/content/site/grillory.md` | Frontmatter-Felder (Schema in `src/content.config.ts`) |
 | **Seitenabschnitte** (Leistungen, Über uns, …) | `src/content/sections/*.md` | Frontmatter `title` / `kicker` / `order`, Rumpf = Markdown |
-| Kontakt + Firmendaten | `src/data/site.js` | `business.phone` / `email` / `address` / `legalName` — **nur verifizierte Daten** |
+| **Kontakte** (Hausverwaltung, Hausbetreuung …) | `src/content/contacts/*.md` | eine Datei je Funktion: `role`, `name`, `street`/`zip`/`city`, `email`, `phone`, `whatsapp`, `note`, `order` — **nur verifizierte Daten**; leere Felder werden nicht gerendert |
+| Brand, Entwurf-Flag, Firmierung | `src/data/site.js` | `name`, `tagline`, `draft`, `legalName` (Impressum) — keine Kontaktdaten mehr |
 
 Neuer Abschnitt = neue `.md` in `src/content/sections/` (oder im Studio anlegen). Die Nav
 holt ihre Anker automatisch aus den Abschnitten.
 
 **Nichts erfinden:** leere Kontaktfelder werden nicht gerendert, JSON-LD gibt es erst mit
-echten Daten. Die aktuellen Texte sind Platzhalter.
+echten Daten. Abschnitttexte der Startseite sind noch Platzhalter.
+
+**Beschriftungen außerhalb editierbarer Elemente:** Was im Editor anklickbar ist
+(`data-caret`), enthält nur den Feldwert. Feste Vorgänger wie „E-Mail“, „WhatsApp“ stehen in einem
+eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das Label mit im Feld.
 
 ## Eigene Seiten: Hausordnung + Anhänge
 
@@ -185,6 +190,7 @@ src/
   content/site/grillory.md   ← Seiten-Texte
   content/sections/*.md      ← Abschnitte der Startseite
   content/docs/*.md          ← Hausordnung + Anhänge (eine Datei = eine Seite)
+  content/contacts/*.md      ← Kontakte: Hausverwaltung, Hausbetreuung (eine Datei je Funktion)
   content.config.ts     ← Schemas der Collections
   data/site.js          ← Brand, draft-Flag, Kontaktdaten
   lib/withBase.ts      ← JEDER root-absolute Pfad läuft hier durch

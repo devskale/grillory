@@ -29,8 +29,9 @@ const FIELDS = {
   site: ['heroKicker', 'heroTitle', 'heroLead', 'heroCta', 'contactTitle', 'contactLead', 'docsTitle', 'docsLead', 'metaDescription'],
   sections: ['title', 'kicker', 'order'],
   docs: ['title', 'kicker', 'description', 'parent', 'order'],
+  contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],
 };
-const REQUIRED = { site: [], sections: ['title'], docs: ['title'] };
+const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'] };
 const NUMERIC = new Set(['order']);
 const BASE = (process.env.BASE ?? '/grillory').replace(/\/+$/, '');
 const ORIGINS = { editor: 'http://localhost:4321', staging: 'https://rokkasa.com/grillory-stage', live: 'https://rokkasa.com' + BASE };
@@ -154,6 +155,7 @@ function pagePath(collection, id, data) {
     return parent ? `/${parent}/${id}/` : `/${id}/`;
   }
   if (collection === 'sections') return `/#${id}`;
+  if (collection === 'contacts') return '/#kontakt';
   return '/';
 }
 
@@ -236,7 +238,7 @@ if (cmd === 'list') {
       rows.push({
         collection,
         id,
-        title: String(data.title ?? data.heroTitle ?? '—'),
+        title: String(data.title ?? data.heroTitle ?? data.role ?? '—'),
         parent: data.parent ? String(data.parent) : '',
         order: data.order ?? '',
         words: words(bodyText(rest)),

@@ -272,22 +272,52 @@ ol {
 .section--accent p {
   color: color-mix(in srgb, var(--on-accent) 85%, transparent);
 }
-.contact-list {
+.contact-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.75rem;
-  font-size: clamp(1.15rem, 2.2vw, 1.5rem);
-  font-family: var(--font-display);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
 }
-.contact-list a {
+.contact-card {
+  padding: 1.25rem 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--on-accent) 30%, transparent);
+  border-radius: var(--radius);
+}
+.contact-card p {
+  margin: 0 0 0.35rem;
+  color: var(--on-accent);
+}
+.contact-card .kicker {
+  margin-bottom: 0.5rem;
+}
+.contact-name {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+.contact-address,
+.contact-note {
+  font-size: 0.95rem;
+  color: color-mix(in srgb, var(--on-accent) 85%, transparent);
+}
+.contact-card a {
   color: var(--on-accent);
   text-decoration: none;
   border-bottom: 1px solid color-mix(in srgb, var(--on-accent) 40%, transparent);
 }
-.contact-list a:hover {
+.contact-card a:hover {
   border-bottom-color: var(--on-accent);
+}
+/* Label before a link (E-Mail, Telefon, WhatsApp) — outside the editable element on purpose */
+.contact-label {
+  margin-right: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--on-accent) 80%, transparent);
 }
 
 /* ---------- Footer ---------- */

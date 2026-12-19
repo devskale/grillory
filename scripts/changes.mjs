@@ -122,6 +122,17 @@ function uncommitted() {
 
 // ── report ──
 const head = git('rev-parse', '--short', 'HEAD');
+// Staging deploys content: compare the deployed commit with HEAD on content paths only —
+// code commits after the last deploy do not change what is on staging.
+const contentDiffers = (sha) => {
+  if (!sha) return false;
+  try {
+    execFileSync('git', ['diff', '--quiet', sha, 'HEAD', '--', 'src/content', 'public/uploads']);
+    return false;
+  } catch {
+    return true;
+  }
+};
 const hook = await hookStatus();
 const last = (k) => hook?.last?.[k] ?? null;
 const report = {
@@ -137,13 +148,13 @@ const stagingVsHead = !report.staging
   ? 'noch nie deployt'
   : !report.staging.commit
     ? 'Deploy ohne eigenen Commit'
-    : report.staging.commit === head
-      ? '= HEAD'
-      : `≠ HEAD (Staging ${report.staging.commit}, HEAD ${head})`;
+    : contentDiffers(report.staging.commit)
+      ? `≠ HEAD (Inhalt geändert seit Staging-Stand ${report.staging.commit})`
+      : '= HEAD (Inhalt)';
 const summary = [];
 if (report.drafts.length) summary.push(`${report.drafts.length} Entwurf${report.drafts.length > 1 ? 'e' : ''} wartet auf „Send to staging“`);
 if (report.uncommitted.length) summary.push(`${report.uncommitted.length} Dateiänderung${report.uncommitted.length > 1 ? 'en' : ''} noch nicht auf Staging — pnpm deploy stage`);
-if (report.staging && stagingVsHead !== '= HEAD') summary.push(`Staging ist nicht auf HEAD-Stand`);
+if (report.staging && !stagingVsHead.startsWith('= HEAD')) summary.push('Staging ist nicht auf dem Inhalt-Stand von HEAD — pnpm deploy stage');
 if (!summary.length && report.staging) summary.push('Staging = HEAD, keine Entwürfe, keine offenen Dateien');
 report.summary = summary.join(' · ');
 

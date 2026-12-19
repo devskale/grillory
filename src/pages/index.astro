@@ -5,6 +5,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import { business } from '@data/site.js';
 import { getDocs, getSite, buildNav } from '@lib/content';
 import { withBase } from '@lib/withBase';
+import { cleanText } from '@lib/clean';
 
 const site = await getSite();
 
@@ -27,13 +28,10 @@ const nav = await buildNav({
   contact: contactTitle,
 });
 
-// Contact renders only verified fields (see src/data/site.js).
-const phone = business.phone && business.phoneHref ? { label: business.phone, href: `tel:${business.phoneHref}` } : null;
-const email = business.email ? { label: business.email, href: `mailto:${business.email}` } : null;
-const addressLine = [business.address.street, [business.address.zip, business.address.city].filter(Boolean).join(' ')]
-  .filter(Boolean)
-  .join(', ');
-const hasContact = Boolean(phone || email || addressLine);
+// Contacts (Hausverwaltung, Hausbetreuung …) live in src/content/contacts/ — one file per role.
+const contacts = (await getCollection('contacts')).sort(
+  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
+);
 ---
 
 <BaseLayout title={`${business.name} – ${business.tagline}`} description={site.data.metaDescription} nav={nav}>
@@ -129,19 +127,74 @@ const hasContact = Boolean(phone || email || addressLine);
         )}
       </header>
       {
-        hasContact ? (
-          <ul class="contact-list">
-            {phone && (
-              <li>
-                <a href={phone.href}>{phone.label}</a>
+        contacts.length > 0 ? (
+          <ul class="contact-grid">
+            {contacts.map((c) => (
+              <li class="contact-card">
+                <p class="kicker" data-caret={`contacts::${c.id}::role`}>
+                  {c.data.role}
+                </p>
+                {c.data.name && (
+                  <p class="contact-name" data-caret={`contacts::${c.id}::name`}>
+                    {c.data.name}
+                  </p>
+                )}
+                {(c.data.street || c.data.zip || c.data.city) && (
+                  <p class="contact-address">
+                    {c.data.street && (
+                      <span data-caret={`contacts::${c.id}::street`}>
+                        {c.data.street}
+                        <br />
+                      </span>
+                    )}
+                    {c.data.zip && (
+                      <span data-caret={`contacts::${c.id}::zip`}>
+                        {c.data.zip}{' '}
+                      </span>
+                    )}
+                    {c.data.city && (
+                      <span data-caret={`contacts::${c.id}::city`}>
+                        {c.data.city}
+                      </span>
+                    )}
+                  </p>
+                )}
+                {c.data.email && (
+                  <p>
+                    <span class="contact-label">E-Mail</span>
+                    <a href={`mailto:${cleanText(c.data.email)}`} data-caret={`contacts::${c.id}::email`}>
+                      {c.data.email}
+                    </a>
+                  </p>
+                )}
+                {c.data.phone && (
+                  <p>
+                    <span class="contact-label">Telefon</span>
+                    <a href={`tel:${cleanText(c.data.phoneHref ?? c.data.phone)}`} data-caret={`contacts::${c.id}::phone`}>
+                      {c.data.phone}
+                    </a>
+                  </p>
+                )}
+                {c.data.whatsapp && (
+                  <p>
+                    <span class="contact-label">WhatsApp</span>
+                    <a
+                      href={`https://wa.me/${cleanText(c.data.whatsapp).replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-caret={`contacts::${c.id}::whatsapp`}
+                    >
+                      {c.data.whatsapp}
+                    </a>
+                  </p>
+                )}
+                {c.data.note && (
+                  <p class="contact-note" data-caret={`contacts::${c.id}::note`}>
+                    {c.data.note}
+                  </p>
+                )}
               </li>
-            )}
-            {email && (
-              <li>
-                <a href={email.href}>{email.label}</a>
-              </li>
-            )}
-            {addressLine && <li>{addressLine}</li>}
+            ))}
           </ul>
         ) : (
           <p class="contact-pending">Kontaktangaben folgen.</p>

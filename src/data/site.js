@@ -1,6 +1,6 @@
 // src/data/site.js — global config for Grillory (Hausverwaltung).
-// Holds ONLY what belongs in code: brand, draft flag, verified contact/company
-// data. All page copy (hero, sections) lives in src/content/ — that is where
+// Holds ONLY what belongs in code: brand and draft flag. Contacts live in
+// src/content/contacts/, texts in src/content/. All page copy (hero, sections) lives in src/content/ — that is where
 // the Hausverwaltung texts go.
 //
 // STATUS 2026-12-19: DRAFT. Contact/company fields are intentionally EMPTY
@@ -15,10 +15,6 @@ export const business = {
   // (see AGENTS.md "Vor Go-Live").
   draft: true,
 
-  // ── Contact — enter only verified data (WKO/Firmenbuch) ──
-  phone: '', // display, e.g. '+43 676 000 0000'
-  phoneHref: '', // tel: target, e.g. '+436760000000'
-  email: '',
-  address: { street: '', zip: '', city: '' },
+  // Contact data (Hausverwaltung, Hausbetreuung …) lives in src/content/contacts/.
   legalName: '', // legal entity per WKO/Firmenbuch (Impressum)
 };

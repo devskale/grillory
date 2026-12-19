@@ -47,4 +47,23 @@ const docs = defineCollection({
   }),
 });
 
-export const collections = { site, sections, docs };
+// Contacts for the contact block and footer — one file per role (Hausverwaltung,
+// Hausbetreuung …). Only verified data; empty fields are not rendered.
+const contacts = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/contacts' }),
+  schema: z.object({
+    role: z.string(),
+    name: z.string().optional(),
+    street: z.string().optional(),
+    zip: z.string().optional(),
+    city: z.string().optional(),
+    email: z.string().optional(),
+    phone: z.string().optional(),
+    phoneHref: z.string().optional(),
+    whatsapp: z.string().optional(), // shown as a wa.me link
+    note: z.string().optional(),
+    order: z.number().default(99),
+  }),
+});
+
+export const collections = { site, sections, docs, contacts };

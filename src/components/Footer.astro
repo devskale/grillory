@@ -1,13 +1,15 @@
 ---
-// Footer — brand + verified contact (only fields that are set). Legal links
+// Footer — brand + the contacts from src/content/contacts/ (compact). Legal links
 // are added once the Impressum/Datenschutz pages exist (no dead links).
+import { getCollection } from 'astro:content';
 import { business } from '@data/site.js';
 import { withBase } from '@lib/withBase';
+import { cleanText } from '@lib/clean';
 
 const year = new Date().getFullYear();
-const addressLine = [business.address.street, [business.address.zip, business.address.city].filter(Boolean).join(' ')]
-  .filter(Boolean)
-  .join(', ');
+const contacts = (await getCollection('contacts')).sort(
+  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
+);
 ---
 
 <footer class="footer">
@@ -18,10 +20,20 @@ const addressLine = [business.address.street, [business.address.zip, business.ad
     </div>
 
     {
-      (business.email || addressLine) && (
+      contacts.length > 0 && (
         <address class="footer-contact">
-          {business.email && <a href={`mailto:${business.email}`}>{business.email}</a>}
-          {addressLine && <span>{addressLine}</span>}
+          {contacts.map((c) => (
+            <span>
+              {c.data.role}
+              {c.data.name && `: ${c.data.name}`}
+              {c.data.email && (
+                <>
+                  {' · '}
+                  <a href={`mailto:${cleanText(c.data.email)}`}>{c.data.email}</a>
+                </>
+              )}
+            </span>
+          ))}
         </address>
       )
     }

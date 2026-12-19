@@ -31,6 +31,7 @@ const CONTENT_PATHS = ['src/content', 'public/uploads'];
 const STATE_DIR = join(root, '.hook');
 const PID_FILE = join(STATE_DIR, 'hook.pid');
 const LOG_FILE = join(STATE_DIR, 'hook.log');
+const STATE_FILE = join(STATE_DIR, 'state.json'); // survives restarts → pnpm changes
 
 const token = readDotEnv(join(root, '.env')).PUBLISH_HOOK_TOKEN ?? '';
 const mode = process.argv[2] ?? '--start';
@@ -100,6 +101,11 @@ let pending = 0;
 let activeJob = null;
 /** @type {Record<string, any>} */
 const last = { stage: null, live: null };
+// Restore the last runs of a previous daemon so status stays truthful across restarts.
+try {
+  const saved = JSON.parse(readFileSync(STATE_FILE, 'utf8'));
+  if (saved && typeof saved === 'object') Object.assign(last, saved);
+} catch {}
 
 async function runJob(kind) {
   const started = Date.now();
@@ -117,6 +123,10 @@ async function runJob(kind) {
   }
   rec.secs = Math.round((Date.now() - started) / 1000);
   last[kind] = rec;
+  try {
+    mkdirSync(STATE_DIR, { recursive: true });
+    writeFileSync(STATE_FILE, JSON.stringify(last, null, 1));
+  } catch {}
   log(`job ${kind} ${rec.ok ? 'ok' : 'FAIL'} (${rec.secs}s)${rec.error ? `\n${rec.error}` : ''}`);
   activeJob = null;
 }
