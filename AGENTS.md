@@ -109,7 +109,7 @@ identisch mit npm 0.7.2 (dort nur `export` an einer Testfunktion, Doku, Repo-Hoo
 |-----|-------|--------|
 | Hero, Kontakt-Aufforderung, Meta-Description | `src/content/site/grillory.md` | Frontmatter-Felder (Schema in `src/content.config.ts`) |
 | **Seitenabschnitte** (Leistungen, Über uns, …) | `src/content/sections/*.md` | Frontmatter `title` / `kicker` / `order`, Rumpf = Markdown |
-| **Kontakte** (Hausverwaltung, Hausbetreuung …) | `src/content/contacts/*.md` | eine Datei je Funktion: `role`, `name`, `street`/`zip`/`city`, `email`, `phone`, `whatsapp`, `note`, `order` — **nur verifizierte Daten**; leere Felder werden nicht gerendert |
+| **Kontakte** (Hausverwaltung, Hausbetreuung …) | `src/content/contacts/*.md` | eine Datei je Funktion: `role`, `name`, `street`/`zip`/`city`, `email`, `email2`, `phone`, `whatsapp`, `note`, `order` — **nur verifizierte Daten**; leere Felder werden nicht gerendert |
 | Brand, Entwurf-Flag, Firmierung | `src/data/site.js` | `name`, `tagline`, `draft`, `legalName` (Impressum) — keine Kontaktdaten mehr |
 
 Neuer Abschnitt = neue `.md` in `src/content/sections/` (oder im Studio anlegen). Die Nav

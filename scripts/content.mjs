@@ -29,7 +29,7 @@ const FIELDS = {
   site: ['heroKicker', 'heroTitle', 'heroLead', 'heroCta', 'contactTitle', 'contactLead', 'docsTitle', 'docsLead', 'metaDescription'],
   sections: ['title', 'kicker', 'order'],
   docs: ['title', 'kicker', 'description', 'parent', 'order'],
-  contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],
+  contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'email2', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],
 };
 const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'] };
 const NUMERIC = new Set(['order']);

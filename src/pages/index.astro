@@ -167,6 +167,14 @@ const contacts = (await getCollection('contacts')).sort(
                     </a>
                   </p>
                 )}
+                {c.data.email2 && (
+                  <p>
+                    <span class="contact-label" aria-hidden="true"></span>
+                    <a href={`mailto:${cleanText(c.data.email2)}`} data-caret={`contacts::${c.id}::email2`}>
+                      {c.data.email2}
+                    </a>
+                  </p>
+                )}
                 {c.data.phone && (
                   <p>
                     <span class="contact-label">Telefon</span>

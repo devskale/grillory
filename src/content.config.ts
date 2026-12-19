@@ -58,6 +58,7 @@ const contacts = defineCollection({
     zip: z.string().optional(),
     city: z.string().optional(),
     email: z.string().optional(),
+    email2: z.string().optional(), // a second address, shown under the first
     phone: z.string().optional(),
     phoneHref: z.string().optional(),
     whatsapp: z.string().optional(), // shown as a wa.me link
