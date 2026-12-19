@@ -39,7 +39,9 @@ Auch tagsüber sind Geräusche zu vermeiden, die andere stören: Türen zuschlag
 
 ## 4. Müll
 
-Hausmüll ist zu trennen und in die passende Tonne zu geben. Sperrmüll gehört nicht neben die Tonnen und nicht ins Stiegenhaus. Müllsäcke dürfen nicht in der Wohnung, im Stiegenhaus oder im Gang gelagert werden. Die genauen Regeln stehen in der Müllordnung als Anhang zu dieser Hausordnung.
+Hausmüll ist zu trennen und in die passende Tonne zu geben. Sperrmüll gehört nicht neben die Tonnen und nicht ins Stiegenhaus. Müllsäcke dürfen nicht in der Wohnung, im Stiegenhaus oder im Gang gelagert werden.
+
+**Anhang: [Müllordnung](muellordnung/)** — welche Tonne wofür, Sperrmüll, Abholung und was nicht in die Tonnen gehört.
 
 ## 5. WC und Wasser
 
@@ -62,7 +64,9 @@ Kellerabteile sind den Wohnungen fest zugeordnet. Ein Tausch zwischen Mietern is
 
 ## 8. Fahrzeuge im Hof und in der Garage
 
-In Höfen und auf Freiflächen gilt Fahrverbot. Kraftfahrzeuge dürfen nur auf dem zugewiesenen Stellplatz abgestellt werden. Ausgenommen sind Fahrzeuge für Menschen mit Behinderung und übliche Fahrzeuge für Kleinkinder. Reparieren, Putzen und Laufenlassen des Motors sind nicht erlaubt. Die Einzelheiten stehen in der Parkplatzordnung als Anhang zu dieser Hausordnung.
+In Höfen und auf Freiflächen gilt Fahrverbot. Kraftfahrzeuge dürfen nur auf dem zugewiesenen Stellplatz abgestellt werden. Ausgenommen sind Fahrzeuge für Menschen mit Behinderung und übliche Fahrzeuge für Kleinkinder. Reparieren, Putzen und Laufenlassen des Motors sind nicht erlaubt.
+
+**Anhang: [Parkplatzordnung](parkplatzordnung/)** — wer parken darf, wie geparkt wird, Winterdienst und Haftung.
 
 ## 9. Tiere
 
