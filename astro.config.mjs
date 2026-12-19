@@ -7,11 +7,11 @@ import { editorDictionary } from './scripts/lib/editor-dictionary.mjs';
 // Grillory lives under a path prefix: https://rokkasa.com/grillory/
 // `base` is env-overridable (BASE= → root build); default = the target path.
 // Every root-absolute URL in the templates goes through withBase() — so the
-// build needs no prefix post-fixing (lesson from baumschneider/scripts/deploy.sh).
+// build needs no prefix post-fixing afterwards.
 const BASE = process.env.BASE ?? '/grillory';
 const base = BASE.replace(/\/+$/, ''); // '' (root) stays '', anything else without trailing slash
 
-// CaretCMS is OPT-IN (same gate as baumschneider): only CARET_EDIT=1 binds the
+// CaretCMS is OPT-IN: only CARET_EDIT=1 binds the
 // integration — the editor dev server (`pnpm dev:cms`). Without the env the
 // build is CMS-free and byte-identical to a CARET_EDIT build: both strip the
 // data-caret editor markers from the HTML.

@@ -2,8 +2,7 @@
 
 Statische **One-Pager-Website** für **Grillory**, eine Hausverwaltung. Erst ein
 Entwurf unter **`https://rokkasa.com/grillory/`** — die Texte kommen Schritt für
-Schritt dazu, editierbar per **CaretCMS** mit **Staging-Flow** (wie baumschneider,
-aber in der hier beschriebenen Form B). Alles hier ist ein lebendes Dokument.
+Schritt dazu, editierbar per **CaretCMS** mit **Staging-Flow**. Alles hier ist ein lebendes Dokument.
 
 ## Stack
 
@@ -14,7 +13,7 @@ aber in der hier beschriebenen Form B). Alles hier ist ein lebendes Dokument.
   (siehe unten „Caret aus dem Upstream-Worktree").
 - **pnpm** für alles. Node ≥ 22.12.
 - **Sprache**: de-AT Inhalte, englischer Code.
-- Gleicher Aufbau wie `../skalego/` (skale.dev) und `../baumschneider/`:
+- Gleicher Aufbau wie die Schwester-Sites im `www`-Verzeichnis:
   `src/data/site.js` als Single Source, Content-Collections in `src/content/`,
   Design-Tokens in `src/styles/global.css`, Self-Hosted-Fonts (`@fontsource`).
 - Neuer One-Pager nach diesem Muster: `../_scaffold/onepager/` (noch auf npm 0.7.2).
@@ -50,8 +49,8 @@ Publish geht auf **Staging** und heißt im Editor durchgehend „Send to staging
 | Schritt | Wo | Was passiert |
 |---|---|---|
 | Save | Editor | persönlicher Entwurf (nur dieser Browser), liegt in `.caret/drafts/` |
-| **Send to staging** | Caret-Button | Webhook an den Hook → Content-Commit (einer je Lauf) + Push nach GitHub → Build `BASE=/grillory-stage` → Deploy nach pi5 → `https://rokkasa.com/grillory-stage/` |
-| **Publish · go live** | schwarzes Widget unten links im Editor oder http://localhost:4398/ | Build `BASE=/grillory` aus dem **committeten** Stand → Deploy nach pi5 → `https://rokkasa.com/grillory/` |
+| **Send to staging** | Caret-Button | Webhook an den Hook → Content-Commit (einer je Lauf) + Push nach GitHub → Build `BASE=/grillory-stage` → Deploy auf den Server → `https://rokkasa.com/grillory-stage/` |
+| **Publish · go live** | schwarzes Widget unten links im Editor oder http://localhost:4398/ | Build `BASE=/grillory` aus dem **committeten** Stand → Deploy auf den Server → `https://rokkasa.com/grillory/` |
 
 - **Login:** das lokale Editor-Passwort steht nur in `grillory/.env` (`CARET_EDIT_PASSWORD`, nicht
   getrackt; Vorlage `.env.example`). Abruf: `cat grillory/.env`. Server lauscht auf 127.0.0.1. Nie
@@ -68,21 +67,22 @@ Publish geht auf **Staging** und heißt im Editor durchgehend „Send to staging
   in den Dateien; `pnpm dev:cms`, dann erneut senden (oder auf der Hook-Seite „Staging neu deployen").
 - **Deploy** `scripts/deploy.sh stage|live [--dry]`: immer CMS-freier Build (CARET_EDIT wird
   entfernt), Checks am gerenderten `dist/` (richtiges Präfix, keine Marker, keine Literale),
-  rsync nach pi5, atomarer Swap über `/tmp`, Rechte `a+rX` (rsync -a übernimmt sonst die 700
+  rsync auf den Server (Host und Verzeichnis stehen in der nicht getrackten `.env`), atomarer Swap
+  über `/tmp`, Rechte `a+rX` (rsync -a übernimmt sonst die 700
   des mktemp-Quellordners → nginx 403). `live` verlangt einen sauberen Tree.
 - **Rollback:** `git revert <Content-Commit>` + „Publish · go live".
-- **GitHub:** privates Repo `devskale/grillory` (`origin`), wie baumschneider. Content-Commits des Hooks
+- **GitHub:** Repo `devskale/grillory` (`origin`, **öffentlich**). Darum gilt: keine Credentials und keine
+  Infrastruktur im getrackten Bestand. Content-Commits des Hooks
   pusht der Hook selbst; Code-Commits pusht, wer sie macht (`git push`).
-- **pi5 einmalig eingerichtet:** `/var/www/html/grillory{,-stage}` (root, 755); nginx braucht
-  nichts (`location /`). `Disallow: /grillory/` + `/grillory-stage/` stehen in
-  `/var/www/rokkasa-robots.txt` (Backup `/root/rokkasa-robots.txt.bak-20261219`).
-  **Vor dem echten Livegang:** dort `Disallow: /grillory/` entfernen und `business.draft = false`
+- **Server-Einrichtung** (Verzeichnisse, robots.txt am Origin, Deploy-Rechte) ist Infrastruktur und steht
+  **nicht im Repo**, sondern in `~/configs/nginx/grillory-rokkasa.md`.
+  **Vor dem echten Livegang:** dort das `Disallow: /grillory/` entfernen und `business.draft = false`
   setzen (in `src/data/site.js`) — sonst bleiben Banner und `noindex`.
 - **Gate:** Caret ist nur bei `CARET_EDIT=1` gebunden. Ohne Env ist der Build CMS-frei und
   **byte-identisch** zum `CARET_EDIT`-Build. Check: Build sichern → `rm -rf dist &&
     CARET_EDIT=1 pnpm build` → `diff -r`. Token und Widget stehen in keinem Build
   (`grep -rl -E 'live-widget|4398' dist` → leer).
-- **Groundhog-Day** (Lehre aus baumschneider): zeigt der Editor alten Content, liegt ein
+- **Groundhog-Day**: zeigt der Editor alten Content, liegt ein
   Draft-Overlay drüber → `pnpm cms:stop`, `rm -rf .caret .caretcms`, `pnpm dev:cms`.
 
 ## Caret aus dem Upstream-Worktree
@@ -205,7 +205,7 @@ Zusammenspiel A ↔ B:
 ```
 astro.config.mjs        ← base (Default /grillory, Env BASE), site, Caret-Gate, Webhook, vite.define
 scripts/
-  deploy.sh             ← stage|live: Build + Checks + Deploy (pi5)
+  deploy.sh             ← stage|live: Build + Checks + Deploy (Host/Webroot aus .env)
   publish-hook.mjs      ← Staging/Live-Hook (127.0.0.1:4398)
   lib/dotenv.mjs        ← .env-Leser für Config und Hook
   lib/editor-dictionary.mjs ← Caret-Meldungen: „Send to staging" statt „Publish" (81 Schlüssel)
@@ -247,7 +247,7 @@ public/                 ← favicon.svg, images/ (Skizze), Caret-Uploads (public
 - **Datenschutzerklärung vor Live:** Eingebetteter Stadtplan (Stadt Wien, Siteimprove-Statistik,
   erst nach Klick) muss dort genannt werden.
 - **Rechtliches vor Live**: Impressum (§ 5 ECG) + Datenschutzerklärung (DSGVO) als eigene
-  Seiten (LegalLayout-Muster aus `../baumschneider/`), Footer-Links erst dann. Außerdem
+  Seiten, Footer-Links erst dann. Außerdem
   `@astrojs/sitemap`, og:image 1200×630, favicon.ico + apple-touch-icon.
 - Build-Verifikation am gerenderten `dist/`, nicht am Quelltext.
 

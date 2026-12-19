@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# deploy.sh — bauen + atomar ausliefern auf pi5 (nginx, /var/www/html).
+# deploy.sh — bauen + atomar ausliefern (nginx liefert ein Verzeichnis statisch aus).
 #
 #   ./scripts/deploy.sh stage          → BASE=/grillory-stage → https://rokkasa.com/grillory-stage/
 #   ./scripts/deploy.sh live           → BASE=/grillory       → https://rokkasa.com/grillory/
@@ -27,7 +27,11 @@ for a in "${@:2}"; do
   esac
 done
 
-HOST="${DEPLOY_HOST:-pi5}"
+# Host und Verzeichnis sind Infrastruktur und stehen NICHT im Repo: .env (Vorlage .env.example).
+#   DEPLOY_HOST=<ssh-Alias>   DEPLOY_WEBROOT=<das von nginx ausgelieferte Verzeichnis>
+[ -f .env ] && { set -a; . ./.env; set +a; }
+HOST="${DEPLOY_HOST:-}"
+WEBROOT="${DEPLOY_WEBROOT:-}"
 URL="https://rokkasa.com$BASE/"
 
 # Live nur aus einem Commit: was online ist, muss ein Git-Stand sein.
@@ -60,14 +64,18 @@ if [ "$DRY" = 1 ]; then
   exit 0
 fi
 
-echo "==> Upload nach $HOST:/var/www/html/$DIR (Swap über /tmp) ..."
+if [ -z "$HOST" ] || [ -z "$WEBROOT" ]; then
+  echo "❌ DEPLOY_HOST / DEPLOY_WEBROOT fehlen in .env (Vorlage: .env.example)"; exit 1
+fi
+
+echo "==> Upload nach $HOST:$WEBROOT/$DIR (Swap über /tmp) ..."
 # rsync -a übernimmt die Rechte des Quellordners (mktemp = 700) — daher setzt der
 # Swap unten explizit a+rX, sonst liefert nginx 403.
 STAGE="$(mktemp -d)"
 cp -R dist/. "$STAGE/"
 ssh "$HOST" 'rm -rf /tmp/grillory-deploy && mkdir -p /tmp/grillory-deploy'
 rsync -a --delete "$STAGE/" "$HOST:/tmp/grillory-deploy/"
-ssh "$HOST" "sudo rm -rf /var/www/html/$DIR.new && sudo mv /tmp/grillory-deploy /var/www/html/$DIR.new && sudo chown -R root:root /var/www/html/$DIR.new && sudo chmod -R a+rX /var/www/html/$DIR.new && sudo rm -rf /var/www/html/$DIR && sudo mv /var/www/html/$DIR.new /var/www/html/$DIR"
+ssh "$HOST" "sudo rm -rf $WEBROOT/$DIR.new && sudo mv /tmp/grillory-deploy $WEBROOT/$DIR.new && sudo chown -R root:root $WEBROOT/$DIR.new && sudo chmod -R a+rX $WEBROOT/$DIR.new && sudo rm -rf $WEBROOT/$DIR && sudo mv $WEBROOT/$DIR.new $WEBROOT/$DIR"
 rm -rf "$STAGE"
 
 CODE="$(curl -s -o /dev/null -w '%{http_code}' "$URL" || true)"
