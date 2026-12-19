@@ -1,64 +1,103 @@
 # AGENTS.md — Grillory (Hausverwaltung)
 
 Statische **One-Pager-Website** für **Grillory**, eine Hausverwaltung. Erst ein
-Entwurf unter **`https://rokkasa.com/grillory/`** — die Hausverwaltungstexte
-kommen Schritt für Schritt dazu, editierbar per **CaretCMS** (wie baumschneider).
-Alles hier ist ein lebendes Dokument.
+Entwurf unter **`https://rokkasa.com/grillory/`** — die Texte kommen Schritt für
+Schritt dazu, editierbar per **CaretCMS** mit **Staging-Flow** (wie baumschneider,
+aber in der hier beschriebenen Form B). Alles hier ist ein lebendes Dokument.
 
 ## Stack
 
 - **Astro 7**, static output → `dist/`. Datei-basiertes Routing aus `src/pages/`.
   Kein Framework-Runtime, **Zero-JS**.
 - **CaretCMS** (`@caretcms/core`) — Inline-Editing auf der Seite + Studio, nur
-  bei `CARET_EDIT=1` gebunden (Editor-Devserver).
+  bei `CARET_EDIT=1` gebunden (Editor-Devserver). **Läuft auf dem Upstream-`main`**
+  (siehe unten „Caret aus dem Upstream-Worktree").
 - **pnpm** für alles. Node ≥ 22.12.
 - **Sprache**: de-AT Inhalte, englischer Code.
 - Gleicher Aufbau wie `../skalego/` (skale.dev) und `../baumschneider/`:
   `src/data/site.js` als Single Source, Content-Collections in `src/content/`,
   Design-Tokens in `src/styles/global.css`, Self-Hosted-Fonts (`@fontsource`).
+- Neuer One-Pager nach diesem Muster: `../_scaffold/onepager/` (noch auf npm 0.7.2).
 
 ## Commands
 
 ```bash
 pnpm install
 pnpm dev            # ansehen:  http://localhost:4321/grillory/   (base = /grillory)
-pnpm dev:cms        # EDITOR:   BASE= CARET_EDIT=1 astro dev → http://localhost:4321/ · Login /admin
+pnpm dev:cms        # EDITOR + HOOK:  http://localhost:4321/ · Login /admin
+pnpm cms:stop       # Editor-Daemon und Hook stoppen
 pnpm build          # → dist/  (dist/ WIRD unter /grillory/ ausgeliefert)
 pnpm preview        # Build lokal ausliefern: http://localhost:4321/grillory/
+pnpm deploy stage   # Staging von Hand deployen (analog live;  --dry = ohne Upload)
 BASE= pnpm build    # Root-Build (falls die Seite je auf eine eigene Domain wandert)
 ```
 
 **Astro 7.5 läuft `astro dev` als Daemon im Hintergrund**: `pnpm exec astro dev status | logs | stop`.
-`.astro/` nicht löschen, solange der Daemon läuft — sonst verliert `astro dev stop` ihn und der
-Port bleibt belegt (dann `lsof -nP -iTCP:4321 -sTCP:LISTEN` und die PID killen).
+**`.astro/` nie löschen, solange der Editor läuft** — dort liegt der Daemon-Zustand; ohne ihn
+meldet `astro dev stop` „No dev server running", der Port bleibt aber belegt (dann Lauscher per
+`lsof -nP -iTCP:4321 -sTCP:LISTEN` finden und genau diese PID killen). Builds neben dem laufenden
+Editor sind okay (`rm -rf dist` genügt — macht `scripts/deploy.sh` so).
 
-## Editieren mit CaretCMS
+## Workflow: Entwurf → Staging → Live
 
-1. `pnpm dev:cms` → `/admin`. Ohne `CARET_EDIT_PASSWORD` gilt ein temporäres Dev-Passwort:
-   `pnpm exec astro dev logs | grep -i -A3 password` (liegt in `.caret/dev-password`).
-   Eigenes Passwort: `.env` mit `CARET_EDIT_PASSWORD=…` (Host-Betrieb: zusätzlich
-   `CARET_SESSION_SECRET`, siehe Caret-README „Production checklist").
-   **Lokal eingerichtet, nur dieser Rechner:** `grillory/.env` mit `CARET_EDIT_PASSWORD=demo` —
-   Demo-Passwort zum lokalen Testen, der Server lauscht nur auf 127.0.0.1. Nie committen,
-   nie auf einen Host kopieren; der gehostete Editor bekommt ein eigenes Passwort + Session-Secret.
-2. Editierbar ist alles mit `data-caret`-Marker (Hero, Abschnitts-Titel/Kicker, Kontakt) **und
-   automatisch der Markdown-Rumpf** der Abschnitte (Absätze, Listen, H3).
-3. Studio (`/admin/cms`): Abschnitte anlegen / löschen / **Reihenfolge ändern** — Reorder
-   schreibt `order` ins Frontmatter, die Seite sortiert danach.
-4. **Publish schreibt direkt `src/content/*.md`** → committen nicht vergessen. Publish
-   deployt nichts.
+In diesem Projekt heißt **„Publish" nur eines: die Seite geht online.** Carets eigener
+Publish geht auf **Staging** und heißt im Editor durchgehend „Send to staging".
 
-- **Gate**: Caret ist nur bei `CARET_EDIT=1` gebunden. Ohne Env ist der Build CMS-frei und
-  **byte-identisch** zum `CARET_EDIT`-Build (beide strippen die `data-caret`-Marker).
-  Check: CMS-freien Build wegsichern → `CARET_EDIT=1 pnpm build` → `diff -r`.
+| Schritt | Wo | Was passiert |
+|---|---|---|
+| Save | Editor | persönlicher Entwurf (nur dieser Browser), liegt in `.caret/drafts/` |
+| **Send to staging** | Caret-Button | Webhook an den Hook → Content-Commit (einer je Lauf) → Build `BASE=/grillory-stage` → Deploy nach pi5 → `https://rokkasa.com/grillory-stage/` |
+| **Publish · go live** | schwarzes Widget unten links im Editor oder http://localhost:4398/ | Build `BASE=/grillory` aus dem **committeten** Stand → Deploy nach pi5 → `https://rokkasa.com/grillory/` |
+
+- **Login:** lokal `grillory/.env` mit `CARET_EDIT_PASSWORD=demo` — nur dieser Rechner, der
+  Server lauscht auf 127.0.0.1. Nie committen, nie auf einen Host kopieren; der gehostete
+  Editor bekommt ein eigenes Passwort + `CARET_SESSION_SECRET`.
+- **Editierbar** ist alles mit `data-caret`-Marker (Hero, Abschnitts-Titel/Kicker, Kontakt)
+  und automatisch der Markdown-Rumpf der Abschnitte (Absätze, Listen, H3). Studio
+  (`/admin/cms`): Abschnitte anlegen / löschen / Reihenfolge (schreibt `order`).
+- **Hook** `scripts/publish-hook.mjs`: lauscht `127.0.0.1:4398`, Token aus `.env`
+  (`PUBLISH_HOOK_TOKEN`), `authorization: Bearer …`; startet mit `pnpm dev:cms`. Status:
+  `node scripts/publish-hook.mjs --status`, Seite http://localhost:4398/, Log `.hook/hook.log`.
+  Läuft er nicht, zeigt der Editor „staging site was not updated" — der Entwurf ist trotzdem
+  in den Dateien; `pnpm dev:cms`, dann erneut senden (oder auf der Hook-Seite „Staging neu deployen").
+- **Deploy** `scripts/deploy.sh stage|live [--dry]`: immer CMS-freier Build (CARET_EDIT wird
+  entfernt), Checks am gerenderten `dist/` (richtiges Präfix, keine Marker, keine Literale),
+  rsync nach pi5, atomarer Swap über `/tmp`, Rechte `a+rX` (rsync -a übernimmt sonst die 700
+  des mktemp-Quellordners → nginx 403). `live` verlangt einen sauberen Tree.
+- **Rollback:** `git revert <Content-Commit>` + „Publish · go live".
+- **pi5 einmalig eingerichtet:** `/var/www/html/grillory{,-stage}` (root, 755); nginx braucht
+  nichts (`location /`). `Disallow: /grillory/` + `/grillory-stage/` stehen in
+  `/var/www/rokkasa-robots.txt` (Backup `/root/rokkasa-robots.txt.bak-20261219`).
+  **Vor dem echten Livegang:** dort `Disallow: /grillory/` entfernen und `business.draft = false`
+  setzen (in `src/data/site.js`) — sonst bleiben Banner und `noindex`.
+- **Gate:** Caret ist nur bei `CARET_EDIT=1` gebunden. Ohne Env ist der Build CMS-frei und
+  **byte-identisch** zum `CARET_EDIT`-Build. Check: Build sichern → `rm -rf dist &&
+    CARET_EDIT=1 pnpm build` → `diff -r`. Token und Widget stehen in keinem Build
+  (`grep -rl -E 'live-widget|4398' dist` → leer).
 - **Groundhog-Day** (Lehre aus baumschneider): zeigt der Editor alten Content, liegt ein
-  Draft-Overlay drüber → Daemon stoppen, `rm -rf .caret .caretcms`, neu starten.
-- **Gehosteter Editor** (später): Carets Bootstrap redet mit **root-absoluten** Pfaden
-  (`/admin`, `/api/cms`, `/__caret/*`, `/@vite`, `/node_modules`, `/@id`) — unabhängig von
-  `base`. Deshalb den Editor auf Root-Base fahren (`BASE=`, macht `dev:cms`) und per nginx
-  unter einem Präfix proxen — Muster: `~/configs/machines/ubugrill-timos/nginx-grill-timos.conf`
-  (`/timos/timo-editor/` → `:4321/`). Auf einem geteilten Host kollidieren die Root-Pfade
-  (rokkasa.com: `/api/` ist Immich) → eigener Host bzw. Subdomain für den Editor.
+  Draft-Overlay drüber → `pnpm cms:stop`, `rm -rf .caret .caretcms`, `pnpm dev:cms`.
+
+## Caret aus dem Upstream-Worktree
+
+`@caretcms/core` ist per `link:../caretcms-upstream/packages/core` verknüpft — ein
+**Git-Worktree von `../caretcms`** auf Branch `upstream-main`, der `upstream/main`
+(web-stacked/caretcms) folgt. Genutzt: Commit `571238b` (2026-11-25), funktional
+identisch mit npm 0.7.2 (dort nur `export` an einer Testfunktion, Doku, Repo-Hooks).
+
+- Im Repo ist `dist/` nicht eingecheckt und das Paket hat kein `prepare`, das baut —
+  deshalb **nach jedem Update selbst bauen**:
+  ```bash
+  git -C ../caretcms-upstream pull --ff-only
+  npm install -w @caretcms/core --no-audit --no-fund && npm run build -w @caretcms/core   # in ../caretcms-upstream
+  pnpm cms:stop && pnpm dev:cms                                                           # in grillory/
+  ```
+  Danach die 81 Wörterbuch-Schlüssel gegen den neuen Build prüfen (Meldungen in
+  `packages/core/{dist,static}` nach `"<key>":` durchsuchen) und einen Staging-Lauf machen.
+- Das Skeleton/der Deploy brauchen Caret **nicht** (CMS-freier Build) — der Link ist nur
+  auf dem Editor-Rechner nötig.
+- Der eigene Fork `devskale/caretcms` ist für das Betreiben nicht mehr nötig: seine
+  Runtime-Fixes sind upstream (PR #6 vom 17.09., PR #17 vom 23.11.), nur die
+  Verpackungs-Commits (dist bauen für Git-Installs) hat upstream nicht übernommen.
 
 ## Wo die Texte hinkommen
 
@@ -72,16 +111,21 @@ Neuer Abschnitt = neue `.md` in `src/content/sections/` (oder im Studio anlegen)
 holt ihre Anker automatisch aus den Abschnitten.
 
 **Nichts erfinden:** leere Kontaktfelder werden nicht gerendert, JSON-LD gibt es erst mit
-echten Daten. Alle aktuellen Texte sind Platzhalter.
+echten Daten. Die aktuellen Texte sind Platzhalter.
 
 ## Project Structure
 
 ```
-astro.config.mjs        ← base (Default /grillory, Env BASE), site, Caret-Gate + Studio-Config
+astro.config.mjs        ← base (Default /grillory, Env BASE), site, Caret-Gate, Webhook, vite.define
+scripts/
+  deploy.sh             ← stage|live: Build + Checks + Deploy (pi5)
+  publish-hook.mjs      ← Staging/Live-Hook (127.0.0.1:4398)
+  lib/dotenv.mjs        ← .env-Leser für Config und Hook
+  lib/editor-dictionary.mjs ← Caret-Meldungen: „Send to staging" statt „Publish" (81 Schlüssel)
 src/
   pages/index.astro     ← die eine Seite: Hero + Abschnitte + Kontakt (data-caret-Marker)
-  layouts/BaseLayout.astro   ← EINZIGER <head> (SEO, Fonts, Canonical, robots)
-  components/Nav.astro, Footer.astro
+  layouts/BaseLayout.astro   ← EINZIGER <head> (SEO, Fonts, Canonical, robots) + LiveWidget
+  components/Nav.astro, Footer.astro, LiveWidget.astro (Guard), LiveWidgetPanel.astro
   content/site/grillory.md   ← Seiten-Texte
   content/sections/*.md      ← Hausverwaltungstexte
   content.config.ts     ← Schemas der Collections
@@ -94,30 +138,25 @@ public/                 ← favicon.svg, Caret-Uploads (public/uploads/)
 ## Konventionen
 
 - **Base-Pfad**: `grillory` lebt unter `rokkasa.com/grillory/`. Jeder `href`/`src` im
-  Template per `withBase('/…')` — nie `"/images/x.webp"` hardcoded (sonst 404 unter dem
-  Präfix; der Timo-Deploy brauchte dafür einen Post-Fix).
-- **`render(entry)`** gibt `{ Content, headings, … }` zurück — destrukturieren, das
-  Component ist NICHT der Rückgabewert (sonst `NoMatchingRenderer`).
-- **Entwurf-Modus**: `business.draft = true` in `src/data/site.js` → `noindex, follow` +
-  gelber Entwurf-Hinweis. Vor dem Livegang auf `false`.
+  Template per `withBase('/…')` — nie hardcoded (sonst 404 unter dem Präfix).
+- **`render(entry)`** gibt `{ Content, headings, … }` zurück — destrukturieren, das Component
+  ist NICHT der Rückgabewert (sonst `NoMatchingRenderer`).
+- **Widget-CSS/JS**: `LiveWidgetPanel` wird nur gerendert, wenn der Hook konfiguriert ist
+  (dev + CARET_EDIT) — ein bloß importiertes, nicht gerendertes Component lässt weder CSS
+  noch Script in die Seite.
+- **Entwurf-Modus**: `business.draft = true` → `noindex, follow` + gelber Entwurf-Hinweis.
 - **Rechtliches vor Live**: Impressum (§ 5 ECG) + Datenschutzerklärung (DSGVO) als eigene
-  Seiten (LegalLayout-Muster aus `../baumschneider/`), Footer-Links erst dann.
-- **Vor Live auch**: `@astrojs/sitemap` + robots.txt am Origin
-  (`pi5:/var/www/rokkasa-robots.txt`, siehe `~/configs/nginx/rokkasa-unified.md` — gilt für
-  **beide** Server-Blöcke; im Entwurf dort `Disallow: /grillory/`), og:image 1200×630,
-  favicon.ico + apple-touch-icon.
-- Build-Verifikation am gerenderten `dist/`, nicht am Quelltext
-  (`grep -o 'href="/grillory/[^"]*"' dist/index.html`).
+  Seiten (LegalLayout-Muster aus `../baumschneider/`), Footer-Links erst dann. Außerdem
+  `@astrojs/sitemap`, og:image 1200×630, favicon.ico + apple-touch-icon.
+- Build-Verifikation am gerenderten `dist/`, nicht am Quelltext.
 
-## Deploy (später — „wohin es gehört")
+## Deploy
 
-`dist/` komplett in das Verzeichnis kopieren, das auf `/grillory/` zeigt — ohne weitere
-Anpassung, da `base` bereits `/grillory` ist. Muster: statisch auf pi5
-(`/var/www/html/grillory/`) oder ein nginx `location /grillory/` auf einem anderen Host.
-Kein Auto-Deploy.
+Passiert nur über den Workflow oben (Hook / `pnpm deploy`). `dist/` wird komplett unter
+`/grillory/` bzw. `/grillory-stage/` ausgeliefert — `base` ist im Build schon richtig.
 
 ## Boundaries
 
-- **Never modify**: `node_modules/`, `dist/`, `.astro/`
-- **Never commit**: secrets, tokens, `.env`, `.caret/`
+- **Never modify**: `node_modules/`, `dist/`, `.astro/` (lauft der Editor), `../caretcms/`
+- **Never commit**: secrets, tokens, `.env`, `.caret/`, `.hook/`
 - **Safe without asking**: Copy-Edits, neue Abschnitte, CSS-Tweaks

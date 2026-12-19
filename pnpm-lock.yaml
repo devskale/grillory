@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@caretcms/core':
-        specifier: ^0.7.2
-        version: 0.7.2(astro@7.5.2(yaml@2.9.1))
+        specifier: link:../caretcms-upstream/packages/core
+        version: link:../caretcms-upstream/packages/core
       '@fontsource/geist-mono':
         specifier: ^5.3.0
         version: 5.3.1
@@ -356,11 +356,6 @@ packages:
   '@capsizecss/unpack@4.0.1':
     resolution: {integrity: sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ==}
     engines: {node: '>=18'}
-
-  '@caretcms/core@0.7.2':
-    resolution: {integrity: sha512-cWXxYlOSSzpzzPfIVali2W7tT8IeTcvTapk4sSowtA1oMPfPqh65gpRJwsbBZhspNRJTEuBWLhP65n+haonF7Q==}
-    peerDependencies:
-      astro: ^6.0.0 || ^7.0.0
 
   '@clack/core@1.6.0':
     resolution: {integrity: sha512-4GZynIB2IIe431odxesswvWTCP6orvqd6e2b07b3VFWBQRqUqIHc/EPIZwFoKS692QBp+ooPuXKaJV8g4kXuYA==}
@@ -1711,10 +1706,6 @@ snapshots:
   '@capsizecss/unpack@4.0.1':
     dependencies:
       fontkitten: 1.0.3
-
-  '@caretcms/core@0.7.2(astro@7.5.2(yaml@2.9.1))':
-    dependencies:
-      astro: 7.5.2(yaml@2.9.1)
 
   '@clack/core@1.6.0':
     dependencies:
