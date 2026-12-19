@@ -12,6 +12,7 @@ import '@fontsource/geist-mono/500.css';
 import '@styles/global.css';
 import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
+import LiveWidget from '@components/LiveWidget.astro';
 import { business } from '@data/site.js';
 import { withBase } from '@lib/withBase';
 
@@ -66,5 +67,7 @@ const robots = business.draft ? 'noindex, follow' : 'index, follow, max-image-pr
     </main>
 
     <Footer />
+
+    <LiveWidget />
   </body>
 </html>
