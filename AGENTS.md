@@ -137,7 +137,8 @@ eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das L
 - **Foto des Hauses:** lokal `bilder/` (gitignored: EXIF mit GPS, Passanten) — Vorlage für die Skizze.
   Laut Foto (vom Eigentümer bestätigt: **zwei Geschoße**, EG + 1 OG — eine Bildbeschreibung zählte fälschlich drei):
   Satteldach mit Schornsteinen, zweifarbig (helles EG, dunkles OG), Eckeingang mit Gitter, vier Fenster je Fassade.
-  Die Skizze ist nach diesen Merkmalen gezeichnet.
+  Bild auf der Seite: Illustration vom Eigentümer (Gemini generiert, Original lokal in `bilder/`,
+  `Gemini_Generated_Image_2f59224b33de83c9.jpeg`), als Web-Kopie in `public/images/`.
 - Kontakte: siehe `src/content/contacts/` — Hausverwaltung Stefan Waldherr (WhatsApp +43 664 2250390),
   Hausbetreuung Johann Waldherr. Im Haus nur **Restmüll- und Papiertonnen**.
 - Nicht bekannt und deshalb nirgends behauptet: Firmierung (Impressum), Telefonnummer der Hausbetreuung,
@@ -148,8 +149,8 @@ eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das L
 Reihenfolge (nach dem Vorbild Wiener Hausverwaltungen: Zielgruppen sofort trennen):
 
 1. **Kopf:** Adresse (`heroKicker` „Waldherr Hausverwaltung · seit 2001“, `heroTitle` „Grillgasse 22“,
-   `heroLead` „1110 Wien“), ein Button „Hausordnung“ (`heroCta`) und die **Bleistiftzeichnung** des Hauses
-   (`heroImage` → `public/images/haus-grillgasse-22-skizze.jpg`, generiert, 1000×684; im Editor ersetzbar).
+   `heroLead` „1110 Wien“), ein Button „Hausordnung“ (`heroCta`) und das **Bild** des Hauses
+   (`heroImage` → `public/images/haus-grillgasse-22.jpg`, 1000×750; im Editor ersetzbar).
 2. **Für Mieterinnen und Mieter** (`docsTitle`/`docsLead`): Hausordnung mit Anhängen plus
    „Anliegen oder Schaden melden“ (`anliegenButton`) → E-Mail an die Hausbetreuung.
 3. **Die Hausverwaltung für dieses Haus:** der Abschnitt `sections/10-leistungen.md` (editierbar).

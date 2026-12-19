@@ -33,7 +33,7 @@ const mailto = (email: string | undefined, subject: string) =>
   email ? `mailto:${cleanText(email)}?subject=${encodeURIComponent(subject)}` : null;
 const anliegenMail = mailto(caretaker?.data.email ?? mgmt?.data.email, `Anliegen – ${address}`);
 
-// The sketch of the house (generated image, editable/replacable in the editor).
+// The picture of the house (illustration, editable/replacable in the editor).
 const heroImage = site.data.heroImage
   ? { src: withBase(cleanText(site.data.heroImage)), alt: site.data.heroImageAlt ?? '' }
   : null;
@@ -81,7 +81,7 @@ const title = `${business.name} ${business.tagline} – ${address}`;
               src={heroImage.src}
               alt={heroImage.alt}
               width="1000"
-              height="684"
+              height="750"
               decoding="async"
               fetchpriority="high"
               data-caret="site::grillory::heroImage"
