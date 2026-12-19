@@ -14,6 +14,9 @@ const site = defineCollection({
     heroCta: z.string().optional(),
     contactTitle: z.string().optional(),
     contactLead: z.string().optional(),
+    // Block on the home page that lists the document pages (Hausordnung + Anhänge).
+    docsTitle: z.string().optional(),
+    docsLead: z.string().optional(),
     metaDescription: z.string().optional(),
   }),
 });
@@ -30,4 +33,18 @@ const sections = defineCollection({
   }),
 });
 
-export const collections = { site, sections };
+// Document pages — Hausordnung and its annexes (Müllordnung, Parkplatzordnung …).
+// Filename = URL slug. `parent` nests a page under another page (one level only).
+// The Markdown body is the page text, edited inline in Caret or as a file.
+const docs = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/docs' }),
+  schema: z.object({
+    title: z.string(),
+    kicker: z.string().optional(),
+    description: z.string().optional(), // meta description
+    parent: z.string().optional(), // slug of the parent page
+    order: z.number().default(99),
+  }),
+});
+
+export const collections = { site, sections, docs };

@@ -29,6 +29,8 @@ pnpm cms:stop       # Editor-Daemon und Hook stoppen
 pnpm build          # → dist/  (dist/ WIRD unter /grillory/ ausgeliefert)
 pnpm preview        # Build lokal ausliefern: http://localhost:4321/grillory/
 pnpm deploy stage   # Staging von Hand deployen (analog live;  --dry = ohne Upload)
+pnpm check         # Build + Seiten-Checks (ein H1, Titel, Links, Anker, Marker, Präfix)
+pnpm page /hausordnung/ [--outline] [--source local|staging|live]   # gerenderte Seite lesen
 BASE= pnpm build    # Root-Build (falls die Seite je auf eine eigene Domain wandert)
 ```
 
@@ -113,6 +115,49 @@ holt ihre Anker automatisch aus den Abschnitten.
 **Nichts erfinden:** leere Kontaktfelder werden nicht gerendert, JSON-LD gibt es erst mit
 echten Daten. Die aktuellen Texte sind Platzhalter.
 
+## Eigene Seiten: Hausordnung + Anhänge
+
+- **Eine Datei = eine Seite** in `src/content/docs/`. Dateiname = URL-Slug. `parent` hängt eine
+  Seite unter eine andere (nur eine Ebene): `muellordnung.md` mit `parent: hausordnung` →
+  `/hausordnung/muellordnung/`. `order` sortiert, `kicker`/`description` wie auf der Startseite.
+- **Der Text ist der Markdown-Rumpf** (Absätze, Überschriften ab `##`, Listen, **fett**) und im
+  Editor direkt editierbar. Inhaltlicher Startpunkt der Hausordnung: Struktur nach dem Vorbild
+  von Wiener Wohnen (Einleitung, Wohnung, gemeinsame Räume, Ruhe, Müll, WC/Wasser, Brandschutz,
+  Keller/Dachboden, Fahrzeuge, Tiere, Schlüssel, Zutritt, Einhaltung), eigene Formulierung.
+- **Neue Seite:** Datei anlegen oder im Studio („Seiten“ → neu). Danach den Editor neu starten
+  (`pnpm cms:stop && pnpm dev:cms`) — der Daemon lädt neue Routen und Collections nicht nach.
+- Die Startseite listet die obersten Seiten samt Anhängen im Block „Hausordnung“ (`docsTitle`,
+  `docsLead` in `site/grillory.md`); die Nav zeigt die obersten Seiten auf jeder Seite.
+- Layout bewusst schlicht (`DocLayout.astro`) — Visuelles kommt später.
+
+## Zwei Wege, die Seite zu ändern
+
+**A — Editor (CaretCMS).** `pnpm dev:cms` → `/admin` → Text anklicken → Save → „Send to staging“
+→ „Publish · go live“. Für alle, die am Bildschirm schreiben.
+
+**B — Agentisch.** Der Agent liest, editiert und prüft direkt an den Dateien:
+
+1. **Lesen:** Quelle in `src/content/**`; gerendert per `pnpm page /hausordnung/ --outline`
+   (Titel, Beschreibung, Gliederung, Wortzahl) oder ohne `--outline` für den ganzen Text.
+   Ohne `--source` nimmt der Befehl den laufenden Editor, sonst Staging.
+2. **Editieren:** Markdown-Dateien. Frontmatter-Schema steht in `src/content.config.ts`.
+   - Werte mit `: ` oder `#` **in Anführungszeichen** (sonst bricht YAML).
+   - Keine einzelnen `*` im Fließtext (Markdown liest sie als Kursivierung).
+3. **Prüfen:** `pnpm check` (Build + strukturelle Checks am gerenderten `dist/`) → `pnpm page …`
+   lesen → `pnpm deploy stage` → Staging-URL ansehen.
+4. **Committen** mit expliziten Pfaden. **Live nur auf Ansage** (`pnpm deploy live` oder
+   „Publish · go live“).
+
+Zusammenspiel A ↔ B:
+
+- Nicht dieselbe Datei gleichzeitig im Editor und agentisch ändern. Caret hält beim „Send to
+  staging“ einen Eintrag zurück, dessen Datei sich inzwischen geändert hat, und zeigt den Text
+  zum Kopieren.
+- **Unsichtbare Bindungszeichen:** In angemeldeten Editor-Anfragen hängt Caret an Textwerte
+  Zeichen aus dem Unicode-Tags-Block an. Alles, was Code vergleicht oder nachschlägt (z. B.
+  `parent`) und alles, was in Attribute geht (`<title>`, meta, href), durch `cleanText()`
+  (`src/lib/clean.ts`) schicken — bewusst ohne Caret-Import, der CMS-freie Build bleibt CMS-frei.
+
 ## Project Structure
 
 ```
@@ -122,15 +167,22 @@ scripts/
   publish-hook.mjs      ← Staging/Live-Hook (127.0.0.1:4398)
   lib/dotenv.mjs        ← .env-Leser für Config und Hook
   lib/editor-dictionary.mjs ← Caret-Meldungen: „Send to staging" statt „Publish" (81 Schlüssel)
+  check.sh             ← pnpm check: Build + Seiten-Checks am gerenderten dist/
+  read-page.mjs        ← pnpm page: gerenderte Seite als Text/Gliederung ausgeben
 src/
-  pages/index.astro     ← die eine Seite: Hero + Abschnitte + Kontakt (data-caret-Marker)
+  pages/index.astro     ← Startseite: Hero + Abschnitte + Seiten + Kontakt (data-caret-Marker)
+  pages/[...path].astro ← jede Dokumentseite: /<slug>/ bzw. /<parent>/<slug>/
   layouts/BaseLayout.astro   ← EINZIGER <head> (SEO, Fonts, Canonical, robots) + LiveWidget
+  layouts/DocLayout.astro     ← Dokumentseite: Brotkrumen, Titel, Text, Anhänge
   components/Nav.astro, Footer.astro, LiveWidget.astro (Guard), LiveWidgetPanel.astro
   content/site/grillory.md   ← Seiten-Texte
-  content/sections/*.md      ← Hausverwaltungstexte
+  content/sections/*.md      ← Abschnitte der Startseite
+  content/docs/*.md          ← Hausordnung + Anhänge (eine Datei = eine Seite)
   content.config.ts     ← Schemas der Collections
   data/site.js          ← Brand, draft-Flag, Kontaktdaten
   lib/withBase.ts      ← JEDER root-absolute Pfad läuft hier durch
+  lib/content.ts       ← Seiten-Baum (docs, parent/Anhänge) + Nav
+  lib/clean.ts         ← unsichtbare Caret-Zeichen aus Werten entfernen (Editor-Anfragen)
   styles/global.css    ← Tokens → Base → Komponenten
 public/                 ← favicon.svg, Caret-Uploads (public/uploads/)
 ```

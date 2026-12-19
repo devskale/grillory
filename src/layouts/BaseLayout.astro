@@ -15,17 +15,23 @@ import Footer from '@components/Footer.astro';
 import LiveWidget from '@components/LiveWidget.astro';
 import { business } from '@data/site.js';
 import { withBase } from '@lib/withBase';
+import { buildNav, type NavLink } from '@lib/content';
+import { cleanText } from '@lib/clean';
 
 interface Props {
   title: string;
   description?: string;
   /** Page path relative to the site (without base), e.g. '/' or '/impressum/'. */
   path?: string;
-  /** In-page anchor links for the nav. */
-  nav?: { id: string; label: string }[];
+  /** Nav links. Omit for the default nav of a subpage (Start, pages, contact). */
+  nav?: NavLink[];
 }
 
-const { title, description = business.tagline, path = '/', nav = [] } = Astro.props;
+const { path = '/', nav } = Astro.props;
+// Editor requests carry invisible binding characters in text values — keep them out of <head>.
+const title = cleanText(Astro.props.title);
+const description = cleanText(Astro.props.description ?? business.tagline);
+const links = nav ?? (await buildNav({ contact: 'Kontakt' }));
 
 const pathname = withBase(path);
 const canonical = Astro.site ? new URL(pathname, Astro.site).href : pathname;
@@ -60,7 +66,7 @@ const robots = business.draft ? 'noindex, follow' : 'index, follow, max-image-pr
 
     {business.draft && <p class="draft-note">Entwurf — Texte sind Platzhalter, nicht zur Veröffentlichung</p>}
 
-    <Nav links={nav} />
+    <Nav links={links} />
 
     <main id="main">
       <slot />

@@ -1,13 +1,15 @@
 ---
-// Nav — brand + in-page anchor links (passed in by the page, no JS, no burger).
+// Nav — brand + links. In-page anchors ("#kontakt") stay as they are, every other
+// path goes through withBase(). No JS, no burger.
 import { business } from '@data/site.js';
 import { withBase } from '@lib/withBase';
 
 interface Props {
-  links?: { id: string; label: string }[];
+  links?: { href: string; label: string }[];
 }
 
 const { links = [] } = Astro.props;
+const hrefOf = (href: string) => (href.startsWith('#') ? href : withBase(href));
 ---
 
 <header class="nav">
@@ -19,9 +21,9 @@ const { links = [] } = Astro.props;
 
     {
       links.length > 0 && (
-        <nav class="nav-links" aria-label="Seitenabschnitte">
+        <nav class="nav-links" aria-label="Hauptnavigation">
           {links.map((l) => (
-            <a href={`#${l.id}`}>{l.label}</a>
+            <a href={hrefOf(l.href)}>{l.label}</a>
           ))}
         </nav>
       )

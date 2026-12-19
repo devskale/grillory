@@ -112,6 +112,19 @@ export default defineConfig({
                 orderable: true, // Studio-Reorder schreibt `order` ins Frontmatter
                 previewPath: editorHome,
               },
+              docs: {
+                label: 'Seiten',
+                entryLabel: 'Seite',
+                titleField: 'title',
+                subtitleField: 'kicker',
+                description:
+                  'Eigene Seiten: Hausordnung und ihre Anhänge. Dateiname = URL, parent = übergeordnete Seite',
+                icon: 'file',
+                order: 15,
+                creatable: true,
+                deletable: true,
+                orderable: true,
+              },
             },
             delivery: {
               mode: 'auto',

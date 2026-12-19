@@ -330,6 +330,138 @@ ol {
   color: var(--ink-soft);
 }
 
+/* ---------- Document pages (Hausordnung + Anhänge) ---------- */
+.doc {
+  max-width: 760px;
+  padding-block: 2rem var(--space);
+}
+.doc-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.doc-crumb a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.doc-crumb a:hover {
+  color: var(--accent-ink);
+}
+.doc h1 {
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+}
+.doc-body {
+  margin-top: 1.5rem;
+}
+/* Headings inside Markdown bodies are section headings, not page headings */
+.prose h2 {
+  font-size: 1.55rem;
+  margin-top: 2em;
+}
+.prose h3,
+.prose h4 {
+  font-size: 1.2rem;
+  margin-top: 1.6em;
+}
+.prose ul,
+.prose ol {
+  margin: 0 0 1em;
+}
+.prose li {
+  margin-bottom: 0.35em;
+}
+.prose li::marker {
+  color: var(--accent);
+}
+.doc-annex {
+  margin-top: var(--space);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.doc-annex h2 {
+  font-size: 1.5rem;
+}
+.doc-annex ul,
+.doc-list,
+.doc-sub {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.doc-annex li {
+  margin-bottom: 0.5rem;
+}
+.doc-annex a {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.doc-annex a:hover,
+.doc-annex a[aria-current='page'] {
+  border-color: var(--accent);
+}
+.doc-annex strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.doc-annex span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Home: the document pages as a list */
+.doc-list {
+  display: grid;
+  gap: 0.75rem;
+}
+.doc-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+.doc-link:hover {
+  border-color: var(--accent);
+}
+.doc-link-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--ink);
+}
+.doc-link-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.doc-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+}
+.doc-sub a {
+  font-size: 0.95rem;
+}
+
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html {

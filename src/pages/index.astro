@@ -1,16 +1,16 @@
 ---
-// One-pager: hero + content sections (src/content/sections/) + contact.
-import { getCollection, getEntry, render } from 'astro:content';
+// One-pager: hero + content sections (src/content/sections/) + document pages + contact.
+import { getCollection, render } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { business } from '@data/site.js';
+import { getDocs, getSite, buildNav } from '@lib/content';
+import { withBase } from '@lib/withBase';
 
-const site = await getEntry('site', 'grillory');
-if (!site) throw new Error('src/content/site/grillory.md fehlt (Collection `site`).');
+const site = await getSite();
 
 const sections = (await getCollection('sections')).sort(
   (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
 );
-// render(entry) returns { Content, headings, … } — destructure, the component is NOT the return value.
 const blocks = await Promise.all(
   sections.map(async (entry) => {
     const { Content } = await render(entry);
@@ -18,9 +18,14 @@ const blocks = await Promise.all(
   }),
 );
 
-// Nav anchors: one per section + contact.
+// Document pages (Hausordnung + annexes) and the nav: anchors here, paths elsewhere.
+const docs = await getDocs();
+const docsTitle = site.data.docsTitle ?? 'Hausordnung';
 const contactTitle = site.data.contactTitle ?? 'Kontakt';
-const nav = [...sections.map((s) => ({ id: s.id, label: s.data.title })), { id: 'kontakt', label: contactTitle }];
+const nav = await buildNav({
+  anchors: sections.map((s) => ({ href: `#${s.id}`, label: s.data.title })),
+  contact: contactTitle,
+});
 
 // Contact renders only verified fields (see src/data/site.js).
 const phone = business.phone && business.phoneHref ? { label: business.phone, href: `tel:${business.phoneHref}` } : null;
@@ -71,6 +76,46 @@ const hasContact = Boolean(phone || email || addressLine);
         </div>
       </section>
     ))
+  }
+
+  {
+    docs.top.length > 0 && (
+      <section id="seiten" class:list={['section', { 'section--soft': blocks.length % 2 === 0 }]}>
+        <div class="container">
+          <header class="section-head">
+            <h2 data-caret="site::grillory::docsTitle">{docsTitle}</h2>
+            {site.data.docsLead && (
+              <p data-caret="site::grillory::docsLead">
+                {site.data.docsLead}
+              </p>
+            )}
+          </header>
+          <ul class="doc-list">
+            {docs.top.map((d) => (
+              <li>
+                <a class="doc-link" href={withBase(`${d.path}/`)}>
+                  <span class="doc-link-title" data-caret={`docs::${d.id}::title`}>
+                    {d.entry.data.title}
+                  </span>
+                  {d.entry.data.kicker && <span class="doc-link-kicker">{d.entry.data.kicker}</span>}
+                </a>
+                {d.children.length > 0 && (
+                  <ul class="doc-sub">
+                    {d.children.map((c) => (
+                      <li>
+                        <a href={withBase(`${c.path}/`)}>
+                          {c.entry.data.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
   }
 
   <section id="kontakt" class="section section--accent">

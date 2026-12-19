@@ -1,0 +1,20 @@
+---
+// Every document page: /<slug>/ for a top-level page, /<parent>/<slug>/ for an annex.
+// Paths come from src/content/docs/ (filename = slug, `parent` = parent slug).
+import { render } from 'astro:content';
+import DocLayout from '@layouts/DocLayout.astro';
+import { getDocs } from '@lib/content';
+
+export async function getStaticPaths() {
+  const docs = await getDocs();
+  return docs.all.map((doc) => ({ params: { path: doc.path.replace(/^\/|\/$/g, '') }, props: { doc } }));
+}
+
+const { doc } = Astro.props;
+// render(entry) returns { Content, headings, … } — destructure (the component is not the return value).
+const { Content } = await render(doc.entry);
+---
+
+<DocLayout doc={doc}>
+  <Content />
+</DocLayout>

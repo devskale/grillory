@@ -1,0 +1,63 @@
+---
+// DocLayout — a document page (Hausordnung or one of its annexes):
+// breadcrumbs, editable kicker/title, the Markdown body, then the annexes.
+// The body comes from the page component (render(entry)) and is editable
+// inline through Caret's Markdown stamping.
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { business } from '@data/site.js';
+import { withBase } from '@lib/withBase';
+import type { DocNode } from '@lib/content';
+
+interface Props {
+  doc: DocNode;
+}
+
+const { doc } = Astro.props;
+const { entry, path } = doc;
+const parent = doc.parent;
+// Annex list: on a parent page its children, on an annex page its siblings + itself.
+const annexes = parent ? [parent, ...parent.children] : doc.children;
+---
+
+<BaseLayout title={`${entry.data.title} – ${business.name}`} description={entry.data.description} path={`${path}/`}>
+  <article class="doc container">
+    <nav class="doc-crumb" aria-label="Sie sind hier">
+      <a href={withBase('/')}>Start</a>
+      {
+        parent && (
+          <>
+            <span aria-hidden="true">/</span>
+            <a href={withBase(`${parent.path}/`)}>{parent.entry.data.title}</a>
+          </>
+        )
+      }
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{entry.data.title}</span>
+    </nav>
+
+    {entry.data.kicker && <p class="kicker" data-caret={`docs::${entry.id}::kicker`}>{entry.data.kicker}</p>}
+    <h1 data-caret={`docs::${entry.id}::title`}>{entry.data.title}</h1>
+
+    <div class="prose doc-body">
+      <slot />
+    </div>
+
+    {
+      annexes.length > 0 && (
+        <aside class="doc-annex">
+          <h2>{parent ? `Hausordnung und Anhänge` : 'Anhänge'}</h2>
+          <ul>
+            {annexes.map((a) => (
+              <li>
+                <a href={withBase(`${a.path}/`)} aria-current={a === doc ? 'page' : undefined}>
+                  <strong>{a.entry.data.title}</strong>
+                  {a.entry.data.kicker && <span>{a.entry.data.kicker}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+  </article>
+</BaseLayout>

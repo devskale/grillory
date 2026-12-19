@@ -12,6 +12,8 @@
     "cms:stop": "astro dev stop; node scripts/publish-hook.mjs --stop",
     "hook": "PUBLISH_HOOK_FOREGROUND=1 node scripts/publish-hook.mjs --serve",
     "deploy": "bash scripts/deploy.sh",
+    "check": "bash scripts/check.sh",
+    "page": "node scripts/read-page.mjs",
     "astro": "astro"
   },
   "engines": {
