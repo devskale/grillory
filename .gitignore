@@ -22,3 +22,6 @@ node_modules/
 
 # publish-hook (staging/live pipeline): pid + log — state, never content
 .hook/
+
+# Original-Fotos (Quellmaterial mit EXIF/GPS, Personen) — nie ins öffentliche Repo
+bilder/
