@@ -61,11 +61,13 @@ if [ "$DRY" = 1 ]; then
 fi
 
 echo "==> Upload nach $HOST:/var/www/html/$DIR (Swap über /tmp) ..."
+# rsync -a übernimmt die Rechte des Quellordners (mktemp = 700) — daher setzt der
+# Swap unten explizit a+rX, sonst liefert nginx 403.
 STAGE="$(mktemp -d)"
 cp -R dist/. "$STAGE/"
 ssh "$HOST" 'rm -rf /tmp/grillory-deploy && mkdir -p /tmp/grillory-deploy'
 rsync -a --delete "$STAGE/" "$HOST:/tmp/grillory-deploy/"
-ssh "$HOST" "sudo rm -rf /var/www/html/$DIR.new && sudo mv /tmp/grillory-deploy /var/www/html/$DIR.new && sudo chown -R root:root /var/www/html/$DIR.new && sudo rm -rf /var/www/html/$DIR && sudo mv /var/www/html/$DIR.new /var/www/html/$DIR"
+ssh "$HOST" "sudo rm -rf /var/www/html/$DIR.new && sudo mv /tmp/grillory-deploy /var/www/html/$DIR.new && sudo chown -R root:root /var/www/html/$DIR.new && sudo chmod -R a+rX /var/www/html/$DIR.new && sudo rm -rf /var/www/html/$DIR && sudo mv /var/www/html/$DIR.new /var/www/html/$DIR"
 rm -rf "$STAGE"
 
 CODE="$(curl -s -o /dev/null -w '%{http_code}' "$URL" || true)"
