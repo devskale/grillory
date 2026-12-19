@@ -4,7 +4,7 @@ kicker: "Was die Hausverwaltung übernimmt"
 order: 10
 ---
 
-Die Hausverwaltung betreut das Haus in allen administrativen kaufmännischen und technischen Angelegenheiten und hält die Eigentümerinnen und Eigentümer am Laufenden.
+Die Hausverwaltung besteht seit 2001. Sie betreut das Haus in allen administrativen, kaufmännischen und technischen Angelegenheiten und hält die Eigentümerinnen und Eigentümer am Laufenden.
 
 - **Mietverträge:** Abschluss und Vergebührung, Übergaben und Rückgaben mit Protokoll, Überwachung der Vertragsfristen
 - **Mieten und Betriebskosten:** Vorschreibung und Einhebung, Indexanpassungen, Kautionsverwaltung, Mahnwesen
