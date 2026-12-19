@@ -138,6 +138,18 @@ export default defineConfig({
                 orderable: true,
                 previewPath: `${editorHome}#kontakt`,
               },
+              faqs: {
+                label: 'Fragen & Antworten',
+                entryLabel: 'Frage',
+                titleField: 'q',
+                description: 'Häufige Fragen auf der Startseite — eine Datei je Frage',
+                icon: 'list',
+                order: 30,
+                creatable: true,
+                deletable: true,
+                orderable: true,
+                previewPath: `${editorHome}#faq`,
+              },
             },
             delivery: {
               mode: 'auto',

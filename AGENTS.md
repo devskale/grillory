@@ -110,7 +110,8 @@ identisch mit npm 0.7.2 (dort nur `export` an einer Testfunktion, Doku, Repo-Hoo
 | Hero, Kontakt-Aufforderung, Meta-Description | `src/content/site/grillory.md` | Frontmatter-Felder (Schema in `src/content.config.ts`) |
 | **Seitenabschnitte** (Leistungen, Über uns, …) | `src/content/sections/*.md` | Frontmatter `title` / `kicker` / `order`, Rumpf = Markdown |
 | **Kontakte** (Hausverwaltung, Hausbetreuung …) | `src/content/contacts/*.md` | eine Datei je Funktion: `role`, `name`, `street`/`zip`/`city`, `email`, `email2`, `phone`, `whatsapp`, `note`, `order` — **nur verifizierte Daten**; leere Felder werden nicht gerendert |
-| Brand, Entwurf-Flag, Firmierung | `src/data/site.js` | `name`, `tagline`, `draft`, `legalName` (Impressum) — keine Kontaktdaten mehr |
+| **FAQ** der Startseite | `src/content/faqs/*.md` | eine Datei je Frage: `q`, `a`, `order` — Antworten verweisen auf die Ordnungen |
+| Brand, Entwurf-Flag, Firmierung | `src/data/site.js` | `name` („Waldherr“), `tagline` („Hausverwaltung“), `draft`, `legalName` (Impressum) — keine Kontaktdaten mehr |
 
 Neuer Abschnitt = neue `.md` in `src/content/sections/` (oder im Studio anlegen). Die Nav
 holt ihre Anker automatisch aus den Abschnitten.
@@ -121,6 +122,23 @@ echten Daten. Abschnitttexte der Startseite sind noch Platzhalter.
 **Beschriftungen außerhalb editierbarer Elemente:** Was im Editor anklickbar ist
 (`data-caret`), enthält nur den Feldwert. Feste Vorgänger wie „E-Mail“, „WhatsApp“ stehen in einem
 eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das Label mit im Feld.
+
+## Startseite: eine Seite fürs Haus
+
+Reihenfolge (nach dem Vorbild Wiener Hausverwaltungen: Zielgruppen sofort trennen):
+
+1. **Kopf:** Adresse (`heroKicker` „Waldherr Hausverwaltung“, `heroTitle` „Grillgasse 22“, `heroLead` „1110 Wien“),
+   zwei Buttons (Anfrage Wohnung, Hausordnung) und die **Bleistiftzeichnung** des Hauses
+   (`heroImage` → `public/images/haus-grillgasse-22-skizze.jpg`, generiert, 1000×684; im Editor ersetzbar).
+2. **Anfrage Wohnung** (`anfrageTitle`/`anfrageText`/`anfrageButton`): E-Mail und WhatsApp an die
+   Hausverwaltung mit vorausgefülltem Betreff — Zielgruppe Interessent:innen. Ein Formular bräuchte einen
+   Versandweg (Backend); bis dahin bewusst Klick-Mail.
+3. **Für Mieterinnen und Mieter** (`docsTitle`/`docsLead`): Hausordnung mit Anhängen plus
+   „Anliegen oder Schaden melden“ (`anliegenButton`) → E-Mail an die Hausbetreuung.
+4. **Leistungen für Eigentümer:** der Abschnitt `sections/10-leistungen.md` (Standardleistungen, editierbar).
+5. **FAQ** (`faqTitle` + `content/faqs`), 6. **Kontakt** (beide Ansprechpersonen).
+
+Nicht übernommen (fehlende Fakten bzw. Backend): Gründungsjahr, Rezensionen, Eigentümer-Login, Online-Formulare.
 
 ## Eigene Seiten: Hausordnung + Anhänge
 
@@ -182,7 +200,7 @@ scripts/
   check.sh             ← pnpm check: Build + Seiten-Checks am gerenderten dist/
   read-page.mjs        ← pnpm page: gerenderte Seite als Text/Gliederung ausgeben
 src/
-  pages/index.astro     ← Startseite: Hero + Abschnitte + Seiten + Kontakt (data-caret-Marker)
+  pages/index.astro     ← Startseite: Haus/Skizze · Anfrage · Für Mieter · Leistungen · FAQ · Kontakt
   pages/[...path].astro ← jede Dokumentseite: /<slug>/ bzw. /<parent>/<slug>/
   layouts/BaseLayout.astro   ← EINZIGER <head> (SEO, Fonts, Canonical, robots) + LiveWidget
   layouts/DocLayout.astro     ← Dokumentseite: Brotkrumen, Titel, Text, Anhänge
@@ -191,13 +209,14 @@ src/
   content/sections/*.md      ← Abschnitte der Startseite
   content/docs/*.md          ← Hausordnung + Anhänge (eine Datei = eine Seite)
   content/contacts/*.md      ← Kontakte: Hausverwaltung, Hausbetreuung (eine Datei je Funktion)
+  content/faqs/*.md          ← Häufige Fragen der Startseite (eine Datei je Frage)
   content.config.ts     ← Schemas der Collections
   data/site.js          ← Brand, draft-Flag, Kontaktdaten
   lib/withBase.ts      ← JEDER root-absolute Pfad läuft hier durch
   lib/content.ts       ← Seiten-Baum (docs, parent/Anhänge) + Nav
   lib/clean.ts         ← unsichtbare Caret-Zeichen aus Werten entfernen (Editor-Anfragen)
   styles/global.css    ← Tokens → Base → Komponenten
-public/                 ← favicon.svg, Caret-Uploads (public/uploads/)
+public/                 ← favicon.svg, images/ (Skizze), Caret-Uploads (public/uploads/)
 ```
 
 ## Konventionen

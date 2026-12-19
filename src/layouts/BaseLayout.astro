@@ -52,7 +52,7 @@ const robots = business.draft ? 'noindex, follow' : 'index, follow, max-image-pr
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={business.name} />
+    <meta property="og:site_name" content={`${business.name} ${business.tagline}`} />
     <meta property="og:locale" content="de_AT" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />

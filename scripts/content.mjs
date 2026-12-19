@@ -26,10 +26,11 @@ process.chdir(root);
 
 // Field registry — keep in sync with src/content.config.ts.
 const FIELDS = {
-  site: ['heroKicker', 'heroTitle', 'heroLead', 'heroCta', 'contactTitle', 'contactLead', 'docsTitle', 'docsLead', 'metaDescription'],
+  site: ['heroKicker', 'heroTitle', 'heroLead', 'heroCta', 'heroCta2', 'heroImage', 'heroImageAlt', 'anfrageTitle', 'anfrageText', 'anfrageButton', 'anliegenButton', 'contactTitle', 'contactLead', 'docsTitle', 'docsLead', 'faqTitle', 'metaDescription'],
   sections: ['title', 'kicker', 'order'],
   docs: ['title', 'kicker', 'description', 'parent', 'order'],
   contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'email2', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],
+  faqs: ['q', 'a', 'order'],
 };
 const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'] };
 const NUMERIC = new Set(['order']);
@@ -156,6 +157,7 @@ function pagePath(collection, id, data) {
   }
   if (collection === 'sections') return `/#${id}`;
   if (collection === 'contacts') return '/#kontakt';
+  if (collection === 'faqs') return '/#faq';
   return '/';
 }
 
@@ -238,7 +240,7 @@ if (cmd === 'list') {
       rows.push({
         collection,
         id,
-        title: String(data.title ?? data.heroTitle ?? data.role ?? '—'),
+        title: String(data.title ?? data.heroTitle ?? data.role ?? data.q ?? '—'),
         parent: data.parent ? String(data.parent) : '',
         order: data.order ?? '',
         words: words(bodyText(rest)),

@@ -8,7 +8,7 @@
 // not rendered, and no JSON-LD is emitted without real data.
 
 export const business = {
-  name: 'Grillory',
+  name: 'Waldherr',
   tagline: 'Hausverwaltung',
 
   // Draft mode: noindex + visible draft notice. Flip to false before go-live

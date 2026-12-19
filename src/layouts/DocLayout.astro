@@ -19,7 +19,7 @@ const parent = doc.parent;
 const annexes = parent ? [parent, ...parent.children] : doc.children;
 ---
 
-<BaseLayout title={`${entry.data.title} – ${business.name}`} description={entry.data.description} path={`${path}/`}>
+<BaseLayout title={`${entry.data.title} – ${business.name} ${business.tagline}`} description={entry.data.description} path={`${path}/`}>
   <article class="doc container">
     <nav class="doc-crumb" aria-label="Sie sind hier">
       <a href={withBase('/')}>Start</a>

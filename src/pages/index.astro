@@ -1,5 +1,6 @@
 ---
-// One-pager: hero + content sections (src/content/sections/) + document pages + contact.
+// Home = the house: address + sketch, Anfrage Wohnung, for tenants (Hausordnung + Anliegen),
+// services for owners, FAQ, contact. One page, three audiences, in that order.
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { business } from '@data/site.js';
@@ -8,80 +9,134 @@ import { withBase } from '@lib/withBase';
 import { cleanText } from '@lib/clean';
 
 const site = await getSite();
+const address = `${site.data.heroTitle}, ${site.data.heroLead ?? ''}`.replace(/,\s*$/, '');
 
-const sections = (await getCollection('sections')).sort(
-  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
-);
+const byOrder = (a: { data: { order: number }; id: string }, b: { data: { order: number }; id: string }) =>
+  a.data.order - b.data.order || a.id.localeCompare(b.id);
+
+const sections = (await getCollection('sections')).sort(byOrder);
 const blocks = await Promise.all(
   sections.map(async (entry) => {
     const { Content } = await render(entry);
     return { entry, Content };
   }),
 );
-
-// Document pages (Hausordnung + annexes) and the nav: anchors here, paths elsewhere.
+const faqs = (await getCollection('faqs')).sort(byOrder);
 const docs = await getDocs();
-const docsTitle = site.data.docsTitle ?? 'Hausordnung';
+const contacts = (await getCollection('contacts')).sort(byOrder);
+
+// One source for the inquiry / concern links: the contact entries.
+const mgmt = contacts.find((c) => c.id === 'hausverwaltung') ?? contacts.find((c) => c.data.email);
+const caretaker = contacts.find((c) => c.id === 'hausbetreuung') ?? contacts.find((c) => c !== mgmt && c.data.email);
+const digits = (s: string) => cleanText(s).replace(/\D/g, '');
+const mailto = (email: string | undefined, subject: string) =>
+  email ? `mailto:${cleanText(email)}?subject=${encodeURIComponent(subject)}` : null;
+const whatsapp = (number: string | undefined, text: string) =>
+  number ? `https://wa.me/${digits(number)}?text=${encodeURIComponent(text)}` : null;
+const anfrageMail = mailto(mgmt?.data.email, `Anfrage Wohnung – ${address}`);
+const anfrageWhatsapp = whatsapp(mgmt?.data.whatsapp, `Anfrage Wohnung – ${address}`);
+const anliegenMail = mailto(caretaker?.data.email ?? mgmt?.data.email, `Anliegen – ${address}`);
+
+// The sketch of the house (generated image, editable/replacable in the editor).
+const heroImage = site.data.heroImage
+  ? { src: withBase(cleanText(site.data.heroImage)), alt: site.data.heroImageAlt ?? '' }
+  : null;
+
 const contactTitle = site.data.contactTitle ?? 'Kontakt';
+const faqTitle = site.data.faqTitle ?? 'Häufige Fragen';
 const nav = await buildNav({
-  anchors: sections.map((s) => ({ href: `#${s.id}`, label: s.data.title })),
+  anchors: [
+    { href: '#anfrage', label: site.data.anfrageTitle ?? 'Anfrage Wohnung' },
+    ...sections.map((s) => ({ href: `#${s.id}`, label: s.data.title })),
+    ...(faqs.length ? [{ href: '#faq', label: faqTitle }] : []),
+  ],
   contact: contactTitle,
 });
-
-// Contacts (Hausverwaltung, Hausbetreuung …) live in src/content/contacts/ — one file per role.
-const contacts = (await getCollection('contacts')).sort(
-  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
-);
+const title = `${business.name} ${business.tagline} – ${address}`;
 ---
 
-<BaseLayout title={`${business.name} – ${business.tagline}`} description={site.data.metaDescription} nav={nav}>
+<BaseLayout title={title} description={site.data.metaDescription} nav={nav}>
   <section class="hero">
-    <div class="container">
-      {site.data.heroKicker && (
-        <p class="kicker" data-caret="site::grillory::heroKicker">
-          {site.data.heroKicker}
-        </p>
-      )}
-      <h1 data-caret="site::grillory::heroTitle">{site.data.heroTitle}</h1>
-      {site.data.heroLead && (
-        <p class="lead" data-caret="site::grillory::heroLead">
-          {site.data.heroLead}
-        </p>
-      )}
-      {site.data.heroCta && (
-        <a class="btn btn--primary" href="#kontakt" data-caret="site::grillory::heroCta">
-          {site.data.heroCta}
-        </a>
-      )}
+    <div class="container hero-inner">
+      <div class="hero-text">
+        {site.data.heroKicker && (
+          <p class="kicker" data-caret="site::grillory::heroKicker">
+            {site.data.heroKicker}
+          </p>
+        )}
+        <h1 data-caret="site::grillory::heroTitle">{site.data.heroTitle}</h1>
+        {site.data.heroLead && (
+          <p class="lead" data-caret="site::grillory::heroLead">
+            {site.data.heroLead}
+          </p>
+        )}
+        <div class="btn-row">
+          {site.data.heroCta && (
+            <a class="btn btn--primary" href="#anfrage" data-caret="site::grillory::heroCta">
+              {site.data.heroCta}
+            </a>
+          )}
+          {docs.top.length > 0 && (
+            <a class="btn btn--outline" href="#seiten" data-caret="site::grillory::heroCta2">
+              {site.data.heroCta2 ?? 'Hausordnung'}
+            </a>
+          )}
+        </div>
+      </div>
+
+      {
+        heroImage && (
+          <figure class="hero-figure">
+            <img
+              src={heroImage.src}
+              alt={heroImage.alt}
+              width="1000"
+              height="684"
+              decoding="async"
+              fetchpriority="high"
+              data-caret="site::grillory::heroImage"
+            />
+          </figure>
+        )
+      }
     </div>
   </section>
 
   {
-    blocks.map(({ entry, Content }, i) => (
-      <section id={entry.id} class:list={['section', { 'section--soft': i % 2 === 1 }]}>
+    site.data.anfrageTitle && (
+      <section id="anfrage" class="section section--soft">
         <div class="container">
           <header class="section-head">
-            {entry.data.kicker && (
-              <p class="kicker" data-caret={`sections::${entry.id}::kicker`}>
-                {entry.data.kicker}
+            <h2 data-caret="site::grillory::anfrageTitle">{site.data.anfrageTitle}</h2>
+            {site.data.anfrageText && (
+              <p data-caret="site::grillory::anfrageText">
+                {site.data.anfrageText}
               </p>
             )}
-            <h2 data-caret={`sections::${entry.id}::title`}>{entry.data.title}</h2>
           </header>
-          <div class="prose">
-            <Content />
+          <div class="btn-row">
+            {anfrageMail && (
+              <a class="btn btn--primary" href={anfrageMail}>
+                {site.data.anfrageButton ?? 'Anfrage senden'}
+              </a>
+            )}
+            {anfrageWhatsapp && (
+              <a class="btn btn--outline" href={anfrageWhatsapp} target="_blank" rel="noopener noreferrer">
+                WhatsApp
+              </a>
+            )}
           </div>
         </div>
       </section>
-    ))
+    )
   }
 
   {
     docs.top.length > 0 && (
-      <section id="seiten" class:list={['section', { 'section--soft': blocks.length % 2 === 0 }]}>
+      <section id="seiten" class="section">
         <div class="container">
           <header class="section-head">
-            <h2 data-caret="site::grillory::docsTitle">{docsTitle}</h2>
+            <h2 data-caret="site::grillory::docsTitle">{site.data.docsTitle ?? 'Hausordnung'}</h2>
             {site.data.docsLead && (
               <p data-caret="site::grillory::docsLead">
                 {site.data.docsLead}
@@ -101,9 +156,7 @@ const contacts = (await getCollection('contacts')).sort(
                   <ul class="doc-sub">
                     {d.children.map((c) => (
                       <li>
-                        <a href={withBase(`${c.path}/`)}>
-                          {c.entry.data.title}
-                        </a>
+                        <a href={withBase(`${c.path}/`)}>{c.entry.data.title}</a>
                       </li>
                     ))}
                   </ul>
@@ -111,6 +164,51 @@ const contacts = (await getCollection('contacts')).sort(
               </li>
             ))}
           </ul>
+          {anliegenMail && (
+            <div class="btn-row section-actions">
+              <a class="btn btn--outline" href={anliegenMail}>
+                {site.data.anliegenButton ?? 'Anliegen oder Schaden melden'}
+              </a>
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    blocks.map(({ entry, Content }, i) => (
+      <section id={entry.id} class:list={['section', { 'section--soft': i % 2 === 0 }]}>
+        <div class="container">
+          <header class="section-head">
+            {entry.data.kicker && (
+              <p class="kicker" data-caret={`sections::${entry.id}::kicker`}>
+                {entry.data.kicker}
+              </p>
+            )}
+            <h2 data-caret={`sections::${entry.id}::title`}>{entry.data.title}</h2>
+          </header>
+          <div class="prose">
+            <Content />
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    faqs.length > 0 && (
+      <section id="faq" class="section">
+        <div class="container">
+          <header class="section-head">
+            <h2 data-caret="site::grillory::faqTitle">{faqTitle}</h2>
+          </header>
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary data-caret={`faqs::${f.id}::q`}>{f.data.q}</summary>
+              <p data-caret={`faqs::${f.id}::a`}>{f.data.a}</p>
+            </details>
+          ))}
         </div>
       </section>
     )

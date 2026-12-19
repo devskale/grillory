@@ -12,6 +12,14 @@ const site = defineCollection({
     heroTitle: z.string(),
     heroLead: z.string().optional(),
     heroCta: z.string().optional(),
+    heroCta2: z.string().optional(), // second hero button (to the Hausordnung)
+    heroImage: z.string().optional(), // path under public/, e.g. /images/haus.jpg
+    heroImageAlt: z.string().optional(),
+    anfrageTitle: z.string().optional(),
+    anfrageText: z.string().optional(),
+    anfrageButton: z.string().optional(),
+    anliegenButton: z.string().optional(),
+    faqTitle: z.string().optional(),
     contactTitle: z.string().optional(),
     contactLead: z.string().optional(),
     // Block on the home page that lists the document pages (Hausordnung + Anhänge).
@@ -67,4 +75,11 @@ const contacts = defineCollection({
   }),
 });
 
-export const collections = { site, sections, docs, contacts };
+// FAQ on the home page — one file per question. Answers should point to the
+// documents (Hausordnung, Müllordnung …) instead of repeating rules.
+const faqs = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/faqs' }),
+  schema: z.object({ q: z.string(), a: z.string(), order: z.number().default(99) }),
+});
+
+export const collections = { site, sections, docs, contacts, faqs };
