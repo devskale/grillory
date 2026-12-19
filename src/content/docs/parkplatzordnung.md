@@ -10,10 +10,11 @@ Die Parkplatzordnung gilt für alle Stellplätze, Garagen, Zufahrten und Höfe d
 
 ## 1. Wer parken darf
 
-- Parken dürfen nur Mieterinnen und Mieter mit einem Stellplatz laut Mietvertrag oder Nutzungsvereinbarung, und nur auf dem zugewiesenen, gekennzeichneten Stellplatz.
+- Parken dürfen nur Fahrzeuge, die von der Hausverwaltung **vorab genehmigt** wurden, und nur auf dem **dafür vorgesehenen Stellplatz**.
+- Die Genehmigung gilt für ein bestimmtes Fahrzeug und einen bestimmten Stellplatz. Sie ist vor dem Parken einzuholen. Fahrzeug und Kennzeichen sind der Hausverwaltung bekannt zu geben. Wechselt das Fahrzeug, ist die Genehmigung neu einzuholen.
 - Ein Stellplatz darf nicht ohne Zustimmung der Hausverwaltung getauscht, untervermietet oder Dritten überlassen werden.
 - Das Fahrzeug muss zum Verkehr zugelassen und verkehrs- und betriebssicher sein.
-- Ein Stellplatz berechtigt zum Abstellen eines Fahrzeugs. Zusätzliche Fahrzeuge, Anhänger oder Gegenstände bedürfen einer Vereinbarung mit der Hausverwaltung.
+- Zusätzliche Fahrzeuge, Anhänger oder Gegenstände brauchen eine eigene Genehmigung.
 
 ## 2. So wird geparkt
 
@@ -43,7 +44,7 @@ Beschädigungen an Tor, Säulen, Markierungen oder Beleuchtung sind sofort der H
 
 ## 6. Falschparker
 
-Falsch geparkte Fahrzeuge können umgesetzt oder abgeschleppt werden. Die Kosten trägt die Halterin oder der Halter. Bei wiederholten Verstößen kann der Stellplatz nach den vertraglichen Bestimmungen entzogen werden.
+Nicht genehmigte Fahrzeuge und falsch geparkte Fahrzeuge können umgesetzt oder abgeschleppt werden. Die Kosten trägt die Halterin oder der Halter. Bei wiederholten Verstößen kann die Genehmigung nach den vertraglichen Bestimmungen widerrufen werden.
 
 ## 7. Einhaltung
 
