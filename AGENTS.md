@@ -132,6 +132,8 @@ eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das L
 - Hausverwaltung: **seit 2001**, und zwar **ausschließlich für dieses Haus** — es gibt keine anderen Objekte.
   Texte dürfen also nicht wie eine Verwaltung klingen, die neue Mandate sucht (keine „Leistungen für Eigentümer“-Werbung).
 - Haus: **Grillgasse 22, 1110 Wien** (Postleitzahl laut Stadtmessungsamt Wien bestätigt).
+- **Zwei Geschoße, sieben Wohnungen:** Erdgeschoß 1, 2, 3; Obergeschoß 11, 12, 13, 14
+  (`src/content/floors/`, angezeigt auf der Seite `/das-haus/`). Die Bleistiftzeichnung zeigt deshalb zwei Geschoße.
 - Kontakte: siehe `src/content/contacts/` — Hausverwaltung Stefan Waldherr (WhatsApp +43 664 2250390),
   Hausbetreuung Johann Waldherr. Im Haus nur **Restmüll- und Papiertonnen**.
 - Nicht bekannt und deshalb nirgends behauptet: Firmierung (Impressum), Telefonnummer der Hausbetreuung,
@@ -155,6 +157,9 @@ Eine eigene „Anfrage Wohnung“-Sektion gab es kurz und wurde als redundant en
 ## Eigene Seiten: Hausordnung + Anhänge
 
 - **Eine Datei = eine Seite** in `src/content/docs/`. Dateiname = URL-Slug. `parent` hängt eine
+  Seite unter eine andere (nur eine Ebene): `muellordnung.md` mit `parent: hausordnung` →
+  `/hausordnung/muellordnung/`. `order` sortiert, `kicker`/`description` wie auf der Startseite.
+  `floors: true` zeigt auf der Seite die Geschoße mit Wohnungsnummern aus `content/floors/` (Seite `/das-haus/`).
   Seite unter eine andere (nur eine Ebene): `muellordnung.md` mit `parent: hausordnung` →
   `/hausordnung/muellordnung/`. `order` sortiert, `kicker`/`description` wie auf der Startseite.
 - **Der Text ist der Markdown-Rumpf** (Absätze, Überschriften ab `##`, Listen, **fett**) und im

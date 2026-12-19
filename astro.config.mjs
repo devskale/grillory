@@ -138,6 +138,18 @@ export default defineConfig({
                 orderable: true,
                 previewPath: `${editorHome}#kontakt`,
               },
+              floors: {
+                label: 'Geschoße',
+                entryLabel: 'Geschoß',
+                titleField: 'label',
+                description: 'Geschoße des Hauses mit ihren Wohnungsnummern (Abschnitt „Das Haus“)',
+                icon: 'list',
+                order: 12,
+                creatable: true,
+                deletable: true,
+                orderable: true,
+                previewPath: `${editorHome}das-haus/`,
+              },
               faqs: {
                 label: 'Fragen & Antworten',
                 entryLabel: 'Frage',

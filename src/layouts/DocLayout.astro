@@ -3,6 +3,7 @@
 // breadcrumbs, editable kicker/title, the Markdown body, then the annexes.
 // The body comes from the page component (render(entry)) and is editable
 // inline through Caret's Markdown stamping.
+import { getCollection } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { business } from '@data/site.js';
 import { withBase } from '@lib/withBase';
@@ -17,6 +18,13 @@ const { entry, path } = doc;
 const parent = doc.parent;
 // Annex list: on a parent page its children, on an annex page its siblings + itself.
 const annexes = parent ? [parent, ...parent.children] : doc.children;
+
+// Optional on a page: the floors of the house with their apartment numbers (src/content/floors).
+const floors = entry.data.floors ? (await getCollection('floors')).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id)) : [];
+const apartmentCount = floors.reduce((n, f) => n + f.data.wohnungen.length, 0);
+// Small numbers as words for the lead sentence (German).
+const WORDS = ['null', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
+const count = (n: number) => WORDS[n] ?? String(n);
 ---
 
 <BaseLayout title={`${entry.data.title} – ${business.name} ${business.tagline}`} description={entry.data.description} path={`${path}/`}>
@@ -37,6 +45,32 @@ const annexes = parent ? [parent, ...parent.children] : doc.children;
 
     {entry.data.kicker && <p class="kicker" data-caret={`docs::${entry.id}::kicker`}>{entry.data.kicker}</p>}
     <h1 data-caret={`docs::${entry.id}::title`}>{entry.data.title}</h1>
+
+    {
+      floors.length > 0 && (
+        <>
+          <p class="doc-lead">
+            Das Haus hat {floors.length === 1 ? 'ein' : count(floors.length)} {floors.length === 1 ? 'Geschoß' : 'Geschoße'} mit {count(apartmentCount)} Wohnungen.
+          </p>
+          <ul class="floor-list">
+            {floors.map((f) => (
+              <li class="floor-row">
+                <span class="floor-label" data-caret={`floors::${f.id}::label`}>
+                  {f.data.label}
+                </span>
+                <ul class="apt-list">
+                  {f.data.wohnungen.map((w, i) => (
+                    <li class="apt" data-caret={`floors::${f.id}::wohnungen.${i}`}>
+                      {w}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
 
     <div class="prose doc-body">
       <slot />

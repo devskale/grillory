@@ -28,12 +28,14 @@ process.chdir(root);
 const FIELDS = {
   site: ['heroKicker', 'heroTitle', 'heroLead', 'heroCta', 'heroImage', 'heroImageAlt', 'anliegenButton', 'contactTitle', 'contactLead', 'docsTitle', 'docsLead', 'faqTitle', 'metaDescription'],
   sections: ['title', 'kicker', 'order'],
-  docs: ['title', 'kicker', 'description', 'parent', 'order'],
+  docs: ['title', 'kicker', 'description', 'parent', 'floors', 'order'],
   contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'email2', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],
   faqs: ['q', 'a', 'order'],
+  floors: ['label', 'wohnungen', 'order'],
 };
-const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'] };
+const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'], floors: ['label'] };
 const NUMERIC = new Set(['order']);
+const BOOLEAN = new Set(['floors']);
 const BASE = (process.env.BASE ?? '/grillory').replace(/\/+$/, '');
 const ORIGINS = { editor: 'http://localhost:4321', staging: 'https://rokkasa.com/grillory-stage', live: 'https://rokkasa.com' + BASE };
 
@@ -158,6 +160,7 @@ function pagePath(collection, id, data) {
   if (collection === 'sections') return `/#${id}`;
   if (collection === 'contacts') return '/#kontakt';
   if (collection === 'faqs') return '/#faq';
+  if (collection === 'floors') return '/das-haus/';
   return '/';
 }
 
@@ -205,7 +208,12 @@ function valueFrom(opts, pos, what) {
   fail(`${what} fehlt (als Argument, mit --file <Datei> oder --stdin)`);
 }
 
-const setLine = (key, value) => (NUMERIC.has(key) && /^-?\d+(\.\d+)?$/.test(value) ? `${key}: ${value}` : `${key}: ${JSON.stringify(value)}`);
+const setLine = (key, value) =>
+  NUMERIC.has(key) && /^-?\d+(\.\d+)?$/.test(value)
+    ? `${key}: ${value}`
+    : BOOLEAN.has(key) && /^(true|false)$/.test(value)
+      ? `${key}: ${value}`
+      : `${key}: ${JSON.stringify(value)}`;
 
 // ── commands ──
 const [cmd, ...rest] = process.argv.slice(2);
@@ -240,7 +248,7 @@ if (cmd === 'list') {
       rows.push({
         collection,
         id,
-        title: String(data.title ?? data.heroTitle ?? data.role ?? data.q ?? '—'),
+        title: String(data.title ?? data.heroTitle ?? data.role ?? data.q ?? data.label ?? '—'),
         parent: data.parent ? String(data.parent) : '',
         order: data.order ?? '',
         words: words(bodyText(rest)),

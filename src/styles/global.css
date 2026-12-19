@@ -276,6 +276,55 @@ ol {
   }
 }
 
+/* Das Haus: floors with their apartment numbers */
+.doc-lead {
+  margin: 1.5rem 0 1rem;
+  font-size: 1.1rem;
+}
+.floor-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.floor-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding: 0.9rem 1.1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.floor-label {
+  min-width: 9rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.apt-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.apt {
+  min-width: 2.6rem;
+  padding: 0.35rem 0.7rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
 /* FAQ (native <details>, no JS) */
 .faq {
   margin-bottom: 0.6rem;

@@ -47,6 +47,7 @@ const docs = defineCollection({
     kicker: z.string().optional(),
     description: z.string().optional(), // meta description
     parent: z.string().optional(), // slug of the parent page
+    floors: z.boolean().optional(), // show the floors/apartments list on this page
     order: z.number().default(99),
   }),
 });
@@ -78,4 +79,10 @@ const faqs = defineCollection({
   schema: z.object({ q: z.string(), a: z.string(), order: z.number().default(99) }),
 });
 
-export const collections = { site, sections, docs, contacts, faqs };
+// Floors of the house with their apartment numbers — shown as "Das Haus" on the home page.
+const floors = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/floors' }),
+  schema: z.object({ label: z.string(), wohnungen: z.array(z.string()), order: z.number().default(99) }),
+});
+
+export const collections = { site, sections, docs, contacts, faqs, floors };
