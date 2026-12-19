@@ -72,6 +72,11 @@ const count = (n: number) => WORDS[n] ?? String(n);
       )
     }
 
+    {entry.data.lead && <p class="doc-lead" data-caret={`docs::${entry.id}::lead`}>{entry.data.lead}</p>}
+
+    {/* Optional structured guide (e.g. the waste sorting help) between lead and body. */}
+    <slot name="guide" />
+
     <div class="prose doc-body">
       <slot />
     </div>

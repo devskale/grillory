@@ -115,6 +115,7 @@ identisch mit npm 0.7.2 (dort nur `export` an einer Testfunktion, Doku, Repo-Hoo
 | **Seitenabschnitte** (Leistungen, Über uns, …) | `src/content/sections/*.md` | Frontmatter `title` / `kicker` / `order`, Rumpf = Markdown |
 | **Kontakte** (Hausverwaltung, Hausbetreuung …) | `src/content/contacts/*.md` | eine Datei je Funktion: `role`, `name`, `street`/`zip`/`city`, `email`, `email2`, `phone`, `whatsapp`, `note`, `order` — **nur verifizierte Daten**; leere Felder werden nicht gerendert |
 | **FAQ** der Startseite | `src/content/faqs/*.md` | eine Datei je Frage: `q`, `a`, `order` — Antworten verweisen auf die Ordnungen |
+| **Tonnen der Müllordnung** (Trenn-Hilfe „Was gehört wohin?") | `src/content/waste/*.md` | eine Datei je Tonne oder Abfallart: `title`, `icon` (Schlüssel aus `src/lib/icons.ts`), `where`, `home` (steht im Haus), `accepts` / `rejects` (Listen; ein „gehört nicht hinein" sagt wohin), `note`, `order` — Listen nach MA 48 (Mist-ABC) |
 | Brand, Entwurf-Flag, Firmierung | `src/data/site.js` | `name` („Waldherr“), `tagline` („Hausverwaltung“), `draft`, `legalName` (Impressum) — keine Kontaktdaten mehr |
 
 Neuer Abschnitt = neue `.md` in `src/content/sections/` (oder im Studio anlegen). Die Nav
@@ -165,8 +166,8 @@ Eine eigene „Anfrage Wohnung“-Sektion gab es kurz und wurde als redundant en
   Seite unter eine andere (nur eine Ebene): `muellordnung.md` mit `parent: hausordnung` →
   `/hausordnung/muellordnung/`. `order` sortiert, `kicker`/`description` wie auf der Startseite.
   `floors: true` zeigt auf der Seite die Geschoße mit Wohnungsnummern aus `content/floors/` (Seite `/das-haus/`).
-  Seite unter eine andere (nur eine Ebene): `muellordnung.md` mit `parent: hausordnung` →
-  `/hausordnung/muellordnung/`. `order` sortiert, `kicker`/`description` wie auf der Startseite.
+  `lead` ist der Einleitungssatz unter dem Titel; `guide: waste` + `guideTitle` rendern die
+  Trenn-Hilfe aus `content/waste/` zwischen Lead und Text (`WasteGuide.astro`).
 - **Der Text ist der Markdown-Rumpf** (Absätze, Überschriften ab `##`, Listen, **fett**) und im
   Editor direkt editierbar. Inhaltlicher Startpunkt der Hausordnung: Struktur nach dem Vorbild
   von Wiener Wohnen (Einleitung, Wohnung, gemeinsame Räume, Ruhe, Müll, WC/Wasser, Brandschutz,
@@ -191,7 +192,8 @@ Eine eigene „Anfrage Wohnung“-Sektion gab es kurz und wurde als redundant en
    und URLs) · `pnpm page /hausordnung/ --outline` (gerendert: Titel, Beschreibung, Gliederung,
    Wortzahl; `--json` für maschinell, `--source staging|live` für die Quelle).
 3. **Editieren:** `pnpm content set docs/hausordnung kicker "…"` (ein Frontmatter-Feld,
-   YAML-sicher) · `pnpm content body docs/hausordnung --set --stdin` oder `--append` ·
+   YAML-sicher) · Listen als JSON: `pnpm content set waste/10-restmuell accepts '["…", "…"]' --json`
+   (ersetzt die ganze Blockliste) · `pnpm content body docs/hausordnung --set --stdin` oder `--append` ·
    `pnpm content new docs <slug> --title "…" --parent hausordnung`. Die Skripte quoten Werte
    selbst, schreiben erst nach erfolgreichem Parse-Check und prüfen `parent`. Wer von Hand
    editiert, beachtet die drei Regeln unter „Editieren“ unten.
@@ -225,11 +227,15 @@ src/
   pages/index.astro     ← Startseite: Haus/Skizze · Für Mieter · Verwaltung · FAQ · Kontakt
   pages/[...path].astro ← jede Dokumentseite: /<slug>/ bzw. /<parent>/<slug>/
   layouts/BaseLayout.astro   ← EINZIGER <head> (SEO, Fonts, Canonical, robots) + LiveWidget
-  layouts/DocLayout.astro     ← Dokumentseite: Brotkrumen, Titel, Text, Anhänge
+  layouts/DocLayout.astro     ← Dokumentseite: Brotkrumen, Titel, Lead, Slot „guide", Text, Anhänge
   components/Nav.astro, Footer.astro, LiveWidget.astro (Guard), LiveWidgetPanel.astro
+  components/WasteGuide.astro ← Trenn-Hilfe der Müllordnung: eine Karte je Tonne (Icon, hinein / nicht hinein)
+  components/Icon.astro       ← 3D-Icon auf App-Kachel (astro:assets) oder Linien-Glyph (check, x, pin)
+  assets/icons/*.webp         ← die 3D-Icons (512×512, transparent, normalisiert) — Quelle für den Build
   content/site/grillory.md   ← Seiten-Texte
   content/sections/*.md      ← Abschnitte der Startseite
   content/docs/*.md          ← Hausordnung + Anhänge (eine Datei = eine Seite)
+  content/waste/*.md         ← Tonnen der Trenn-Hilfe (eine Datei je Tonne oder Abfallart)
   content/contacts/*.md      ← Kontakte: Hausverwaltung, Hausbetreuung (eine Datei je Funktion)
   content/faqs/*.md          ← Häufige Fragen der Startseite (eine Datei je Frage)
   content.config.ts     ← Schemas der Collections
@@ -237,11 +243,18 @@ src/
   lib/withBase.ts      ← JEDER root-absolute Pfad läuft hier durch
   lib/content.ts       ← Seiten-Baum (docs, parent/Anhänge) + Nav
   lib/clean.ts         ← unsichtbare Caret-Zeichen aus Werten entfernen (Editor-Anfragen)
+  lib/icons.ts         ← Icon-Registry: 3D-Icons mit Kachelfarbe + Linien-Glyphen (ohne Bild-Imports, für das Zod-Schema)
   styles/global.css    ← Tokens → Base → Komponenten
 public/                 ← favicon.svg, images/ (Skizze), Caret-Uploads (public/uploads/)
 ```
 
 ## Konventionen
+
+- **3D-Icons (Apple-Stil):** einzeln generiert mit `tu@qwen-image-2-1-turbo` (fester Stil-Block:
+  premium app icon, weiche Studiolicht von oben links, reiner weißer Hintergrund), freigestellt mit
+  macOS Vision (`VNGenerateForegroundInstanceMaskRequest`), auf 512×512 normalisiert, Kachelfarbe
+  in `lib/icons.ts` **am Objekt** gewählt (graue Tonne auf grauer Kachel verschwindet). Neues Icon =
+  Datei in `src/assets/icons/` + Schlüssel in `lib/icons.ts`; ein Name ohne Datei scheitert im Build.
 
 - **Base-Pfad**: `grillory` lebt unter `rokkasa.com/grillory/`. Jeder `href`/`src` im
   Template per `withBase('/…')` — nie hardcoded (sonst 404 unter dem Präfix).

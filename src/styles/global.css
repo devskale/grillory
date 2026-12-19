@@ -16,6 +16,7 @@
   --accent: #1f5f52; /* pine green — sparingly: CTA, links, contact block */
   --accent-ink: #17463d;
   --on-accent: #ffffff;
+  --no: #a13c2d; /* brick red — only for "does not belong" in the waste guide (6.6:1 on white) */
 
   --radius: 8px;
 
@@ -639,6 +640,160 @@ ol {
 }
 .doc-sub a {
   font-size: 0.95rem;
+}
+
+/* Waste guide (Müllordnung): one card per bin — icon, where it stands,
+   then "das gehört hinein" / "das gehört nicht hinein" side by side (stacked on phones). */
+.waste {
+  margin-top: 2.5rem;
+}
+.waste > h2 {
+  font-size: 1.55rem;
+  margin: 0 0 1.25rem;
+}
+.bin {
+  margin-bottom: 1rem;
+  padding: 1.25rem 1.4rem 1.1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.bin-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+/* 3D app icon on its squircle tile (components/Icon.astro): gradient from the icon
+   registry, a glass highlight on top, soft shadow below. */
+.app-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 27%;
+  background: linear-gradient(145deg, var(--tile-a), var(--tile-b));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 -1px 0 rgb(0 0 0 / 0.05),
+    0 8px 16px -8px rgb(22 33 29 / 0.45);
+}
+/* Percentages resolve against the tile (64px) — never percent padding here: it would
+   resolve against the card's width and collapse the content box. */
+.app-icon img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+.bin-head h3 {
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.15;
+}
+/* Location chip: outline pill for the city's bins, filled pill for the bins in the house */
+.bin-where {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  padding: 0.18rem 0.6rem 0.18rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 10%, #fff);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, #fff);
+}
+.bin-where--home {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.bin-where svg {
+  width: 14px;
+  height: 14px;
+}
+.bin-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.bin-col {
+  padding: 0.85rem 1rem 0.9rem;
+  border-radius: var(--radius);
+}
+.bin-col--yes {
+  background: color-mix(in srgb, var(--accent) 7%, #fff);
+}
+.bin-col--no {
+  background: color-mix(in srgb, var(--no) 6%, #fff);
+}
+.bin-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.bin-label svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.bin-col--yes .bin-label {
+  color: var(--accent-ink);
+}
+.bin-col--no .bin-label {
+  color: var(--no);
+}
+.bin-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bin-col li {
+  position: relative;
+  margin: 0;
+  padding: 0.22rem 0 0.22rem 1rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.bin-col li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.78em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.bin-col--yes li::before {
+  background: var(--accent);
+}
+.bin-col--no li::before {
+  background: var(--no);
+}
+.bin-note {
+  margin: 0.9rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .bin {
+    padding: 1rem;
+  }
+  .bin-cols {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------- Motion ---------- */

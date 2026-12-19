@@ -3,6 +3,7 @@
 
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { iconNames } from './lib/icons';
 
 // Page copy for the one-pager — singleton entry `grillory`.
 const site = defineCollection({
@@ -48,6 +49,9 @@ const docs = defineCollection({
     description: z.string().optional(), // meta description
     parent: z.string().optional(), // slug of the parent page
     floors: z.boolean().optional(), // show the floors/apartments list on this page
+    lead: z.string().optional(), // introductory paragraph under the title, before the body
+    guide: z.enum(['waste']).optional(), // structured guide rendered between lead and body
+    guideTitle: z.string().optional(), // heading of the guide (the component has a default)
     order: z.number().default(99),
   }),
 });
@@ -85,4 +89,22 @@ const floors = defineCollection({
   schema: z.object({ label: z.string(), wohnungen: z.array(z.string()), order: z.number().default(99) }),
 });
 
-export const collections = { site, sections, docs, contacts, faqs, floors };
+// Bins of the Müllordnung sorting help — one file per bin or waste type.
+// Frontmatter = icon, where it stands, what goes in (accepts) and what does not (rejects);
+// a reject says where the item goes instead ("… — Mistplatz"). Rendered by WasteGuide.astro.
+// The lists follow the MA 48 (wien.gv.at, Mist-ABC) — only verified facts.
+const waste = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/waste' }),
+  schema: z.object({
+    title: z.string(),
+    icon: z.enum(iconNames),
+    where: z.string(),
+    home: z.boolean().default(false), // the bin stands in the house (highlighted chip)
+    accepts: z.array(z.string()).default([]),
+    rejects: z.array(z.string()).default([]),
+    note: z.string().optional(),
+    order: z.number().default(99),
+  }),
+});
+
+export const collections = { site, sections, docs, contacts, faqs, floors, waste };

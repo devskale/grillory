@@ -3,7 +3,9 @@
 // Paths come from src/content/docs/ (filename = slug, `parent` = parent slug).
 import { render } from 'astro:content';
 import DocLayout from '@layouts/DocLayout.astro';
+import WasteGuide from '@components/WasteGuide.astro';
 import { getDocs } from '@lib/content';
+import { cleanText } from '@lib/clean';
 
 export async function getStaticPaths() {
   const docs = await getDocs();
@@ -13,8 +15,16 @@ export async function getStaticPaths() {
 const { doc } = Astro.props;
 // render(entry) returns { Content, headings, … } — destructure (the component is not the return value).
 const { Content } = await render(doc.entry);
+// `guide` is compared — strip Caret's binding characters in editor requests.
+const guide = doc.entry.data.guide ? cleanText(doc.entry.data.guide) : undefined;
+const caret = `docs::${doc.entry.id}::`;
 ---
 
 <DocLayout doc={doc}>
+  {
+    guide === 'waste' && (
+      <WasteGuide slot="guide" title={doc.entry.data.guideTitle ?? 'Was gehört wohin?'} caret={caret} />
+    )
+  }
   <Content />
 </DocLayout>

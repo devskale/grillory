@@ -1,0 +1,70 @@
+---
+// WasteGuide — the sorting help of the Müllordnung: one card per bin (src/content/waste/),
+// icon + where it stands, then "das gehört hinein" / "das gehört nicht hinein" side by side.
+// Rendered between the page's lead and its Markdown body (slot "guide" in DocLayout).
+import { getCollection } from 'astro:content';
+import Icon from '@components/Icon.astro';
+import { cleanText } from '@lib/clean';
+import type { IconName } from '@lib/icons';
+
+interface Props {
+  title: string;
+  /** data-caret prefix for the title, e.g. "docs::muellordnung::" (omit: not editable inline). */
+  caret?: string;
+}
+
+const { title, caret } = Astro.props;
+
+const bins = [...(await getCollection('waste'))].sort(
+  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
+);
+// Icon names are looked up — strip Caret's binding characters first (see lib/clean.ts).
+const iconOf = (name: string): IconName => cleanText(name) as IconName;
+---
+
+<section class="waste" aria-labelledby="waste-title">
+  <h2 id="waste-title" data-caret={caret ? `${caret}guideTitle` : undefined}>{title}</h2>
+  {
+    bins.map((bin) => (
+      <article class="bin" aria-labelledby={`bin-${bin.id}`}>
+        <header class="bin-head">
+          <Icon name={iconOf(bin.data.icon)} size={64} />
+          <div>
+            <h3 id={`bin-${bin.id}`} data-caret={`waste::${bin.id}::title`}>
+              {bin.data.title}
+            </h3>
+            <p class="bin-where" class:list={{ 'bin-where--home': bin.data.home }}>
+              <Icon name="pin" size={14} />
+              <span data-caret={`waste::${bin.id}::where`}>{bin.data.where}</span>
+            </p>
+          </div>
+        </header>
+        <div class="bin-cols">
+          <div class="bin-col bin-col--yes">
+            <p class="bin-label">
+              <Icon name="check" size={16} />
+              Das gehört hinein
+            </p>
+            <ul>
+              {bin.data.accepts.map((item, i) => (
+                <li data-caret={`waste::${bin.id}::accepts.${i}`}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="bin-col bin-col--no">
+            <p class="bin-label">
+              <Icon name="x" size={16} />
+              Das gehört nicht hinein
+            </p>
+            <ul>
+              {bin.data.rejects.map((item, i) => (
+                <li data-caret={`waste::${bin.id}::rejects.${i}`}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {bin.data.note && <p class="bin-note" data-caret={`waste::${bin.id}::note`}>{bin.data.note}</p>}
+      </article>
+    ))
+  }
+</section>

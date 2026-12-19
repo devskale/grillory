@@ -4,9 +4,12 @@
 //   pnpm content list [collection]
 //   pnpm content show <collection>/<id>
 //   pnpm content get <collection>/<id> <field>
-//   pnpm content set <collection>/<id> <field> <value> [--file <path> | --stdin] [--unset] [--force]
+//   pnpm content set <collection>/<id> <field> <value> [--file <path> | --stdin] [--json] [--unset] [--force]
 //   pnpm content body <collection>/<id> [--set] [--append] [--file <path> | --stdin] [--force]
 //   pnpm content new <collection> <id> --title "…" [--kicker "…"] [--description "…"] [--parent <id>] [--order N] [--body-file <path>]
+//
+//   - Arrays (accepts, rejects, wohnungen) with --json: pnpm content set waste/10-restmuell accepts '["a", "b"]' --json
+//     — a list of strings is written as a readable block list (one `  - "…"` line per item), other JSON as a YAML flow value.
 //
 // Guarantees:
 //   - Frontmatter values are written YAML-safe: strings always double-quoted (JSON escapes),
@@ -28,14 +31,15 @@ process.chdir(root);
 const FIELDS = {
   site: ['heroKicker', 'heroTitle', 'heroLead', 'heroCta', 'heroImage', 'heroImageAlt', 'anliegenButton', 'contactTitle', 'contactLead', 'docsTitle', 'docsLead', 'faqTitle', 'metaDescription'],
   sections: ['title', 'kicker', 'order'],
-  docs: ['title', 'kicker', 'description', 'parent', 'floors', 'order'],
+  docs: ['title', 'kicker', 'description', 'parent', 'floors', 'lead', 'guide', 'guideTitle', 'order'],
   contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'email2', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],
   faqs: ['q', 'a', 'order'],
   floors: ['label', 'wohnungen', 'order'],
+  waste: ['title', 'icon', 'where', 'home', 'accepts', 'rejects', 'note', 'order'],
 };
-const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'], floors: ['label'] };
+const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'], floors: ['label'], waste: ['title', 'icon', 'where'] };
 const NUMERIC = new Set(['order']);
-const BOOLEAN = new Set(['floors']);
+const BOOLEAN = new Set(['floors', 'home']);
 const BASE = (process.env.BASE ?? '/grillory').replace(/\/+$/, '');
 const ORIGINS = { editor: 'http://localhost:4321', staging: 'https://rokkasa.com/grillory-stage', live: 'https://rokkasa.com' + BASE };
 
@@ -208,12 +212,21 @@ function valueFrom(opts, pos, what) {
   fail(`${what} fehlt (als Argument, mit --file <Datei> oder --stdin)`);
 }
 
-const setLine = (key, value) =>
-  NUMERIC.has(key) && /^-?\d+(\.\d+)?$/.test(value)
-    ? `${key}: ${value}`
-    : BOOLEAN.has(key) && /^(true|false)$/.test(value)
-      ? `${key}: ${value}`
-      : `${key}: ${JSON.stringify(value)}`;
+// `set` writes frontmatter lines: scalars as one YAML-safe line, a JSON list of strings (--json)
+// as a readable block list, other JSON (--json) as a YAML flow value.
+const setLines = (key, value, opts) => {
+  if (!opts.json) return [setLine(key, value)];
+  let parsed;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    fail('--json: Wert ist kein gültiges JSON');
+  }
+  if (!Array.isArray(parsed) && (parsed === null || typeof parsed !== 'object')) fail('--json: Wert muss eine Liste oder ein Objekt sein');
+  if (Array.isArray(parsed) && parsed.every((v) => ['string', 'number', 'boolean'].includes(typeof v)))
+    return [`${key}:`, ...parsed.map((v) => `  - ${typeof v === 'string' ? JSON.stringify(v) : String(v)}`)];
+  return [`${key}: ${JSON.stringify(parsed)}`];
+};
 
 // ── commands ──
 const [cmd, ...rest] = process.argv.slice(2);
@@ -223,7 +236,7 @@ const HELP = `content — Quelle lesen und editieren
   pnpm content list [collection]
   pnpm content show <collection>/<id>
   pnpm content get <collection>/<id> <field>
-  pnpm content set <collection>/<id> <field> <value> [--file <path> | --stdin] [--unset] [--force]
+  pnpm content set <collection>/<id> <field> <value> [--file <path> | --stdin] [--json] [--unset] [--force]
   pnpm content body <collection>/<id> [--set] [--append] [--file <path> | --stdin] [--force]
   pnpm content new <collection> <id> --title "…" [--kicker "…"] [--description "…"] [--parent <id>] [--order N] [--body-file <path>]
 Collections: ${collections().join(', ')} · Felder: ${Object.entries(FIELDS).map(([c, f]) => `${c}: ${f.join(', ')}`).join(' · ')}`;
@@ -321,20 +334,26 @@ if (cmd === 'get') {
 
 if (cmd === 'set') {
   const field = pos[1];
-  if (!field) fail('Usage: pnpm content set <collection>/<id> <field> <value> [--file <path> | --stdin] [--unset]');
+  if (!field) fail('Usage: pnpm content set <collection>/<id> <field> <value> [--file <path> | --stdin] [--json] [--unset]');
   if (!(FIELDS[collection] ?? []).includes(field)) console.error(`! Hinweis: „${field}“ steht nicht im Schema von ${collection} (${(FIELDS[collection] ?? []).join(', ')}) — wird trotzdem geschrieben.`);
   guard(collection, id, opts);
   const index = fm.findIndex((l) => l.startsWith(`${field}:`));
+  // A block list (`field:` followed by `  - item` lines) is replaced or removed as a whole.
+  const blockEnd = (from) => {
+    let j = from + 1;
+    while (j < fm.length && /^\s+-\s/.test(fm[j])) j++;
+    return j;
+  };
   if (opts.unset) {
     if (index === -1) fail(`${collection}/${id}: Feld „${field}“ ist nicht gesetzt`);
-    fm.splice(index, 1);
+    fm.splice(index, blockEnd(index) - index);
     writeChecked(file, fm, bodyLines);
     console.log(`✓ ${collection}/${id}: ${field} entfernt`);
   } else {
     const value = valueFrom(opts, pos.slice(2), 'Wert');
-    const line = setLine(field, value);
-    if (index === -1) fm.push(line);
-    else fm[index] = line;
+    const lines = setLines(field, value, opts);
+    if (index === -1) fm.push(...lines);
+    else fm.splice(index, blockEnd(index) - index, ...lines);
     writeChecked(file, fm, bodyLines);
     console.log(`✓ ${collection}/${id}: ${field} = ${show(value)}${index === -1 ? ' (neu angelegt)' : ''}`);
   }
