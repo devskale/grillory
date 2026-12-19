@@ -90,7 +90,13 @@ async function commitContent() {
   const res = await run('git', ['commit', '-q', '-F', msgFile, '--', ...paths]);
   rmSync(msgFile, { force: true });
   if (!res.ok) throw new Error(`commit fehlgeschlagen:\n${res.tail}`);
-  return { sha: gitOut(['rev-parse', '--short', 'HEAD']), files: list };
+  const sha = gitOut(['rev-parse', '--short', 'HEAD']);
+  // Keep GitHub current: push after every content commit (a failed push never blocks staging).
+  if (gitOut(['remote', 'get-url', 'origin'])) {
+    const push = await run('git', ['push', '-q', 'origin', 'HEAD']);
+    log(push.ok ? `pushed ${sha} → origin` : `push fehlgeschlagen (nicht blockierend):\n${push.tail}`);
+  }
+  return { sha, files: list };
 }
 
 // ── job queue (serial) ──
