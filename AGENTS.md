@@ -38,6 +38,9 @@ Port bleibt belegt (dann `lsof -nP -iTCP:4321 -sTCP:LISTEN` und die PID killen).
    `pnpm exec astro dev logs | grep -i -A3 password` (liegt in `.caret/dev-password`).
    Eigenes Passwort: `.env` mit `CARET_EDIT_PASSWORD=…` (Host-Betrieb: zusätzlich
    `CARET_SESSION_SECRET`, siehe Caret-README „Production checklist").
+   **Lokal eingerichtet, nur dieser Rechner:** `grillory/.env` mit `CARET_EDIT_PASSWORD=demo` —
+   Demo-Passwort zum lokalen Testen, der Server lauscht nur auf 127.0.0.1. Nie committen,
+   nie auf einen Host kopieren; der gehostete Editor bekommt ein eigenes Passwort + Session-Secret.
 2. Editierbar ist alles mit `data-caret`-Marker (Hero, Abschnitts-Titel/Kicker, Kontakt) **und
    automatisch der Markdown-Rumpf** der Abschnitte (Absätze, Listen, H3).
 3. Studio (`/admin/cms`): Abschnitte anlegen / löschen / **Reihenfolge ändern** — Reorder
