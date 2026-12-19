@@ -143,6 +143,9 @@ echten Daten. Die aktuellen Texte sind Platzhalter.
 2. **Editieren:** Markdown-Dateien. Frontmatter-Schema steht in `src/content.config.ts`.
    - Werte mit `: ` oder `#` **in Anführungszeichen** (sonst bricht YAML).
    - Keine einzelnen `*` im Fließtext (Markdown liest sie als Kursivierung).
+   - Verweise zwischen Seiten in Markdown als **relative Links mit Trailingslash** schreiben
+     (`[Müllordnung](muellordnung/)` in der Hausordnung) — sie funktionieren unter jedem Base.
+     Astro lässt Markdown-Links unverändert; `pnpm check` löst sie vom Seitenverzeichnis aus auf.
 3. **Prüfen:** `pnpm check` (Build + strukturelle Checks am gerenderten `dist/`) → `pnpm page …`
    lesen → `pnpm deploy stage` → Staging-URL ansehen.
 4. **Committen** mit expliziten Pfaden. **Live nur auf Ansage** (`pnpm deploy live` oder
