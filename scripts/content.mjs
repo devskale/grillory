@@ -26,7 +26,7 @@ process.chdir(root);
 
 // Field registry — keep in sync with src/content.config.ts.
 const FIELDS = {
-  site: ['heroKicker', 'heroTitle', 'heroLead', 'heroCta', 'heroCta2', 'heroImage', 'heroImageAlt', 'anfrageTitle', 'anfrageText', 'anfrageButton', 'anliegenButton', 'contactTitle', 'contactLead', 'docsTitle', 'docsLead', 'faqTitle', 'metaDescription'],
+  site: ['heroKicker', 'heroTitle', 'heroLead', 'heroCta', 'heroImage', 'heroImageAlt', 'anliegenButton', 'contactTitle', 'contactLead', 'docsTitle', 'docsLead', 'faqTitle', 'metaDescription'],
   sections: ['title', 'kicker', 'order'],
   docs: ['title', 'kicker', 'description', 'parent', 'order'],
   contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'email2', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],

@@ -12,12 +12,8 @@ const site = defineCollection({
     heroTitle: z.string(),
     heroLead: z.string().optional(),
     heroCta: z.string().optional(),
-    heroCta2: z.string().optional(), // second hero button (to the Hausordnung)
     heroImage: z.string().optional(), // path under public/, e.g. /images/haus.jpg
     heroImageAlt: z.string().optional(),
-    anfrageTitle: z.string().optional(),
-    anfrageText: z.string().optional(),
-    anfrageButton: z.string().optional(),
     anliegenButton: z.string().optional(),
     faqTitle: z.string().optional(),
     contactTitle: z.string().optional(),

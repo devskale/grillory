@@ -1,6 +1,6 @@
 ---
-// Home = the house: address + sketch, Anfrage Wohnung, for tenants (Hausordnung + Anliegen),
-// services for owners, FAQ, contact. One page, three audiences, in that order.
+// Home = the house: address + sketch, for tenants (Hausordnung + Anliegen),
+// what the Hausverwaltung does for this house, FAQ, contact.
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { business } from '@data/site.js';
@@ -25,16 +25,12 @@ const faqs = (await getCollection('faqs')).sort(byOrder);
 const docs = await getDocs();
 const contacts = (await getCollection('contacts')).sort(byOrder);
 
-// One source for the inquiry / concern links: the contact entries.
+// One source for the concern link: the contact entries.
 const mgmt = contacts.find((c) => c.id === 'hausverwaltung') ?? contacts.find((c) => c.data.email);
 const caretaker = contacts.find((c) => c.id === 'hausbetreuung') ?? contacts.find((c) => c !== mgmt && c.data.email);
 const digits = (s: string) => cleanText(s).replace(/\D/g, '');
 const mailto = (email: string | undefined, subject: string) =>
   email ? `mailto:${cleanText(email)}?subject=${encodeURIComponent(subject)}` : null;
-const whatsapp = (number: string | undefined, text: string) =>
-  number ? `https://wa.me/${digits(number)}?text=${encodeURIComponent(text)}` : null;
-const anfrageMail = mailto(mgmt?.data.email, `Anfrage Wohnung – ${address}`);
-const anfrageWhatsapp = whatsapp(mgmt?.data.whatsapp, `Anfrage Wohnung – ${address}`);
 const anliegenMail = mailto(caretaker?.data.email ?? mgmt?.data.email, `Anliegen – ${address}`);
 
 // The sketch of the house (generated image, editable/replacable in the editor).
@@ -46,7 +42,6 @@ const contactTitle = site.data.contactTitle ?? 'Kontakt';
 const faqTitle = site.data.faqTitle ?? 'Häufige Fragen';
 const nav = await buildNav({
   anchors: [
-    { href: '#anfrage', label: site.data.anfrageTitle ?? 'Anfrage Wohnung' },
     ...sections.map((s) => ({ href: `#${s.id}`, label: s.data.title })),
     ...(faqs.length ? [{ href: '#faq', label: faqTitle }] : []),
   ],
@@ -70,18 +65,13 @@ const title = `${business.name} ${business.tagline} – ${address}`;
             {site.data.heroLead}
           </p>
         )}
-        <div class="btn-row">
-          {site.data.heroCta && (
-            <a class="btn btn--primary" href="#anfrage" data-caret="site::grillory::heroCta">
-              {site.data.heroCta}
+        {docs.top.length > 0 && (
+          <div class="btn-row">
+            <a class="btn btn--primary" href="#seiten" data-caret="site::grillory::heroCta">
+              {site.data.heroCta ?? 'Hausordnung'}
             </a>
-          )}
-          {docs.top.length > 0 && (
-            <a class="btn btn--outline" href="#seiten" data-caret="site::grillory::heroCta2">
-              {site.data.heroCta2 ?? 'Hausordnung'}
-            </a>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {
@@ -102,34 +92,6 @@ const title = `${business.name} ${business.tagline} – ${address}`;
     </div>
   </section>
 
-  {
-    site.data.anfrageTitle && (
-      <section id="anfrage" class="section section--soft">
-        <div class="container">
-          <header class="section-head">
-            <h2 data-caret="site::grillory::anfrageTitle">{site.data.anfrageTitle}</h2>
-            {site.data.anfrageText && (
-              <p data-caret="site::grillory::anfrageText">
-                {site.data.anfrageText}
-              </p>
-            )}
-          </header>
-          <div class="btn-row">
-            {anfrageMail && (
-              <a class="btn btn--primary" href={anfrageMail}>
-                {site.data.anfrageButton ?? 'Anfrage senden'}
-              </a>
-            )}
-            {anfrageWhatsapp && (
-              <a class="btn btn--outline" href={anfrageWhatsapp} target="_blank" rel="noopener noreferrer">
-                WhatsApp
-              </a>
-            )}
-          </div>
-        </div>
-      </section>
-    )
-  }
 
   {
     docs.top.length > 0 && (

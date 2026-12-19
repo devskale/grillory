@@ -137,18 +137,16 @@ eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das L
 
 Reihenfolge (nach dem Vorbild Wiener Hausverwaltungen: Zielgruppen sofort trennen):
 
-1. **Kopf:** Adresse (`heroKicker` „Waldherr Hausverwaltung“, `heroTitle` „Grillgasse 22“, `heroLead` „1110 Wien“),
-   zwei Buttons (Anfrage Wohnung, Hausordnung) und die **Bleistiftzeichnung** des Hauses
+1. **Kopf:** Adresse (`heroKicker` „Waldherr Hausverwaltung · seit 2001“, `heroTitle` „Grillgasse 22“,
+   `heroLead` „1110 Wien“), ein Button „Hausordnung“ (`heroCta`) und die **Bleistiftzeichnung** des Hauses
    (`heroImage` → `public/images/haus-grillgasse-22-skizze.jpg`, generiert, 1000×684; im Editor ersetzbar).
-2. **Anfrage Wohnung** (`anfrageTitle`/`anfrageText`/`anfrageButton`): E-Mail und WhatsApp an die
-   Hausverwaltung mit vorausgefülltem Betreff — Zielgruppe Interessent:innen. Ein Formular bräuchte einen
-   Versandweg (Backend); bis dahin bewusst Klick-Mail.
-3. **Für Mieterinnen und Mieter** (`docsTitle`/`docsLead`): Hausordnung mit Anhängen plus
+2. **Für Mieterinnen und Mieter** (`docsTitle`/`docsLead`): Hausordnung mit Anhängen plus
    „Anliegen oder Schaden melden“ (`anliegenButton`) → E-Mail an die Hausbetreuung.
-4. **Leistungen für Eigentümer:** der Abschnitt `sections/10-leistungen.md` (Standardleistungen, editierbar).
-5. **FAQ** (`faqTitle` + `content/faqs`), 6. **Kontakt** (beide Ansprechpersonen).
+3. **Die Hausverwaltung für dieses Haus:** der Abschnitt `sections/10-leistungen.md` (editierbar).
+4. **FAQ** (`faqTitle` + `content/faqs`), 5. **Kontakt** (beide Ansprechpersonen, mit E-Mail und WhatsApp).
 
-Nicht übernommen (fehlende Fakten bzw. Backend): Gründungsjahr, Rezensionen, Eigentümer-Login, Online-Formulare.
+Nicht übernommen (fehlende Fakten bzw. Backend): Rezensionen, Eigentümer-Login, Online-Formulare, Notfallnummer.
+Eine eigene „Anfrage Wohnung“-Sektion gab es kurz und wurde als redundant entfernt (die Kontakte decken das ab).
 
 ## Eigene Seiten: Hausordnung + Anhänge
 
@@ -210,7 +208,7 @@ scripts/
   check.sh             ← pnpm check: Build + Seiten-Checks am gerenderten dist/
   read-page.mjs        ← pnpm page: gerenderte Seite als Text/Gliederung ausgeben
 src/
-  pages/index.astro     ← Startseite: Haus/Skizze · Anfrage · Für Mieter · Leistungen · FAQ · Kontakt
+  pages/index.astro     ← Startseite: Haus/Skizze · Für Mieter · Verwaltung · FAQ · Kontakt
   pages/[...path].astro ← jede Dokumentseite: /<slug>/ bzw. /<parent>/<slug>/
   layouts/BaseLayout.astro   ← EINZIGER <head> (SEO, Fonts, Canonical, robots) + LiveWidget
   layouts/DocLayout.astro     ← Dokumentseite: Brotkrumen, Titel, Text, Anhänge
