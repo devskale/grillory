@@ -1,6 +1,6 @@
 ---
-title: "Leistungen für Eigentümer"
-kicker: "Was die Hausverwaltung übernimmt"
+title: "Die Hausverwaltung für dieses Haus"
+kicker: "Seit 2001, ausschließlich für dieses Haus"
 order: 10
 ---
 
