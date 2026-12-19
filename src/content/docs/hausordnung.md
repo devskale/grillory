@@ -72,7 +72,7 @@ In Höfen und auf Freiflächen gilt Fahrverbot. Kraftfahrzeuge dürfen nur auf d
 
 Im Haus und in den Außenanlagen dürfen keine Tiere gefüttert werden. Das gilt vor allem für Tauben, die die Anlagen verunreinigen und eine Gesundheitsgefahr darstellen.
 
-Das Halten allgemein üblicher Haustiere ist erlaubt. Die Haltung muss artgerecht sein und darf zu keiner Belästigung führen. Nutztiere sowie gefährliche oder giftige Tiere dürfen nicht gehalten werden. Hunde sind in den gemeinsamen Bereichen an der Leine zu führen, für Listenhunde gilt zusätzlich die Maulkorbpflicht. Verunreinigungen durch Haustiere sind umgehend zu beseitigen. Bei berechtigten Beschwerden oder nicht artgerechter Haltung kann die Hausverwaltung die Tierhaltung untersagen.
+Das Halten von Haustieren ist nur mit vorheriger Zustimmung der Hausverwaltung erlaubt. Kleintiere wie Vögel, Fische oder kleine Nagetiere in üblicher Anzahl sind ohne Zustimmung erlaubt. Die Haltung muss artgerecht sein und darf zu keiner Belästigung führen. Nutztiere sowie gefährliche oder giftige Tiere dürfen nicht gehalten werden. Hunde sind in den gemeinsamen Bereichen an der Leine zu führen, für Listenhunde gilt zusätzlich die Maulkorbpflicht. Verunreinigungen durch Haustiere sind umgehend zu beseitigen. Bei berechtigten Beschwerden oder nicht artgerechter Haltung kann die Hausverwaltung die Zustimmung widerrufen.
 
 ## 10. Schlüssel
 
