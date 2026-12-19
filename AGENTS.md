@@ -123,6 +123,15 @@ echten Daten. Abschnitttexte der Startseite sind noch Platzhalter.
 (`data-caret`), enthält nur den Feldwert. Feste Vorgänger wie „E-Mail“, „WhatsApp“ stehen in einem
 eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das Label mit im Feld.
 
+## Verifizierte Fakten (vom Eigentümer genannt, 19.12.2026)
+
+- Hausverwaltung: **seit 2001** (Kopf, Einleitung der Leistungen, Seitenbeschreibung).
+- Haus: **Grillgasse 22, 1110 Wien** (Postleitzahl laut Stadtmessungsamt Wien bestätigt).
+- Kontakte: siehe `src/content/contacts/` — Hausverwaltung Stefan Waldherr (WhatsApp +43 664 2250390),
+  Hausbetreuung Johann Waldherr. Im Haus nur **Restmüll- und Papiertonnen**.
+- Nicht bekannt und deshalb nirgends behauptet: Firmierung (Impressum), Telefonnummer der Hausbetreuung,
+  Mitgliedschaften, freie Wohnungen.
+
 ## Startseite: eine Seite fürs Haus
 
 Reihenfolge (nach dem Vorbild Wiener Hausverwaltungen: Zielgruppen sofort trennen):
