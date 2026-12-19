@@ -71,6 +71,10 @@ for f in pages:
                 rest = rest[len(BASE):]
             elif rest.startswith('/'):
                 bad(f'Link ohne Basis-Präfix: {href}'); errs += 1; continue
+            if not rest.startswith('/'):
+                # relativer Link aus Markdown (z. B. "muellordnung/") — vom Seitenverzeichnis aus auflösen
+                head, _, a = rest.partition('#')
+                rest = '/' + os.path.normpath(os.path.join(os.path.relpath(page_dir, 'dist'), head)) + ('#' + a if a else '')
             target, _, a = rest.partition('#')
             if a: anchor = a
             t = target.lstrip('/')
