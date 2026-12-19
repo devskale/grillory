@@ -62,8 +62,8 @@ function run(cmd, args) {
     child.on('close', (code) =>
       resolve({ ok: code === 0, secs: Math.round((Date.now() - started) / 1000), tail: out.trim().split('\n').slice(-12).join('\n'), out }),
     );
-    child.on('error', (err) => resolve({ ok: false, secs: 0, tail: String(err), out: String(err) })),
-  );
+    child.on('error', (err) => resolve({ ok: false, secs: 0, tail: String(err), out: String(err) }));
+  });
 }
 
 function gitOut(args) {
