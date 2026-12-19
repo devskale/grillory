@@ -6,4 +6,4 @@ order: 5
 floors: true
 ---
 
-Die Wohnungen sind nach Geschoßen nummeriert: Das Erdgeschoß trägt die Nummern 1 bis 3, das Obergeschoß die Nummern 11 bis 14.
+Das Haus ist ein Eckhaus. Die Wohnungen sind nach Geschoßen nummeriert: Das Erdgeschoß trägt die Nummern 1 bis 3, das Obergeschoß die Nummern 11 bis 14.
