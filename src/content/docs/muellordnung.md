@@ -6,7 +6,7 @@ description: "Die Müllordnung regelt die Mülltrennung im Haus: Restmüll und P
 order: 20
 ---
 
-Die Müllordnung ergänzt die Hausordnung und regelt, wie Abfälle im Haus getrennt und entsorgt werden. Im Haus gibt es nur zwei Tonnen: **Restmüll** und **Papier**. Alles andere bringen die Mieterinnen und Mieter selbst zu den Sammelstellen der Stadt Wien.
+Die Müllordnung ergänzt die Hausordnung und regelt, wie Abfälle im Haus getrennt und entsorgt werden. Im Haus gibt es nur zwei Tonnenarten: **Restmüll** und **Papier**. Alles andere bringen die Mieterinnen und Mieter selbst zu den Sammelstellen der Stadt Wien.
 
 ## 1. Im Haus: Restmüll und Papier
 
