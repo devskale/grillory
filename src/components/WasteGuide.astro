@@ -1,97 +1,203 @@
 ---
-// WasteGuide — the sorting help of the Müllordnung in two groups: "Im Haus" (the house's own
-// bins) and "Nicht im Haus" (everything that goes to the city's collection points). One compact
-// card per bin (src/content/waste/): 3D icon, title, where it stands, then two rows — ✓ what
-// goes in, ✗ what does not (a reject says where it goes instead) — and the nearest public bin
-// with a link to the city map. Rendered between the page's lead and its Markdown body
-// (slot "guide" in DocLayout).
+// WasteGuide — the sorting help of the Müllordnung, few words (many tenants read poorly,
+// pictograms and ✓/✗ carry it). Order:
+//  1. Overview "Was kommt wohin?" — a tile per bin: icon, 1–3 examples, walking route + distance.
+//  2. "So ja" / "So nicht" (src/content/donts/) — rules with a bin pictogram, photos from the house.
+//  3. The bins in detail, in two groups "Im Haus" / "Nicht im Haus" (src/content/waste/):
+//     ✓ what goes in (tags), ✗ what does not, each with the pictogram of the bin it goes to.
+// Rendered between the page's lead and its Markdown body (slot "guide" in DocLayout).
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import Icon from '@components/Icon.astro';
+import RouteLink from '@components/RouteLink.astro';
+import BinCard from '@components/BinCard.astro';
+import { shownPlaces, targetIcon } from '@lib/places';
 import { cleanText } from '@lib/clean';
-import type { IconName } from '@lib/icons';
+import type { GlyphName, IconName } from '@lib/icons';
 
-// Stadtplan Wien with all collection points around an address — an external link, so the
-// map loads only after a click (same rule as the embedded map in the Markdown body).
-const MAP_LAYERS =
-  'problemstoffsammelstellen,mistplaetze,altstoffsammelstellen,altpapier,altglas,problemstoffsammelstellen_mobil,biom%C3%BCll,leichtverpackung';
-const stadtplan = (address: string) =>
-  `https://stadtplan.wien.gv.at/#/@16.41363,48.17255,16,0,0,standard/map=${MAP_LAYERS}/area=11/themes/address=${encodeURIComponent(cleanText(address))}`;
 
 const bins = [...(await getCollection('waste'))].sort(
   (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
 );
+const rules = [...(await getCollection('donts'))].sort(
+  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
+);
+const dos = rules.filter((r) => r.data.kind === 'do');
+const donts = rules.filter((r) => r.data.kind === 'dont');
 // Icon names are looked up — strip Caret's binding characters first (see lib/clean.ts).
 const iconOf = (name: string): IconName => cleanText(name) as IconName;
 
 const groups = [
-  { id: 'im-haus', title: 'Im Haus', bins: bins.filter((b) => b.data.home) },
-  { id: 'nicht-im-haus', title: 'Nicht im Haus', bins: bins.filter((b) => !b.data.home) },
+  {
+    id: 'im-haus',
+    title: 'Im Haus',
+    kind: 'home',
+    glyph: 'house' as GlyphName,
+    bins: bins.filter((b) => b.data.home),
+  },
+  {
+    id: 'nicht-im-haus',
+    title: 'Nicht im Haus',
+    kind: 'away',
+    glyph: 'walk' as GlyphName,
+    bins: bins.filter((b) => !b.data.home),
+  },
 ].filter((g) => g.bins.length > 0);
+// Bins with their own section (Pfand) — in the overview, but not as a card among the others
+const sections = bins.filter((b) => b.data.section);
 ---
+
+<nav class="waste-index" aria-labelledby="waste-index">
+  <h2 id="waste-index">Was kommt wohin? <small>Details unten ↓</small></h2>
+  {
+    groups.map((group) => (
+      <div class={`waste-index-group waste-index-group--${group.kind}`}>
+        <p class="waste-index-title">
+          <span class="waste-badge"><Icon name={group.glyph} size={18} /></span>
+          {group.title}
+          {group.kind === 'away' && <span class="waste-arrow" aria-hidden="true" />}
+        </p>
+        <ul>
+          {group.bins.map((bin) => {
+            const places = shownPlaces(bin);
+            const examples = bin.data.examples.length ? bin.data.examples : bin.data.accepts.slice(0, 2);
+            return (
+              <li class="tile">
+                <a class="tile-link" href={`#bin-${bin.id}`}>
+                  <Icon name={iconOf(bin.data.icon)} size={44} />
+                  <span>
+                    <strong>{bin.data.title}</strong>
+                    {!bin.data.home && <small>{bin.data.where}</small>}
+                    <span class="tile-examples">{examples.map((e) => cleanText(e)).join(' · ')}</span>
+                  </span>
+                </a>
+                {bin.data.home && (
+                  <span class="bin-route bin-route--home tile-route">
+                    <span aria-hidden="true">↓</span>
+                    Im Haus
+                  </span>
+                )}
+                {places.length > 0 && (
+                  <span class="tile-route">
+                    {places.map((place) => <RouteLink place={place} />)}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))
+  }
+</nav>
+
+{
+  rules.length > 0 && (
+    <section class="rules" aria-labelledby="so-ja">
+      {dos.length > 0 && (
+        <h2 id="so-ja">
+          <span class="waste-badge mark--yes"><Icon name="check" size={26} /></span>
+          So ja
+        </h2>
+      )}
+      {dos.length > 0 && (
+        <ul class="dos">
+          {dos.map((d) => {
+            const field = (name: string) => `donts::${d.id}::${name}`;
+            return (
+              <li class="do">
+                {d.data.icon && <Icon name={iconOf(d.data.icon)} size={52} />}
+                <div>
+                  <p class="rule-title">
+                    <span class="mark mark--yes" aria-hidden="true"><Icon name="check" size={16} /></span>
+                    <span data-caret={field('title')}>{d.data.title}</span>
+                  </p>
+                  {d.data.items.length > 0 && (
+                    <ul class="rule-examples">
+                      {d.data.items.map((item, i) => (
+                        <li data-caret={field(`items.${i}`)}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {donts.length > 0 && (
+        <h2 id="so-nicht">
+          <span class="waste-badge mark--no"><Icon name="x" size={26} /></span>
+          So nicht
+        </h2>
+      )}
+      {donts.length > 0 && (
+        <ul class="donts-list">
+          {donts.map((d) => {
+            const field = (name: string) => `donts::${d.id}::${name}`;
+            return (
+              <li class="dont">
+                <div class="dont-photo">
+                  {d.data.image && (
+                    <Image src={d.data.image} alt={cleanText(d.data.alt ?? '')} widths={[360, 560, 800]} sizes="(max-width: 700px) 100vw, 340px" />
+                  )}
+                  <span class="dont-mark" aria-hidden="true"><Icon name="x" size={30} /></span>
+                </div>
+                <div class="dont-body">
+                  <p class="rule-title">
+                    <span class="mark mark--no" aria-hidden="true"><Icon name="x" size={16} /></span>
+                    <span data-caret={field('title')}>{d.data.title}</span>
+                  </p>
+                  {d.data.fix && (
+                    <p class="rule-title rule-fix">
+                      <span class="mark mark--yes" aria-hidden="true"><Icon name="check" size={16} /></span>
+                      <span data-caret={field('fix')}>{d.data.fix}</span>
+                    </p>
+                  )}
+                  {d.data.items.length > 0 && (
+                    <ul class="dont-items" aria-label="Wohin damit?">
+                      {d.data.items.map((item, i) => {
+                        const target = targetIcon(item);
+                        return (
+                          <li>
+                            <span data-caret={field(`items.${i}`)}>{item}</span>
+                            {target && <Icon name={target} size={24} class="bin-target" />}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
 
 {
   groups.map((group) => (
-    <section class="waste" aria-labelledby={group.id}>
-      <h2 id={group.id}>{group.title}</h2>
-      {group.bins.map((bin) => {
-        const id = bin.id;
-        const field = (name: string) => `waste::${id}::${name}`;
-        return (
-          <article class="bin" aria-labelledby={`bin-${id}`}>
-            <header class="bin-head">
-              <Icon name={iconOf(bin.data.icon)} size={56} />
-              <div>
-                <h3 id={`bin-${id}`} data-caret={field('title')}>
-                  {bin.data.title}
-                </h3>
-                {/* The group heading already says "Im Haus" — only the city's bins carry a chip. */}
-                {!bin.data.home && (
-                  <p class="bin-where">
-                    <Icon name="pin" size={14} />
-                    <span data-caret={field('where')}>{bin.data.where}</span>
-                  </p>
-                )}
-              </div>
-            </header>
+    <section class={`waste waste--${group.kind}`} aria-labelledby={group.id}>
+      <h2 id={group.id}>
+        <span class="waste-badge"><Icon name={group.glyph} size={26} /></span>
+        {group.title}
+        {/* "Out of the house" — a long dashed arrow pointing away */}
+        {group.kind === 'away' && <span class="waste-arrow" aria-hidden="true" />}
+      </h2>
+      {group.bins.filter((bin) => !bin.data.section).map((bin) => <BinCard bin={bin} />)}
+    </section>
+  ))
+}
 
-            <div class="bin-row bin-row--yes">
-              <Icon name="check" size={18} />
-              <p class="sr-only" id={`yes-${id}`}>
-                Das gehört hinein
-              </p>
-              <ul aria-labelledby={`yes-${id}`}>
-                {bin.data.accepts.map((item, i) => (
-                  <li data-caret={field(`accepts.${i}`)}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div class="bin-row bin-row--no">
-              <Icon name="x" size={18} />
-              <p class="sr-only" id={`no-${id}`}>
-                Das gehört nicht hinein
-              </p>
-              <ul aria-labelledby={`no-${id}`}>
-                {bin.data.rejects.map((item, i) => (
-                  <li data-caret={field(`rejects.${i}`)}>{item}</li>
-                ))}
-              </ul>
-            </div>
-
-            {bin.data.note && <p class="bin-note" data-caret={field('note')}>{bin.data.note}</p>}
-
-            {bin.data.nearby && (
-              <p class="bin-nearby">
-                <span data-caret={field('nearby')}>{bin.data.nearby}</span>
-                {bin.data.address && (
-                  <a href={stadtplan(bin.data.address)} target="_blank" rel="noopener">
-                    Karte <Icon name="external" size={13} />
-                  </a>
-                )}
-              </p>
-            )}
-          </article>
-        );
-      })}
+{
+  sections.map((bin) => (
+    <section class="waste waste--away" aria-labelledby={`section-${bin.id}`}>
+      <h2 id={`section-${bin.id}`}>{cleanText(bin.data.section ?? '')}</h2>
+      <BinCard bin={bin} />
     </section>
   ))
 }

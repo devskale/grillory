@@ -2,20 +2,25 @@
 title: Bioabfall
 icon: bio
 where: Biotonne
-nearby: Braunhubergasse 18 (gegenüber)
-address: Braunhubergasse 18
+places:
+  - "Braunhubergasse 18 (gegenüber)"
+coords:
+  - "16.41517,48.17032"
 accepts:
-  - "Obst-, Gemüsereste"
-  - "Kaffee, Tee"
-  - "Teebeutel (Papier)"
-  - "Rasenschnitt, Laub"
-  - "Schnittblumen"
+  - "Obst-, Gemüsereste (roh)"
+  - "Kaffeesud, Teebeutel"
+  - "Brotreste"
+  - "Schnittblumen, Topfpflanzen"
+  - "Laub, Rasenschnitt"
 rejects:
-  - "Fleisch, Knochen, Eierschalen → Restmüll"
-  - "Gekochtes → Restmüll"
+  - "Essensreste, Fleisch → Restmüll"
   - "Plastiksackerl → Gelbe Tonne"
-  - "Äste über 8 cm → Mistplatz"
+  - "Dicke Äste → Mistplatz"
   - "Speiseöl → Problemstoffe"
-note: Ohne Plastiksackerl, auch kein Bio-Plastik.
+note: Ohne Plastiksackerl
 order: 60
+examples:
+  - "Obst"
+  - "Gemüse"
+  - "Kaffeesud"
 ---

@@ -1,20 +1,26 @@
 ---
-title: Sperrmüll
+title: Sperrmüll und Holz
 icon: sperrmuell
 where: Mistplatz
-nearby: Eva-Zilcher-Gasse 3
-address: Eva-Zilcher-Gasse 3
+places:
+  - "Eva-Zilcher-Gasse 3 (Mistplatz, 1100 Wien)"
+coords:
+  - "16.38898,48.17676"
 accepts:
   - "Möbel"
-  - "Sofas"
   - "Matratzen"
+  - "Sofas"
+  - "Große Elektrogeräte (Fernseher, Kühlschrank)"
+  - "Holz, Bretter"
   - "Fenster, Türen"
-  - "Große Elektrogeräte"
   - "Bauschutt"
 rejects:
-  - "Wohnungsräumung → Sperrmüllabfuhr (kostenpflichtig)"
-  - "Reines Holz → Holzmulde"
+  - "Ganze Wohnung → Sperrmüllabfuhr"
   - "Farben, Batterien → Problemstoffe"
-note: Gratis, bis 1 m³ pro Tag.
-order: 90
+note: "Mo–Sa 7–18 Uhr · gratis bis 1 m³"
+order: 70
+examples:
+  - "Möbel"
+  - "Matratzen"
+  - "Holz"
 ---

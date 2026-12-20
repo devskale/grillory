@@ -1,0 +1,113 @@
+---
+// BinCard — one bin of the Müllordnung (src/content/waste/): 3D icon, title, where it stands /
+// how far it is ("↓ Im Haus", "→ 150 m"), optional pictures with examples (gallery), ✓ what goes
+// in, ✗ what does not (each with the pictogram of the bin it goes to), notes.
+import type { CollectionEntry } from 'astro:content';
+import Icon from '@components/Icon.astro';
+import RouteLink from '@components/RouteLink.astro';
+import { cleanText } from '@lib/clean';
+import type { IconName } from '@lib/icons';
+import { shownPlaces, targetIcon, toPlace } from '@lib/places';
+
+interface Props {
+  bin: CollectionEntry<'waste'>;
+}
+const { bin } = Astro.props;
+// Icon names are looked up — strip Caret's binding characters first (see lib/clean.ts).
+const iconOf = (name: string): IconName => cleanText(name) as IconName;
+const id = bin.id;
+const field = (name: string) => `waste::${id}::${name}`;
+const places = shownPlaces(bin);
+---
+
+<article class="bin" aria-labelledby={`bin-${id}`}>
+  <header class="bin-head">
+    <Icon name={iconOf(bin.data.icon)} size={56} />
+    <div>
+      <h3 id={`bin-${id}`} data-caret={field('title')}>
+        {bin.data.title}
+      </h3>
+      {/* House bins: "↓ Im Haus". City bins: chip + walking route "→ 150 m". */}
+      {bin.data.home && (
+        <p class="bin-meta">
+          <span class="bin-route bin-route--home">
+            <span aria-hidden="true">↓</span>
+            Im Haus
+          </span>
+        </p>
+      )}
+      {!bin.data.home && (
+        <p class="bin-meta">
+          {/* With named places (Pfand: "Eurospar → 70 m") the names say it all */}
+          {!bin.data.allPlaces && (
+            <span class="bin-where">
+              <Icon name="pin" size={14} />
+              <span data-caret={field('where')}>{bin.data.where}</span>
+            </span>
+          )}
+          {places.map((place) => <RouteLink place={place} />)}
+        </p>
+      )}
+    </div>
+  </header>
+
+  {bin.data.gallery.length > 0 && (
+  <ul class="bin-gallery">
+    {bin.data.gallery.map((entry) => {
+      const [icon, ...rest] = cleanText(entry).split(':');
+      const [label, examples] = rest.join(':').split('|');
+      return (
+        <li>
+          <Icon name={iconOf(icon)} size={72} />
+          <div>
+            <strong>{label}</strong>
+            {examples && <span>{examples}</span>}
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+)}
+
+<div class="bin-row bin-row--yes">
+    <span class="mark mark--yes" aria-hidden="true"><Icon name="check" size={16} /></span>
+    <p class="sr-only" id={`yes-${id}`}>
+      Das gehört hinein
+    </p>
+    <ul aria-labelledby={`yes-${id}`}>
+      {bin.data.accepts.map((item, i) => (
+        <li data-caret={field(`accepts.${i}`)}>{item}</li>
+      ))}
+    </ul>
+  </div>
+  <div class="bin-row bin-row--no">
+    <span class="mark mark--no" aria-hidden="true"><Icon name="x" size={16} /></span>
+    <p class="sr-only" id={`no-${id}`}>
+      Das gehört nicht hinein
+    </p>
+    <ul aria-labelledby={`no-${id}`}>
+      {bin.data.rejects.map((item, i) => {
+        const target = targetIcon(item);
+        return (
+          <li>
+            <span data-caret={field(`rejects.${i}`)}>{item}</span>
+            {target && <Icon name={target} size={22} class="bin-target" />}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+
+  {bin.data.note && <p class="bin-note" data-caret={field('note')}>{bin.data.note}</p>}
+
+  {bin.data.mobile && (() => {
+    const place = bin.data.mobileCoords ? toPlace('mobile Sammelstelle', bin.data.mobileCoords) : undefined;
+    return (
+      <p class="bin-mobile">
+        <span data-caret={field('mobile')}>{bin.data.mobile}</span>
+        {place && <RouteLink place={place} />}
+      </p>
+    );
+  })()}
+
+</article>

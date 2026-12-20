@@ -4,16 +4,18 @@ icon: papier
 where: Im Haus
 home: true
 accepts:
-  - "Zeitungen"
-  - "Kartons (flach)"
-  - "Schreibpapier"
-  - "Hefte, Telefonbücher"
-  - "Wellpappe"
+  - "Zeitungen, Zeitschriften, Prospekte"
+  - "Kartons, Schachteln (flach)"
+  - "Briefe, Kuverts"
+  - "Schreibpapier, Hefte"
+  - "Bücher"
 rejects:
+  - "Taschentücher, Küchenrolle, Servietten → Restmüll"
+  - "Schmutziger Pizzakarton → Restmüll"
   - "Getränkekartons → Gelbe Tonne"
-  - "Beschichtete Kartons → Gelbe Tonne"
-  - "Taschentücher → Restmüll"
-  - "Verschmutztes Papier → Restmüll"
-  - "Fotos → Restmüll"
 order: 20
+examples:
+  - "Zeitungen"
+  - "Kartons"
+  - "Briefe"
 ---

@@ -4,19 +4,26 @@ icon: restmuell
 where: Im Haus
 home: true
 accepts:
-  - "Staubsaugerbeutel"
-  - "Windeln, Hygiene"
+  - "Essensreste, Fleisch, Knochen"
+  - "Taschentücher, Küchenrolle"
+  - "Windeln, Hygieneartikel"
+  - "Staubsaugerbeutel, Kehricht"
   - "Katzenstreu"
-  - "Kippen, Asche"
-  - "Keramik, Porzellan"
+  - "Zigaretten, Asche (kalt)"
   - "Eierschalen"
-  - "Kassabons"
+  - "Porzellan, Trinkgläser"
+  - "Schmutziges Papier"
+  - "Plastikspielzeug"
 rejects:
-  - "Papier → Papiertonnen"
+  - "Papier, Karton → Papiertonnen"
   - "Plastik, Metall → Gelbe Tonne"
-  - "Glas → Container"
-  - "Bioabfall → Biotonne"
-  - "Sperriges → Mistplatz"
-  - "Farben, Batterien → Problemstoffe"
+  - "Glasflaschen → Glascontainer"
+  - "Obst, Gemüse (roh) → Biotonne"
+  - "Möbel → Mistplatz"
+  - "Batterien, Farben → Problemstoffe"
 order: 10
+examples:
+  - "Essensreste"
+  - "Taschentücher"
+  - "Windeln"
 ---

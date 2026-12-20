@@ -8,7 +8,7 @@
 //    and grey, on the owner's word. Each icon has its tile gradient (light → dark).
 //    New icon: drop the file in src/assets/icons/, add a key here — a name without a file
 //    fails the build, and so does a content `icon:` that is not a key here (zod enum).
-//  • Line glyphs (`glyphs`): small UI marks (check, x, pin) as inline SVG on a 24×24 grid.
+//  • Line glyphs (`glyphs`): small UI marks (check, x, pin, house, walk) as inline SVG on a 24×24 grid.
 //
 // Pure data on purpose — no image imports: content.config.ts imports `iconNames`.
 
@@ -31,6 +31,17 @@ export const iconNames = Object.keys(icons) as [IconName, ...IconName[]];
 export const glyphs = {
   check: `<path d="m5 12.5 4.5 4.5L19 7.5"/>`,
   x: `<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>`,
+  // House — the group "Im Haus" (the bins in our house)
+  house: `
+    <path d="M3.5 11 12 4l8.5 7"/>
+    <path d="M5.5 9.5V20h13V9.5"/>
+    <path d="M10 20v-5.5h4V20"/>`,
+  // Walking person — the group "Nicht im Haus" (walk to the city's bins)
+  walk: `
+    <circle cx="13" cy="4.5" r="1.75"/>
+    <path d="m9.5 21 2.2-6.2"/>
+    <path d="m15.5 21-1.8-4.4-2-2.2.9-5.4"/>
+    <path d="M7.5 12.5 9 9.4l3.6-.8 2.4 2.6 3 1"/>`,
   pin: `
     <path d="M12 21.5S5.5 15.7 5.5 10.5a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/>
     <circle cx="12" cy="10.5" r="2.25"/>`,

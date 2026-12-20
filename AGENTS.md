@@ -115,7 +115,8 @@ identisch mit npm 0.7.2 (dort nur `export` an einer Testfunktion, Doku, Repo-Hoo
 | **Seitenabschnitte** (Leistungen, Über uns, …) | `src/content/sections/*.md` | Frontmatter `title` / `kicker` / `order`, Rumpf = Markdown |
 | **Kontakte** (Hausverwaltung, Hausbetreuung …) | `src/content/contacts/*.md` | eine Datei je Funktion: `role`, `name`, `street`/`zip`/`city`, `email`, `email2`, `phone`, `whatsapp`, `note`, `order` — **nur verifizierte Daten**; leere Felder werden nicht gerendert |
 | **FAQ** der Startseite | `src/content/faqs/*.md` | eine Datei je Frage: `q`, `a`, `order` — Antworten verweisen auf die Ordnungen |
-| **Tonnen der Müllordnung** (Trenn-Hilfe „Was gehört wohin?") | `src/content/waste/*.md` | eine Datei je Tonne oder Abfallart: `title`, `icon` (Schlüssel aus `src/lib/icons.ts`), `where`, `home` (steht im Haus), `accepts` / `rejects` (✓ hinein / ✗ nicht hinein, mit „→ wohin"), `note`, `nearby` + `address` (nächste öffentliche Tonne + Karten-Link), `order` — **Stichworte statt Sätze**, Listen nach MA 48 (Mist-ABC) |
+| **Tonnen der Müllordnung** (Trenn-Hilfe „Was gehört wohin?") | `src/content/waste/*.md` | eine Datei je Tonne oder Abfallart: `title`, `icon` (Schlüssel aus `src/lib/icons.ts`), `where`, `home` (steht im Haus), `accepts` / `rejects` (✓ hinein / ✗ nicht hinein, mit „→ wohin"), `gallery` (Bilder mit Beispielen, „icon:Name|Beispiele“), `section` (eigene Sektion statt Karte, z. B. „Was hat Pfand?“), `examples` (1–3 Wörter für die Übersicht „Was kommt wohin?“), `note`, `mobile` + `mobileCoords` (Sammelstelle nur an Terminen, z. B. mobile Problemstoffsammlung — **Termine jährlich prüfen**, wien.gv.at „mobile Problemstoffsammlung“), `places` (nächste öffentliche Tonnen, „Adresse (Hinweis)“) + `coords` (gleiche Reihenfolge, „lon,lat“ aus OGD `ALTSTOFFSAMMLUNGOGD`/`MISTPLATZOGD` → angezeigt wird nur die nächste, im Kartenkopf als Knopf „🚶 150 m“ = Fußweg im Stadtplan ab dem Haus, Abstand Luftlinie auf 10 m gerundet; mit `allPlaces: true` alle Orte mit Namen, z. B. Pfand „Eurospar → 70 m · Hofer → 100 m“), `order` — **Stichworte statt Sätze**, Listen nach MA 48 (Mist-ABC) |
+| **„So ja / So nicht“ der Müllordnung** | `src/content/donts/*.md` | eine Datei je Regel. `kind: do` = Regel mit Tonnen-Piktogramm (`icon`) und 1–3 Beispielen (`items`). `kind: dont` = Foto aus dem Haus (`image` in `src/assets/donts/`, `alt`), `title` (✗ was falsch ist), `fix` (✓ so richtig), `items` (was im Bild liegt → wohin). Fotos **ohne Metadaten** (`magick -strip`), keine Personen, keine Namen an Türen |
 | Brand, Entwurf-Flag, Firmierung | `src/data/site.js` | `name` („Waldherr“), `tagline` („Hausverwaltung“), `draft`, `legalName` (Impressum) — keine Kontaktdaten mehr |
 
 Neuer Abschnitt = neue `.md` in `src/content/sections/` (oder im Studio anlegen). Die Nav
@@ -230,13 +231,16 @@ src/
   layouts/BaseLayout.astro   ← EINZIGER <head> (SEO, Fonts, Canonical, robots) + LiveWidget
   layouts/DocLayout.astro     ← Dokumentseite: Brotkrumen, Titel, Lead, Slot „guide", Text, Anhänge
   components/Nav.astro, Footer.astro, LiveWidget.astro (Guard), LiveWidgetPanel.astro
-  components/WasteGuide.astro ← Trenn-Hilfe der Müllordnung: eine Karte je Tonne (Icon, hinein / nicht hinein)
+  components/WasteGuide.astro ← Müllordnung: Übersicht, So ja / So nicht, Gruppen, Sektionen (Pfand)
+  components/BinCard.astro    ← eine Tonne: Kopf mit „↓ Im Haus“ / „→ 150 m“, Bilder, ✓ hinein, ✗ nicht hinein
+  components/RouteLink.astro  ← Link „→ 150 m“ (Fußweg im Stadtplan); Rechnung in lib/places.ts
   components/Icon.astro       ← 3D-Icon auf App-Kachel (astro:assets) oder Linien-Glyph (check, x, pin)
   assets/icons/*.webp         ← die 3D-Icons (512×512, transparent, normalisiert) — Quelle für den Build
   content/site/grillory.md   ← Seiten-Texte
   content/sections/*.md      ← Abschnitte der Startseite
   content/docs/*.md          ← Hausordnung + Anhänge (eine Datei = eine Seite)
   content/waste/*.md         ← Tonnen der Trenn-Hilfe (eine Datei je Tonne oder Abfallart)
+  content/donts/*.md         ← „So ja / So nicht“ der Müllordnung: Regeln mit Piktogramm, Fotos (assets/donts/)
   content/contacts/*.md      ← Kontakte: Hausverwaltung, Hausbetreuung (eine Datei je Funktion)
   content/faqs/*.md          ← Häufige Fragen der Startseite (eine Datei je Frage)
   content.config.ts     ← Schemas der Collections
@@ -256,11 +260,21 @@ public/                 ← favicon.svg, images/ (Skizze), Caret-Uploads (public
   macOS Vision (`VNGenerateForegroundInstanceMaskRequest`), auf 512×512 normalisiert, Kachelfarbe
   in `lib/icons.ts` **am Objekt** gewählt (graue Tonne auf grauer Kachel verschwindet). Neues Icon =
   Datei in `src/assets/icons/` + Schlüssel in `lib/icons.ts`; ein Name ohne Datei scheitert im Build.
-- **Trenn-Hilfe = wenig Text:** zwei Gruppen „Im Haus“ / „Nicht im Haus“; Stichworte, keine Sätze;
-  ✓-Zeile = gehört hinein, ✗-Zeile = nicht hinein (mit „→ wohin“). Das Trennzeichen „ · " braucht **Leerschritte** — U+00B7 allein bietet keine
+- **Trenn-Hilfe = Piktogramme statt Text** (viele Mieter lesen schlecht): Reihenfolge: Übersicht „Was kommt wohin?“ → „So ja“ (grün ✓) / „So nicht“ (rot ✗, Fotos) → Tonnen im Detail, in zwei farblich getrennten Gruppen — „Im Haus“ (grün, Haus-Symbol) / „Nicht im Haus“ (blau, Fußgänger-Symbol, Glyphen `house`/`walk`) —, eine Karte je Ziel-Tonne; Stichworte, keine Sätze;
+  ✓-Zeile = gehört hinein, ✗-Zeile = nicht hinein, eine pro Zeile mit „→ wohin“ plus Piktogramm der Ziel-Tonne (Zuordnung `TARGETS` in `WasteGuide.astro`). Das Trennzeichen „ · " braucht **Leerschritte** — U+00B7 allein bietet keine
   Umbruchstelle und klebt einwortige Punkte zu Ketten, die auf dem Handy aus dem Screen laufen.
   Mobile-Layout per Device-Emulation messen (CDP), nicht per Headless-Screenshot mit kleiner
   Fensterbreite: der schneidet nur die linken 390 px eines breiteren Layouts aus.
+
+- **Styling der ganzen Site:** Karten über die Tokens `--card-bg` / `--card-border` / `--card-pad`
+  (Doku-Listen, FAQ, Geschoße, Karte, Müllordnung); Abstand zwischen Blöcken einer Dokumentseite `--block`,
+  zwischen Abschnitten der Startseite `--space`. Überschriften `text-wrap: balance`, Absätze `pretty`.
+  Mono-Großbuchstaben nur für Dachzeilen (Kicker), Brotkrumen, Marke und Entwurf-Hinweis — Navigation und
+  Beschriftungen in normaler Schrift. Navigation am Handy: wischbare Zeile unter der Marke.
+- **Styling der Müllordnung einheitlich und schlicht:** eine Kartenform überall (weiß, 1 px Rand, keine
+  farbigen Ränder links), Serifen nur für Abschnitts-Überschriften (alle gleich groß wie `.prose h2`),
+  Karten-Titel fett in der Grundschrift. Keine „Pillen“ (Tags) — Listen als Text mit „ · “. Entfernung als
+  schlichter Link „→ 150 m“ (kein Knopf), Tonnen im Haus „↓ Im Haus“. Signale: grün ✓ / rot ✗ als gefüllte Kreise.
 
 - **Base-Pfad**: `grillory` lebt unter `rokkasa.com/grillory/`. Jeder `href`/`src` im
   Template per `withBase('/…')` — nie hardcoded (sonst 404 unter dem Präfix).

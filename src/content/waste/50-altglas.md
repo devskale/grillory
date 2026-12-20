@@ -2,18 +2,25 @@
 title: Altglas
 icon: altglas
 where: Glascontainer
-nearby: Lorystraße 55 (gegenüber)
-address: Lorystraße 55
+places:
+  - "Lorystraße 55 (gegenüber)"
+  - "Lorystraße 22 (nebenan)"
+  - "Braunhubergasse 18 (gegenüber)"
+coords:
+  - "16.41434,48.17127"
+  - "16.41137,48.17412"
+  - "16.41517,48.17032"
 accepts:
-  - "Glasflaschen"
-  - "Marmeladengläser"
-  - "Parfümflakons"
+  - "Glasflaschen (Wein, Saft, Öl)"
+  - "Gurken-, Marmeladegläser"
+  - "Fläschchen (Medizin, Parfüm)"
 rejects:
   - "Trinkgläser, Porzellan → Restmüll"
-  - "Spiegel → Restmüll, Mistplatz"
-  - "Glühlampen → Restmüll"
-  - "LED, Energiesparlampen → Problemstoffe"
-  - "Metalldeckel → Gelbe Tonne"
-note: Nur zwischen 6 und 22 Uhr einwerfen.
+  - "Glühbirnen → Restmüll"
+  - "Deckel → Gelbe Tonne"
+note: "Weißglas · Buntglas getrennt · 6–22 Uhr"
 order: 50
+examples:
+  - "Glasflaschen"
+  - "Marmeladegläser"
 ---

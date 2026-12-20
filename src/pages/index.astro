@@ -202,17 +202,12 @@ const title = `${business.name} ${business.tagline} – ${address}`;
                 )}
                 {(c.data.street || c.data.zip || c.data.city) && (
                   <p class="contact-address">
-                    {c.data.street && (
-                      <span data-caret={`contacts::${c.id}::street`}>
-                        {c.data.street}
-                        <br />
-                      </span>
-                    )}
-                    {c.data.zip && (
-                      <span data-caret={`contacts::${c.id}::zip`}>
-                        {c.data.zip}{' '}
-                      </span>
-                    )}
+                    {/* Separators stay outside the editable spans — Caret replaces a span's
+                        content with the bare field value in the editor. */}
+                    {c.data.street && <span data-caret={`contacts::${c.id}::street`}>{c.data.street}</span>}
+                    {c.data.street && (c.data.zip || c.data.city) && <br />}
+                    {c.data.zip && <span data-caret={`contacts::${c.id}::zip`}>{c.data.zip}</span>}
+                    {c.data.zip && c.data.city && ' '}
                     {c.data.city && (
                       <span data-caret={`contacts::${c.id}::city`}>
                         {c.data.city}

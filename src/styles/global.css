@@ -19,6 +19,12 @@
   --no: #a13c2d; /* brick red — only for "does not belong" in the waste guide (6.6:1 on white) */
 
   --radius: 8px;
+  /* Cards: one look on every page (doc lists, FAQ, floors, Müllordnung) */
+  --card-bg: #fff;
+  --card-border: 1px solid var(--line);
+  --card-pad: 0.95rem 1.15rem;
+  /* Vertical rhythm inside a page: between blocks of a document page */
+  --block: 3rem;
 
   --font-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
@@ -58,6 +64,7 @@ h3 {
   letter-spacing: -0.01em;
   color: var(--ink);
   margin: 0 0 0.5em;
+  text-wrap: balance;
 }
 h1 {
   font-size: clamp(2.8rem, 7vw, 4.75rem);
@@ -72,11 +79,17 @@ p {
   margin: 0 0 1em;
   color: var(--ink-soft);
 }
+p,
+li {
+  text-wrap: pretty; /* no lone word on the last line */
+}
 a {
   color: var(--accent-ink);
   text-underline-offset: 0.18em;
 }
-a:focus-visible {
+a:focus-visible,
+summary:focus-visible,
+button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
@@ -188,12 +201,10 @@ ol {
   gap: 0.25rem 1.5rem;
 }
 .nav-links a {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--ink-soft);
+  white-space: nowrap;
   text-decoration: none;
   padding: 0.35rem 0;
   border-bottom: 2px solid transparent;
@@ -203,8 +214,22 @@ ol {
   border-bottom-color: var(--accent);
 }
 @media (max-width: 600px) {
+  /* Phones: the links as one swipeable row under the brand (several pages now, not just one) */
+  .nav-inner {
+    padding-bottom: 0;
+  }
   .nav-links {
-    display: none; /* one-pager: scrolling is the nav on phones */
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+    gap: 1.25rem;
+    padding-bottom: 0.3rem;
+    scrollbar-width: none;
+    /* soft fade at the right edge: there is more to swipe */
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+  .nav-links::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -306,18 +331,21 @@ ol {
   align-items: baseline;
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
-  padding: 0.9rem 1.1rem;
-  background: #fff;
-  border: 1px solid var(--line);
+  padding: var(--card-pad);
+  background: var(--card-bg);
+  border: var(--card-border);
   border-radius: var(--radius);
 }
 .floor-label {
   min-width: 9rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-weight: 700;
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .floor-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 .apt-list {
   display: flex;
@@ -341,12 +369,12 @@ ol {
 /* FAQ (native <details>, no JS) */
 .faq {
   margin-bottom: 0.6rem;
-  background: #fff;
-  border: 1px solid var(--line);
+  background: var(--card-bg);
+  border: var(--card-border);
   border-radius: var(--radius);
 }
 .faq > summary {
-  padding: 0.9rem 1.1rem;
+  padding: var(--card-pad);
   font-weight: 600;
   color: var(--ink);
   cursor: pointer;
@@ -356,7 +384,7 @@ ol {
 }
 .faq > p {
   margin: 0;
-  padding: 0.9rem 1.1rem 1rem;
+  padding: var(--card-pad);
 }
 
 /* ---------- Sections ---------- */
@@ -439,10 +467,7 @@ ol {
 /* Label before a link (E-Mail, Telefon, WhatsApp) — outside the editable element on purpose */
 .contact-label {
   margin-right: 0.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
   color: color-mix(in srgb, var(--on-accent) 80%, transparent);
 }
 
@@ -518,7 +543,7 @@ ol {
 /* Headings inside Markdown bodies are section headings, not page headings */
 .prose h2 {
   font-size: 1.55rem;
-  margin-top: 2em;
+  margin-top: var(--block);
 }
 .prose h3,
 .prose h4 {
@@ -536,12 +561,12 @@ ol {
   color: var(--accent);
 }
 .doc-annex {
-  margin-top: var(--space);
+  margin-top: var(--block);
   padding-top: 1.5rem;
   border-top: 1px solid var(--line);
 }
 .doc-annex h2 {
-  font-size: 1.5rem;
+  font-size: 1.55rem;
 }
 .doc-annex ul,
 .doc-list,
@@ -556,9 +581,9 @@ ol {
 .doc-annex a {
   display: flex;
   flex-direction: column;
-  padding: 0.75rem 1rem;
-  background: #fff;
-  border: 1px solid var(--line);
+  padding: var(--card-pad);
+  background: var(--card-bg);
+  border: var(--card-border);
   border-radius: var(--radius);
   text-decoration: none;
 }
@@ -568,7 +593,7 @@ ol {
 }
 .doc-annex strong {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 .doc-annex span {
   color: var(--muted);
@@ -579,13 +604,13 @@ ol {
    only loads once the summary is opened, so nothing third-party loads on page view. */
 .prose .map {
   margin: 1.5em 0;
-  border: 1px solid var(--line);
+  border: var(--card-border);
   border-radius: var(--radius);
   overflow: hidden;
-  background: #fff;
+  background: var(--card-bg);
 }
 .prose .map > summary {
-  padding: 0.9rem 1.1rem;
+  padding: var(--card-pad);
   font-weight: 600;
   color: var(--ink);
   cursor: pointer;
@@ -618,12 +643,10 @@ ol {
 }
 .doc-link {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  background: #fff;
-  border: 1px solid var(--line);
+  flex-direction: column;
+  padding: var(--card-pad);
+  background: var(--card-bg);
+  border: var(--card-border);
   border-radius: var(--radius);
   text-decoration: none;
   transition: border-color 0.15s ease;
@@ -632,52 +655,356 @@ ol {
   border-color: var(--accent);
 }
 .doc-link-title {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-weight: 700;
+  font-size: 1.05rem;
   color: var(--ink);
 }
 .doc-link-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.9rem;
   color: var(--muted);
 }
+/* Annexes under their page: smaller cards, indented */
 .doc-sub {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.5rem;
   margin-top: 0.5rem;
   padding-left: 1.25rem;
 }
 .doc-sub a {
-  font-size: 0.95rem;
+  display: block;
+  padding: 0.6rem 0.95rem;
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.doc-sub a::before {
+  content: '↳ ';
+  color: var(--muted);
+}
+.doc-sub a:hover {
+  border-color: var(--accent);
 }
 
-/* Waste guide (Müllordnung): one card per bin — icon, where it stands,
-   then "das gehört hinein" / "das gehört nicht hinein" side by side (stacked on phones). */
+/* ---------- Müllordnung (WasteGuide.astro) ----------
+   Few words, strong signals: green ✓ = do / goes in, red ✗ = don't / not in it.
+   Two groups by colour + symbol: green house = "Im Haus", blue walker = "Nicht im Haus". */
+.waste-index,
+.rules,
 .waste {
-  margin-top: 2.5rem;
+  --home: var(--accent);
+  --away: #2f5d9e;
+  --yes: var(--accent);
+  margin-top: var(--block);
 }
+.waste-index > h2,
+.rules > h2,
 .waste > h2 {
-  font-size: 1.55rem;
-  margin: 0 0 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.55rem; /* same as .prose h2 — one heading size on the whole page */
+  margin: 0 0 1rem;
 }
+.waste-index > h2 small {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.waste--home,
+.waste-index-group--home {
+  --group-ink: var(--home);
+  --group-bg: color-mix(in srgb, var(--home) 10%, #fff);
+  --group-line: color-mix(in srgb, var(--home) 40%, #fff);
+}
+.waste--away,
+.waste-index-group--away {
+  --group-ink: var(--away);
+  --group-bg: #eef3fb;
+  --group-line: #b9cbe6;
+}
+
+/* Round badges: group symbol (house / walker) and the ✓ / ✗ marks */
+.waste-badge,
+.mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+}
+.waste-badge {
+  width: 2.3rem;
+  height: 2.3rem;
+  background: var(--group-ink);
+}
+.waste-index .waste-badge {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.mark {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.mark svg {
+  stroke-width: 3;
+}
+.mark--yes {
+  background: var(--yes);
+}
+.mark--no {
+  background: var(--no);
+}
+/* "Nicht im Haus - - ->": a short dashed arrow — it's only a few steps */
+.waste-arrow {
+  flex: none;
+  position: relative;
+  width: 3.5rem;
+  height: 0;
+  margin: 0 0.9rem 0 0.2rem;
+  border-top: 3px dashed var(--group-ink);
+}
+.waste-arrow::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: -0.55rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-top: 3px solid var(--group-ink);
+  border-right: 3px solid var(--group-ink);
+  transform: translateY(-1.5px) rotate(45deg);
+}
+.waste-index .waste-arrow {
+  width: 2.25rem;
+  border-top-width: 2px;
+}
+.waste-index .waste-arrow::after {
+  top: -0.4rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-width: 2px;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+/* Walking route to the nearest bin: a plain link "→ 150 m" (opens the route in the city map).
+   Padding keeps a comfortable tap area without drawing a button. */
+.bin-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.2rem;
+  color: var(--group-ink, var(--accent));
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bin-route:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bin-route-label {
+  color: var(--ink);
+  font-weight: 400;
+}
+/* House bins: "↓ Im Haus" — same look, no link */
+.bin-route--home:hover {
+  text-decoration: none;
+}
+
+/* 1 — Overview: a tinted panel per group, a white tile per bin */
+.waste-index-group {
+  padding: 0.75rem;
+  border: 2px solid var(--group-line);
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--group-bg);
+}
+.waste-index-group + .waste-index-group {
+  margin-top: 0.75rem;
+}
+.waste-index-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  font-weight: 700;
+  color: var(--group-ink);
+}
+.waste-index ul,
+.dos,
+.donts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.waste-index ul {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: var(--radius);
+}
+.tile:hover {
+  border-color: var(--group-ink);
+}
+.tile-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.tile-link > span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+.tile-link small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.tile-examples {
+  margin-top: 0.15rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.tile-route {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  align-self: flex-start;
+  margin: -0.4rem 0 -0.3rem calc(44px + 0.7rem);
+}
+
+/* 2 — So ja · So nicht */
+.dos {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  margin-bottom: 2rem;
+}
+.waste-badge.mark--yes {
+  background: var(--yes);
+}
+.waste-badge.mark--no {
+  background: var(--no);
+}
+.waste-badge.mark--yes svg,
+.waste-badge.mark--no svg {
+  stroke-width: 3;
+}
+.do,
+.dont {
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: var(--radius);
+}
+.do {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem;
+}
+.dont {
+  overflow: hidden;
+}
+.rule-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.rule-fix {
+  margin-top: 0.45rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+.rule-examples {
+  list-style: none;
+  margin: 0.3rem 0 0 2.1rem;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.rule-examples li {
+  display: inline;
+}
+.rule-examples li + li::before {
+  content: ' · '; /* spaces = line-break opportunities */
+  color: var(--muted);
+}
+.dont-photo {
+  position: relative;
+}
+.dont-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 75%; /* the mess is at the bottom of the portrait photos */
+}
+.dont-mark {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--no);
+  color: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+}
+.dont-mark svg {
+  stroke-width: 3;
+}
+.dont-body {
+  padding: 0.8rem 0.9rem 0.9rem;
+}
+.dont-items {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 640px) {
+  .dont {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  }
+  .dont-photo img {
+    height: 100%;
+  }
+}
+
+/* 3 — Bins in detail: a white card per bin (same card as everywhere on the page) */
 .bin {
-  margin-bottom: 1rem;
-  padding: 1.25rem 1.4rem 1.1rem;
-  background: #fff;
-  border: 1px solid var(--line);
+  margin-bottom: 0.9rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--card-bg);
+  border: var(--card-border);
   border-radius: var(--radius);
 }
 .bin-head {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
 }
-/* 3D app icon on its squircle tile (components/Icon.astro): gradient from the icon
-   registry, a glass highlight on top, soft shadow below. */
 .app-icon {
   flex: none;
   display: grid;
@@ -696,96 +1023,107 @@ ol {
   height: 82%;
   object-fit: contain;
 }
+/* One rule for the whole page: serif = section headings, bold sans = card titles */
 .bin-head h3 {
   margin: 0;
-  font-size: 1.4rem;
-  line-height: 1.15;
+  font-family: var(--font-sans);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
-/* Location chip for the city's bins (the house's own bins stand under the heading "Im Haus") */
+.bin-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  margin: 0.4rem 0 0;
+}
 .bin-where {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  margin: 0.4rem 0 0;
-  padding: 0.18rem 0.6rem 0.18rem 0.5rem;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  gap: 0.3rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent-ink);
-  background: color-mix(in srgb, var(--accent) 10%, #fff);
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, #fff);
+  color: var(--group-ink);
 }
-.bin-where svg {
-  width: 14px;
-  height: 14px;
+/* Pictures of what is meant (Pfand: bottle, can) — big icon, name, examples */
+.bin-gallery {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.8rem;
+  margin: 0 0 1rem;
+  padding: 0;
 }
-/* Two compact rows per card: ✓ what goes in, ✗ what does not — the items as a run of
-   keywords separated by middle dots (every item stays inline-editable). */
+.bin-gallery li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.bin-gallery li > div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.bin-gallery span {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+/* ✓ row: items in a run, separated by dots · ✗ row: one per line, ending in the pictogram of its bin */
 .bin-row {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  gap: 0.25rem 0.6rem;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0.7rem;
   align-items: start;
-  padding: 0.6rem 0.9rem;
-  border-radius: calc(var(--radius) - 2px);
-  font-size: 0.97rem;
-  line-height: 1.55;
 }
 .bin-row + .bin-row {
-  margin-top: 0.4rem;
-}
-.bin-row--yes {
-  background: color-mix(in srgb, var(--accent) 8%, #fff);
-}
-.bin-row--no {
-  background: color-mix(in srgb, var(--no) 7%, #fff);
-}
-.bin-row--yes > svg {
-  margin-top: 0.18em;
-  color: var(--accent-ink);
-}
-.bin-row--no > svg {
-  margin-top: 0.18em;
-  color: var(--no);
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
 }
 .bin-row ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.bin-row li {
-  display: inline;
-  color: var(--ink);
+.bin-row--yes ul {
+  padding-top: 0.15rem;
 }
-.bin-row li + li::before {
-  /* The spaces around the dot are the line-break opportunities — U+00B7 alone glues
-     single-word items into unbreakable runs that overflow a phone screen. */
-  content: ' · ';
+.bin-row--yes li {
+  display: inline;
+}
+.bin-row--yes li + li::before {
+  content: ' · '; /* spaces = line-break opportunities (U+00B7 alone glues words) */
   color: var(--muted);
 }
+.bin-row--no li,
+.dont-items li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.9rem;
+}
+.bin-target {
+  flex: none;
+}
 .bin-note {
-  margin: 0.6rem 0 0;
+  margin: 0.8rem 0 0;
   font-size: 0.9rem;
   color: var(--muted);
 }
-/* Nearest public bin + link to the city map (the map opens only on click) */
-.bin-nearby {
+/* A collection point that is there only on some days (mobile Problemstoffsammlung) */
+.bin-mobile {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.3rem 0.8rem;
-  margin: 0.7rem 0 0;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  margin: 0.8rem 0 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px dashed var(--group-line);
+  border-radius: calc(var(--radius) - 2px);
   font-size: 0.93rem;
-  color: var(--ink-soft);
-}
-.bin-nearby a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-weight: 600;
 }
 @media (max-width: 600px) {
   .bin {

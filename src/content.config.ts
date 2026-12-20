@@ -101,11 +101,52 @@ const waste = defineCollection({
     home: z.boolean().default(false), // the bin stands in the house (highlighted chip)
     accepts: z.array(z.string()).default([]),
     rejects: z.array(z.string()).default([]),
+    // Pictures of what is meant: "icon:Label|Beispiele" (icon = key in lib/icons.ts),
+    // e.g. "alu:Getränkedosen|Bier · Energy-Drinks · Limo"
+    gallery: z.array(z.string().regex(/^[a-z]+:.+$/)).default([]),
+    // Own section below the groups instead of a card among them (Pfand: "Was hat Pfand?")
+    section: z.string().optional(),
+    // 1–3 short examples for the overview "Was kommt wohin?" (the full list is in the card)
+    examples: z.array(z.string()).max(3).default([]),
     note: z.string().optional(),
-    nearby: z.string().optional(), // nearest public bin, e.g. "Lorystraße 55 (gegenüber)"
-    address: z.string().optional(), // its address — builds the link to the Stadtplan
+    // Nearest public bins, e.g. "Lorystraße 55 (gegenüber)", and — same order — their
+    // positions "lon,lat" (WGS84, from the city's OGD datasets ALTSTOFFSAMMLUNGOGD /
+    // MISTPLATZOGD). With a position the map link shows the walking route from the house;
+    // without one it searches the address (the text before " (").
+    places: z.array(z.string()).default([]),
+    allPlaces: z.boolean().default(false), // show every place, not only the nearest (Pfand: shops)
+    coords: z.array(z.string().regex(/^\d+\.\d+,\d+\.\d+$/)).default([]),
+    // A collection point that is there only on some days (mobile Problemstoffsammlung):
+    // text with place and dates, and its position for the route link. Dates go stale —
+    // check once a year (wien.gv.at, "mobile Problemstoffsammlung", Termine).
+    mobile: z.string().optional(),
+    mobileCoords: z.string().regex(/^\d+\.\d+,\d+\.\d+$/).optional(),
     order: z.number().default(99),
   }),
 });
 
-export const collections = { site, sections, docs, contacts, faqs, floors, waste };
+// "So ja / so nicht" of the Müllordnung — one file per rule.
+//  • kind "do":   a short rule with the pictogram of a bin (`icon`) and 1–3 `items` as examples.
+//  • kind "dont": a photo from the house (`image`, src/assets/donts/, metadata stripped, no people,
+//                 no names) — `title` says what is wrong, `fix` what to do instead, `items` what
+//                 is in the picture and where it belongs ("Becher → Gelbe Tonne").
+// Rendered by WasteGuide.astro right below the overview.
+const donts = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/donts' }),
+  schema: ({ image }) =>
+    z
+      .object({
+        kind: z.enum(['do', 'dont']).default('dont'),
+        title: z.string(),
+        fix: z.string().optional(),
+        icon: z.enum(iconNames).optional(),
+        items: z.array(z.string()).default([]),
+        image: image().optional(),
+        alt: z.string().optional(),
+        order: z.number().default(99),
+      })
+      .refine((d) => d.kind === 'do' || (d.image && d.alt), { message: 'Ein „dont“ braucht image und alt.' })
+      .refine((d) => d.kind === 'dont' || d.icon, { message: 'Ein „do“ braucht ein icon.' }),
+});
+
+export const collections = { site, sections, docs, contacts, faqs, floors, waste, donts };
