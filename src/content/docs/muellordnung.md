@@ -5,7 +5,6 @@ parent: hausordnung
 description: "Die Müllordnung regelt die Mülltrennung im Haus: Restmüll und Papier im Haus, Plastik, Altglas, Bioabfall, Holz, Sondermüll und Sperrmüll bei den Sammelstellen der Stadt Wien. Mit Trenn-Hilfe, Karte und Standorten rund ums Haus."
 lead: "Im Haus gibt es nur Restmüll- und Papiertonnen. Alles andere kommt zu den Sammelstellen der Stadt Wien."
 guide: waste
-guideTitle: "Was gehört wohin?"
 order: 20
 ---
 

@@ -17,14 +17,9 @@ const { doc } = Astro.props;
 const { Content } = await render(doc.entry);
 // `guide` is compared — strip Caret's binding characters in editor requests.
 const guide = doc.entry.data.guide ? cleanText(doc.entry.data.guide) : undefined;
-const caret = `docs::${doc.entry.id}::`;
 ---
 
 <DocLayout doc={doc}>
-  {
-    guide === 'waste' && (
-      <WasteGuide slot="guide" title={doc.entry.data.guideTitle ?? 'Was gehört wohin?'} caret={caret} />
-    )
-  }
+  {guide === 'waste' && <WasteGuide slot="guide" />}
   <Content />
 </DocLayout>

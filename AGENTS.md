@@ -166,8 +166,9 @@ Eine eigene „Anfrage Wohnung“-Sektion gab es kurz und wurde als redundant en
   Seite unter eine andere (nur eine Ebene): `muellordnung.md` mit `parent: hausordnung` →
   `/hausordnung/muellordnung/`. `order` sortiert, `kicker`/`description` wie auf der Startseite.
   `floors: true` zeigt auf der Seite die Geschoße mit Wohnungsnummern aus `content/floors/` (Seite `/das-haus/`).
-  `lead` ist der Einleitungssatz unter dem Titel; `guide: waste` + `guideTitle` rendern die
-  Trenn-Hilfe aus `content/waste/` zwischen Lead und Text (`WasteGuide.astro`).
+  `lead` ist der Einleitungssatz unter dem Titel; `guide: waste` rendert die Trenn-Hilfe aus
+  `content/waste/` zwischen Lead und Text (`WasteGuide.astro`) — in zwei Gruppen, „Im Haus“ und
+  „Nicht im Haus“ (nach dem Feld `home`).
 - **Der Text ist der Markdown-Rumpf** (Absätze, Überschriften ab `##`, Listen, **fett**) und im
   Editor direkt editierbar. Inhaltlicher Startpunkt der Hausordnung: Struktur nach dem Vorbild
   von Wiener Wohnen (Einleitung, Wohnung, gemeinsame Räume, Ruhe, Müll, WC/Wasser, Brandschutz,
@@ -255,8 +256,8 @@ public/                 ← favicon.svg, images/ (Skizze), Caret-Uploads (public
   macOS Vision (`VNGenerateForegroundInstanceMaskRequest`), auf 512×512 normalisiert, Kachelfarbe
   in `lib/icons.ts` **am Objekt** gewählt (graue Tonne auf grauer Kachel verschwindet). Neues Icon =
   Datei in `src/assets/icons/` + Schlüssel in `lib/icons.ts`; ein Name ohne Datei scheitert im Build.
-- **Trenn-Hilfe = wenig Text:** Stichworte, keine Sätze; ✓-Zeile = gehört hinein, ✗-Zeile = nicht hinein
-  (mit „→ wohin"). Das Trennzeichen „ · " braucht **Leerschritte** — U+00B7 allein bietet keine
+- **Trenn-Hilfe = wenig Text:** zwei Gruppen „Im Haus“ / „Nicht im Haus“; Stichworte, keine Sätze;
+  ✓-Zeile = gehört hinein, ✗-Zeile = nicht hinein (mit „→ wohin“). Das Trennzeichen „ · " braucht **Leerschritte** — U+00B7 allein bietet keine
   Umbruchstelle und klebt einwortige Punkte zu Ketten, die auf dem Handy aus dem Screen laufen.
   Mobile-Layout per Device-Emulation messen (CDP), nicht per Headless-Screenshot mit kleiner
   Fensterbreite: der schneidet nur die linken 390 px eines breiteren Layouts aus.

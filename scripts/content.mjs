@@ -31,7 +31,7 @@ process.chdir(root);
 const FIELDS = {
   site: ['heroKicker', 'heroTitle', 'heroLead', 'heroCta', 'heroImage', 'heroImageAlt', 'anliegenButton', 'contactTitle', 'contactLead', 'docsTitle', 'docsLead', 'faqTitle', 'metaDescription'],
   sections: ['title', 'kicker', 'order'],
-  docs: ['title', 'kicker', 'description', 'parent', 'floors', 'lead', 'guide', 'guideTitle', 'order'],
+  docs: ['title', 'kicker', 'description', 'parent', 'floors', 'lead', 'guide', 'order'],
   contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'email2', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],
   faqs: ['q', 'a', 'order'],
   floors: ['label', 'wohnungen', 'order'],

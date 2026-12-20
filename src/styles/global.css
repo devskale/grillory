@@ -701,7 +701,7 @@ ol {
   font-size: 1.4rem;
   line-height: 1.15;
 }
-/* Location chip: outline pill for the city's bins, filled pill for the bins in the house */
+/* Location chip for the city's bins (the house's own bins stand under the heading "Im Haus") */
 .bin-where {
   display: inline-flex;
   align-items: center;
@@ -717,11 +717,6 @@ ol {
   color: var(--accent-ink);
   background: color-mix(in srgb, var(--accent) 10%, #fff);
   border: 1px solid color-mix(in srgb, var(--accent) 28%, #fff);
-}
-.bin-where--home {
-  color: var(--on-accent);
-  background: var(--accent);
-  border-color: var(--accent);
 }
 .bin-where svg {
   width: 14px;
