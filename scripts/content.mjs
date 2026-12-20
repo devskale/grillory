@@ -8,7 +8,7 @@
 //   pnpm content body <collection>/<id> [--set] [--append] [--file <path> | --stdin] [--force]
 //   pnpm content new <collection> <id> --title "…" [--kicker "…"] [--description "…"] [--parent <id>] [--order N] [--body-file <path>]
 //
-//   - Arrays (accepts, rejects, wohnungen) with --json: pnpm content set waste/10-restmuell accepts '["a", "b"]' --json
+//   - Arrays (accepts, rejects, examples, places, coords, items, wohnungen) with --json: pnpm content set waste/10-restmuell accepts '["a", "b"]' --json
 //     — a list of strings is written as a readable block list (one `  - "…"` line per item), other JSON as a YAML flow value.
 //
 // Guarantees:
@@ -35,11 +35,12 @@ const FIELDS = {
   contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'email2', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],
   faqs: ['q', 'a', 'order'],
   floors: ['label', 'wohnungen', 'order'],
-  waste: ['title', 'icon', 'where', 'home', 'accepts', 'rejects', 'note', 'nearby', 'address', 'order'],
+  waste: ['title', 'icon', 'where', 'home', 'accepts', 'rejects', 'gallery', 'section', 'examples', 'note', 'places', 'allPlaces', 'coords', 'mobile', 'mobileCoords', 'order'],
+  donts: ['kind', 'title', 'fix', 'icon', 'items', 'image', 'alt', 'order'],
 };
-const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'], floors: ['label'], waste: ['title', 'icon', 'where'] };
+const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'], floors: ['label'], waste: ['title', 'icon', 'where'], donts: ['title'] };
 const NUMERIC = new Set(['order']);
-const BOOLEAN = new Set(['floors', 'home']);
+const BOOLEAN = new Set(['floors', 'home', 'allPlaces']);
 const BASE = (process.env.BASE ?? '/grillory').replace(/\/+$/, '');
 const ORIGINS = { editor: 'http://localhost:4321', staging: 'https://rokkasa.com/grillory-stage', live: 'https://rokkasa.com' + BASE };
 
@@ -165,6 +166,7 @@ function pagePath(collection, id, data) {
   if (collection === 'contacts') return '/#kontakt';
   if (collection === 'faqs') return '/#faq';
   if (collection === 'floors') return '/das-haus/';
+  if (collection === 'waste' || collection === 'donts') return '/hausordnung/muellordnung/';
   return '/';
 }
 
@@ -211,6 +213,8 @@ function valueFrom(opts, pos, what) {
   if (pos.length) return String(pos[0]);
   fail(`${what} fehlt (als Argument, mit --file <Datei> oder --stdin)`);
 }
+
+const setLine = (key, value) => (NUMERIC.has(key) && /^-?\d+(\.\d+)?$/.test(value) ? `${key}: ${value}` : `${key}: ${JSON.stringify(value)}`);
 
 // `set` writes frontmatter lines: scalars as one YAML-safe line, a JSON list of strings (--json)
 // as a readable block list, other JSON (--json) as a YAML flow value.
