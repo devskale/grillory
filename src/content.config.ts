@@ -103,6 +103,8 @@ const waste = defineCollection({
     accepts: z.array(z.string()).default([]),
     rejects: z.array(z.string()).default([]),
     note: z.string().optional(),
+    nearby: z.string().optional(), // nearest public bin, e.g. "Lorystraße 55 (gegenüber)"
+    address: z.string().optional(), // its address — builds the link to the Stadtplan
     order: z.number().default(99),
   }),
 });

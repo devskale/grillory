@@ -1,23 +1,22 @@
 ---
-title: Plastik und Leichtverpackungen
+title: Plastik
 icon: plastik
-where: Gelbe Tonne am Standplatz
+where: Gelbe Tonne
+nearby: Lorystraße 55 (gegenüber)
+address: Lorystraße 55
 accepts:
-  - "Plastikflaschen für Lebensmittel, Wasch- und Putzmittel"
+  - "Plastikflaschen"
   - "Joghurtbecher"
-  - "Folien und Luftpolsterfolien"
-  - "Schalen und Trays für Obst, Gemüse oder Takeaway"
-  - "Einweggeschirr und Kaffeebecher"
+  - "Folien"
+  - "Schalen, Trays"
+  - "Einweggeschirr"
   - "Getränkekartons"
-  - "Deckel und Verschlüsse von Flaschen, Gläsern und Tuben"
-  - "Kleine Styroporteile"
+  - "Deckel"
 rejects:
-  - "Spielzeug, Gießkanne und andere Kunststoffgegenstände, die keine Verpackung sind — Restmüll"
-  - "Stark verschmutzte Verpackungen — Restmüll"
-  - "Glas und Papier — Glascontainer und Papiertonnen"
-  - "Große Kanister, große Folien und großes Styropor — Mistplatz"
-  - "Kabel und Drähte — Mistplatz"
-  - "Getränkeflaschen mit Pfandlogo — Handel"
-note: Verpackungen müssen nicht ausgewaschen werden, aber leer sein. Flaschen flachdrücken spart Platz.
+  - "Spielzeug, Gießkanne → Restmüll"
+  - "Stark verschmutzte → Restmüll"
+  - "Glas, Papier → eigene Tonnen"
+  - "Großes → Mistplatz"
+  - "Pfandflaschen → Handel"
 order: 30
 ---

@@ -34,6 +34,10 @@ export const glyphs = {
   pin: `
     <path d="M12 21.5S5.5 15.7 5.5 10.5a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/>
     <circle cx="12" cy="10.5" r="2.25"/>`,
+  external: `
+    <path d="M14 4h6v6"/>
+    <path d="M20 4l-9 9"/>
+    <path d="M19 14v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V8a1.5 1.5 0 0 1 1.5-1.5H12"/>`,
 } as const;
 
 export type GlyphName = keyof typeof glyphs;

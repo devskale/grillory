@@ -132,6 +132,18 @@ ol {
 .skip-link:focus {
   left: 0.5rem;
 }
+/* Visually hidden, read by screen readers (row labels of the waste guide) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 /* ---------- Nav ---------- */
 .nav {
@@ -715,84 +727,74 @@ ol {
   width: 14px;
   height: 14px;
 }
-.bin-cols {
+/* Two compact rows per card: ✓ what goes in, ✗ what does not — the items as a run of
+   keywords separated by middle dots (every item stays inline-editable). */
+.bin-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 0.25rem 0.6rem;
+  align-items: start;
+  padding: 0.6rem 0.9rem;
+  border-radius: calc(var(--radius) - 2px);
+  font-size: 0.97rem;
+  line-height: 1.55;
 }
-.bin-col {
-  padding: 0.85rem 1rem 0.9rem;
-  border-radius: var(--radius);
+.bin-row + .bin-row {
+  margin-top: 0.4rem;
 }
-.bin-col--yes {
-  background: color-mix(in srgb, var(--accent) 7%, #fff);
+.bin-row--yes {
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
 }
-.bin-col--no {
-  background: color-mix(in srgb, var(--no) 6%, #fff);
+.bin-row--no {
+  background: color-mix(in srgb, var(--no) 7%, #fff);
 }
-.bin-label {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0 0 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.bin-label svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-.bin-col--yes .bin-label {
+.bin-row--yes > svg {
+  margin-top: 0.18em;
   color: var(--accent-ink);
 }
-.bin-col--no .bin-label {
+.bin-row--no > svg {
+  margin-top: 0.18em;
   color: var(--no);
 }
-.bin-col ul {
+.bin-row ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.bin-col li {
-  position: relative;
-  margin: 0;
-  padding: 0.22rem 0 0.22rem 1rem;
-  font-size: 0.95rem;
-  line-height: 1.45;
-  color: var(--ink-soft);
+.bin-row li {
+  display: inline;
+  color: var(--ink);
 }
-.bin-col li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.78em;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-.bin-col--yes li::before {
-  background: var(--accent);
-}
-.bin-col--no li::before {
-  background: var(--no);
+.bin-row li + li::before {
+  /* The spaces around the dot are the line-break opportunities — U+00B7 alone glues
+     single-word items into unbreakable runs that overflow a phone screen. */
+  content: ' · ';
+  color: var(--muted);
 }
 .bin-note {
-  margin: 0.9rem 0 0;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.92rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
   color: var(--muted);
+}
+/* Nearest public bin + link to the city map (the map opens only on click) */
+.bin-nearby {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  margin: 0.7rem 0 0;
+  font-size: 0.93rem;
+  color: var(--ink-soft);
+}
+.bin-nearby a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
 }
 @media (max-width: 600px) {
   .bin {
     padding: 1rem;
-  }
-  .bin-cols {
-    grid-template-columns: 1fr;
   }
 }
 

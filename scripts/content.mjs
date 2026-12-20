@@ -35,7 +35,7 @@ const FIELDS = {
   contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'email2', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],
   faqs: ['q', 'a', 'order'],
   floors: ['label', 'wohnungen', 'order'],
-  waste: ['title', 'icon', 'where', 'home', 'accepts', 'rejects', 'note', 'order'],
+  waste: ['title', 'icon', 'where', 'home', 'accepts', 'rejects', 'note', 'nearby', 'address', 'order'],
 };
 const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'], floors: ['label'], waste: ['title', 'icon', 'where'] };
 const NUMERIC = new Set(['order']);

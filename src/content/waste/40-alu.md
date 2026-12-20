@@ -1,20 +1,21 @@
 ---
-title: Alu und Metall (Dosen)
+title: Alu und Metall
 icon: alu
-where: Gelbe Tonne am Standplatz
+where: Gelbe Tonne
+nearby: Lorystraße 55 (gegenüber)
+address: Lorystraße 55
 accepts:
-  - "Getränkedosen ohne Pfandlogo"
-  - "Konservendosen bis 20 Zentimeter"
-  - "Aluschalen und Aludeckel"
+  - "Getränkedosen"
+  - "Konservendosen"
+  - "Aluschalen"
   - "Alufolien"
-  - "Kronkorken und Schraubverschlüsse"
-  - "Menüschalen aus Metall"
+  - "Kronkorken, Deckel"
   - "Kaffeekapseln"
 rejects:
-  - "Getränkedosen mit Pfandlogo — Handel"
-  - "Sperrige Metallteile, Fahrradteile und Radiatoren — Mistplatz"
-  - "Kabel und Drähte — Mistplatz"
-  - "Lack-, Spray- und Öldosen — Problemstoffsammelstelle"
-  - "Elektrogeräte — Handel, Mistplatz oder Problemstoffsammelstelle"
+  - "Pfanddosen → Handel"
+  - "Sperriges Metall → Mistplatz"
+  - "Kabel → Mistplatz"
+  - "Öldosen → Problemstoffe"
+  - "Elektrogeräte → Handel, Mistplatz"
 order: 40
 ---

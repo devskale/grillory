@@ -115,7 +115,7 @@ identisch mit npm 0.7.2 (dort nur `export` an einer Testfunktion, Doku, Repo-Hoo
 | **Seitenabschnitte** (Leistungen, Über uns, …) | `src/content/sections/*.md` | Frontmatter `title` / `kicker` / `order`, Rumpf = Markdown |
 | **Kontakte** (Hausverwaltung, Hausbetreuung …) | `src/content/contacts/*.md` | eine Datei je Funktion: `role`, `name`, `street`/`zip`/`city`, `email`, `email2`, `phone`, `whatsapp`, `note`, `order` — **nur verifizierte Daten**; leere Felder werden nicht gerendert |
 | **FAQ** der Startseite | `src/content/faqs/*.md` | eine Datei je Frage: `q`, `a`, `order` — Antworten verweisen auf die Ordnungen |
-| **Tonnen der Müllordnung** (Trenn-Hilfe „Was gehört wohin?") | `src/content/waste/*.md` | eine Datei je Tonne oder Abfallart: `title`, `icon` (Schlüssel aus `src/lib/icons.ts`), `where`, `home` (steht im Haus), `accepts` / `rejects` (Listen; ein „gehört nicht hinein" sagt wohin), `note`, `order` — Listen nach MA 48 (Mist-ABC) |
+| **Tonnen der Müllordnung** (Trenn-Hilfe „Was gehört wohin?") | `src/content/waste/*.md` | eine Datei je Tonne oder Abfallart: `title`, `icon` (Schlüssel aus `src/lib/icons.ts`), `where`, `home` (steht im Haus), `accepts` / `rejects` (✓ hinein / ✗ nicht hinein, mit „→ wohin"), `note`, `nearby` + `address` (nächste öffentliche Tonne + Karten-Link), `order` — **Stichworte statt Sätze**, Listen nach MA 48 (Mist-ABC) |
 | Brand, Entwurf-Flag, Firmierung | `src/data/site.js` | `name` („Waldherr“), `tagline` („Hausverwaltung“), `draft`, `legalName` (Impressum) — keine Kontaktdaten mehr |
 
 Neuer Abschnitt = neue `.md` in `src/content/sections/` (oder im Studio anlegen). Die Nav
@@ -255,6 +255,11 @@ public/                 ← favicon.svg, images/ (Skizze), Caret-Uploads (public
   macOS Vision (`VNGenerateForegroundInstanceMaskRequest`), auf 512×512 normalisiert, Kachelfarbe
   in `lib/icons.ts` **am Objekt** gewählt (graue Tonne auf grauer Kachel verschwindet). Neues Icon =
   Datei in `src/assets/icons/` + Schlüssel in `lib/icons.ts`; ein Name ohne Datei scheitert im Build.
+- **Trenn-Hilfe = wenig Text:** Stichworte, keine Sätze; ✓-Zeile = gehört hinein, ✗-Zeile = nicht hinein
+  (mit „→ wohin"). Das Trennzeichen „ · " braucht **Leerschritte** — U+00B7 allein bietet keine
+  Umbruchstelle und klebt einwortige Punkte zu Ketten, die auf dem Handy aus dem Screen laufen.
+  Mobile-Layout per Device-Emulation messen (CDP), nicht per Headless-Screenshot mit kleiner
+  Fensterbreite: der schneidet nur die linken 390 px eines breiteren Layouts aus.
 
 - **Base-Pfad**: `grillory` lebt unter `rokkasa.com/grillory/`. Jeder `href`/`src` im
   Template per `withBase('/…')` — nie hardcoded (sonst 404 unter dem Präfix).

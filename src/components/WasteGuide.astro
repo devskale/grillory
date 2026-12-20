@@ -1,6 +1,7 @@
 ---
-// WasteGuide — the sorting help of the Müllordnung: one card per bin (src/content/waste/),
-// icon + where it stands, then "das gehört hinein" / "das gehört nicht hinein" side by side.
+// WasteGuide — the sorting help of the Müllordnung: one compact card per bin (src/content/waste/):
+// 3D icon, title, where it stands, then two rows — ✓ what goes in, ✗ what does not (a reject
+// says where it goes instead) — and the nearest public bin with a link to the city map.
 // Rendered between the page's lead and its Markdown body (slot "guide" in DocLayout).
 import { getCollection } from 'astro:content';
 import Icon from '@components/Icon.astro';
@@ -15,6 +16,13 @@ interface Props {
 
 const { title, caret } = Astro.props;
 
+// Stadtplan Wien with all collection points around an address — an external link, so the
+// map loads only after a click (same rule as the embedded map in the Markdown body).
+const MAP_LAYERS =
+  'problemstoffsammelstellen,mistplaetze,altstoffsammelstellen,altpapier,altglas,problemstoffsammelstellen_mobil,biom%C3%BCll,leichtverpackung';
+const stadtplan = (address: string) =>
+  `https://stadtplan.wien.gv.at/#/@16.41363,48.17255,16,0,0,standard/map=${MAP_LAYERS}/area=11/themes/address=${encodeURIComponent(cleanText(address))}`;
+
 const bins = [...(await getCollection('waste'))].sort(
   (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
 );
@@ -25,46 +33,61 @@ const iconOf = (name: string): IconName => cleanText(name) as IconName;
 <section class="waste" aria-labelledby="waste-title">
   <h2 id="waste-title" data-caret={caret ? `${caret}guideTitle` : undefined}>{title}</h2>
   {
-    bins.map((bin) => (
-      <article class="bin" aria-labelledby={`bin-${bin.id}`}>
-        <header class="bin-head">
-          <Icon name={iconOf(bin.data.icon)} size={64} />
-          <div>
-            <h3 id={`bin-${bin.id}`} data-caret={`waste::${bin.id}::title`}>
-              {bin.data.title}
-            </h3>
-            <p class="bin-where" class:list={{ 'bin-where--home': bin.data.home }}>
-              <Icon name="pin" size={14} />
-              <span data-caret={`waste::${bin.id}::where`}>{bin.data.where}</span>
-            </p>
-          </div>
-        </header>
-        <div class="bin-cols">
-          <div class="bin-col bin-col--yes">
-            <p class="bin-label">
-              <Icon name="check" size={16} />
+    bins.map((bin) => {
+      const id = bin.id;
+      const field = (name: string) => `waste::${id}::${name}`;
+      return (
+        <article class="bin" aria-labelledby={`bin-${id}`}>
+          <header class="bin-head">
+            <Icon name={iconOf(bin.data.icon)} size={56} />
+            <div>
+              <h3 id={`bin-${id}`} data-caret={field('title')}>
+                {bin.data.title}
+              </h3>
+              <p class="bin-where" class:list={{ 'bin-where--home': bin.data.home }}>
+                <Icon name="pin" size={14} />
+                <span data-caret={field('where')}>{bin.data.where}</span>
+              </p>
+            </div>
+          </header>
+
+          <div class="bin-row bin-row--yes">
+            <Icon name="check" size={18} />
+            <p class="sr-only" id={`yes-${id}`}>
               Das gehört hinein
             </p>
-            <ul>
+            <ul aria-labelledby={`yes-${id}`}>
               {bin.data.accepts.map((item, i) => (
-                <li data-caret={`waste::${bin.id}::accepts.${i}`}>{item}</li>
+                <li data-caret={field(`accepts.${i}`)}>{item}</li>
               ))}
             </ul>
           </div>
-          <div class="bin-col bin-col--no">
-            <p class="bin-label">
-              <Icon name="x" size={16} />
+          <div class="bin-row bin-row--no">
+            <Icon name="x" size={18} />
+            <p class="sr-only" id={`no-${id}`}>
               Das gehört nicht hinein
             </p>
-            <ul>
+            <ul aria-labelledby={`no-${id}`}>
               {bin.data.rejects.map((item, i) => (
-                <li data-caret={`waste::${bin.id}::rejects.${i}`}>{item}</li>
+                <li data-caret={field(`rejects.${i}`)}>{item}</li>
               ))}
             </ul>
           </div>
-        </div>
-        {bin.data.note && <p class="bin-note" data-caret={`waste::${bin.id}::note`}>{bin.data.note}</p>}
-      </article>
-    ))
+
+          {bin.data.note && <p class="bin-note" data-caret={field('note')}>{bin.data.note}</p>}
+
+          {bin.data.nearby && (
+            <p class="bin-nearby">
+              <span data-caret={field('nearby')}>{bin.data.nearby}</span>
+              {bin.data.address && (
+                <a href={stadtplan(bin.data.address)} target="_blank" rel="noopener">
+                  Karte <Icon name="external" size={13} />
+                </a>
+              )}
+            </p>
+          )}
+        </article>
+      );
+    })
   }
 </section>

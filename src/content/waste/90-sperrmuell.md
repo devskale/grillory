@@ -1,19 +1,20 @@
 ---
 title: Sperrmüll
 icon: sperrmuell
-where: Sperrmüllmulde am Mistplatz
+where: Mistplatz
+nearby: Eva-Zilcher-Gasse 3
+address: Eva-Zilcher-Gasse 3
 accepts:
-  - "Zerlegte Möbel, Sofas und Polstermöbel"
+  - "Möbel"
+  - "Sofas"
   - "Matratzen"
-  - "Fenster und Türen"
-  - "Elektrogeräte über 50 Zentimeter wie Geschirrspüler oder Waschmaschine"
-  - "Große Kartonagen und große Styroporteile"
-  - "Bauschutt, Betonabbruch und Spiegel — in der Bauschuttmulde"
+  - "Fenster, Türen"
+  - "Große Elektrogeräte"
+  - "Bauschutt"
 rejects:
-  - "Wohnungsräumungen — Sperrmüllabfuhr der MA 48 (kostenpflichtig)"
-  - "Reine Holzmöbel, Bretter und Spanplatten — Holzmulde am Mistplatz"
-  - "Farben, Batterien und Öle — Problemstoffsammelstelle"
-  - "Restmüll und Verpackungen aus dem Haushalt — Tonnen und Altstoffsammlung"
-note: In Haushaltsmengen kostenlos, bis 1 Kubikmeter pro Tag.
+  - "Wohnungsräumung → Sperrmüllabfuhr (kostenpflichtig)"
+  - "Reines Holz → Holzmulde"
+  - "Farben, Batterien → Problemstoffe"
+note: Gratis, bis 1 m³ pro Tag.
 order: 90
 ---
