@@ -11,23 +11,17 @@ coords:
   - "16.41137,48.17412"
   - "16.41517,48.17032"
 accepts:
-  - "Plastikflaschen ohne Pfand"
+  - "Plastikflaschen"
   - "Joghurtbecher"
-  - "Sackerl, Folien"
-  - "Getränkekartons (Milch, Saft)"
   - "Konservendosen"
-  - "Obst-, Gemüseschalen aus Plastik"
-  - "Chipssackerl"
-  - "Shampoo-, Spülmittelflaschen"
-  - "Alufolie"
-  - "Kaffeekapseln"
 rejects:
-  - "Plastikspielzeug → Restmüll"
-  - "Flaschen, Dosen mit Pfand-Logo → Pfand"
-  - "Elektrogeräte → Mistplatz"
+  - "Plastikspielzeug"
+  - "Mit Pfand-Logo"
+  - "Elektrogeräte"
 order: 30
 examples:
-  - "Plastikflaschen"
+  - "Flaschen ohne Logo"
   - "Becher"
   - "Dosen"
+info: "https://www.wien.gv.at/umwelt/plastikflaschen-verpackung-muelltrennung"
 ---

@@ -29,13 +29,13 @@ process.chdir(root);
 
 // Field registry — keep in sync with src/content.config.ts.
 const FIELDS = {
-  site: ['heroKicker', 'heroTitle', 'heroLead', 'heroCta', 'heroImage', 'heroImageAlt', 'anliegenButton', 'contactTitle', 'contactLead', 'docsTitle', 'docsLead', 'faqTitle', 'metaDescription'],
+  site: ['heroKicker', 'heroTitle', 'heroLead', 'heroCta', 'heroRequest', 'heroImage', 'heroImageAlt', 'anliegenButton', 'contactTitle', 'contactLead', 'docsTitle', 'docsLead', 'faqTitle', 'metaDescription'],
   sections: ['title', 'kicker', 'order'],
   docs: ['title', 'kicker', 'description', 'parent', 'floors', 'lead', 'guide', 'order'],
   contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'email2', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],
   faqs: ['q', 'a', 'order'],
   floors: ['label', 'wohnungen', 'order'],
-  waste: ['title', 'icon', 'where', 'home', 'accepts', 'rejects', 'gallery', 'section', 'examples', 'note', 'places', 'allPlaces', 'coords', 'mobile', 'mobileCoords', 'order'],
+  waste: ['title', 'icon', 'where', 'home', 'accepts', 'rejects', 'gallery', 'section', 'examples', 'info', 'note', 'places', 'allPlaces', 'coords', 'mobile', 'mobileCoords', 'order'],
   donts: ['kind', 'title', 'fix', 'icon', 'items', 'image', 'alt', 'order'],
 };
 const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'], floors: ['label'], waste: ['title', 'icon', 'where'], donts: ['title'] };

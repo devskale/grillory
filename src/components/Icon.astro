@@ -12,9 +12,12 @@ interface Props {
   /** Tile edge / glyph size in px. */
   size?: number;
   class?: string;
+  /** Where something belongs (e.g. "→ Papiertonnen") — title + accessible name of the tile. */
+  title?: string;
+  'aria-label'?: string;
 }
 
-const { name, size = 24, class: className } = Astro.props;
+const { name, size = 24, class: className, title, 'aria-label': ariaLabel } = Astro.props;
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/icons/*.{webp,png}', { eager: true });
 const isIcon = name in icons;
@@ -32,6 +35,9 @@ const tile = isIcon ? icons[name as IconName].tile : null;
     <span
       class:list={['app-icon', className]}
       style={`--tile-a:${tile![0]};--tile-b:${tile![1]};width:${size}px;height:${size}px`}
+      title={title}
+      aria-label={ariaLabel}
+      role={ariaLabel ? 'img' : undefined}
     >
       <Image src={file[1].default} width={size} height={size} densities={[1, 2, 3]} formats={['webp']} alt="" loading="lazy" decoding="async" />
     </span>

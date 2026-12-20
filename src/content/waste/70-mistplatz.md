@@ -8,19 +8,16 @@ coords:
   - "16.38898,48.17676"
 accepts:
   - "Möbel"
-  - "Matratzen"
-  - "Sofas"
-  - "Große Elektrogeräte (Fernseher, Kühlschrank)"
-  - "Holz, Bretter"
-  - "Fenster, Türen"
-  - "Bauschutt"
+  - "Holz"
+  - "Teppiche"
 rejects:
-  - "Ganze Wohnung → Sperrmüllabfuhr"
-  - "Farben, Batterien → Problemstoffe"
-note: "Mo–Sa 7–18 Uhr · gratis bis 1 m³"
+  - "Ganze Wohnung"
+  - "Farben"
+note: "Montag bis Samstag, 7 bis 18 Uhr · gratis bis 1 Kubikmeter am Tag"
 order: 70
 examples:
   - "Möbel"
   - "Matratzen"
   - "Holz"
+info: "https://www.wien.gv.at/umwelt/sperrmuell-muelltrennung"
 ---

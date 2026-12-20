@@ -1,7 +1,6 @@
 // Places of the Müllordnung — positions, distances and links to the Stadtplan Wien.
 // Pure helpers, shared by WasteGuide.astro and RouteLink.astro.
 import { cleanText } from './clean';
-import type { IconName } from './icons';
 
 // Stadtplan Wien with all collection points — an external link, so the map loads only after
 // a click (same rule as the embedded map in the Markdown body). With the bin's position it
@@ -44,22 +43,3 @@ export const shownPlaces = (bin: { data: { home: boolean; places: string[]; coor
     .sort((x, y) => (x.metres ?? Infinity) - (y.metres ?? Infinity));
   return bin.data.allPlaces ? sorted : sorted.slice(0, 1);
 };
-
-// A reject reads "Papier → Papiertonnen": the target after the arrow gets the pictogram of
-// its bin, so the way is clear without reading. The icon sits outside the editable text.
-export const TARGETS: [RegExp, IconName][] = [
-  [/pfand/i, 'alu'],
-  [/papier/i, 'papier'],
-  [/gelbe/i, 'plastik'],
-  [/glas|container/i, 'altglas'],
-  [/bio/i, 'bio'],
-  [/problem/i, 'sondermuell'],
-  [/mistplatz|sperrm/i, 'sperrmuell'],
-  [/restm/i, 'restmuell'],
-];
-export const targetIcon = (reject: string): IconName | undefined => {
-  const target = cleanText(reject).split('→')[1];
-  return target ? TARGETS.find(([re]) => re.test(target))?.[1] : undefined;
-};
-
-

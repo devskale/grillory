@@ -32,11 +32,20 @@ const digits = (s: string) => cleanText(s).replace(/\D/g, '');
 const mailto = (email: string | undefined, subject: string) =>
   email ? `mailto:${cleanText(email)}?subject=${encodeURIComponent(subject)}` : null;
 const anliegenMail = mailto(caretaker?.data.email ?? mgmt?.data.email, `Anliegen – ${address}`);
+// "Anfrage" — the first hero button; same inbox as a reported concern.
+const anfrageMail = mailto(caretaker?.data.email ?? mgmt?.data.email, `Anfrage – ${address}`);
 
 // The picture of the house (illustration, editable/replacable in the editor).
 const heroImage = site.data.heroImage
   ? { src: withBase(cleanText(site.data.heroImage)), alt: site.data.heroImageAlt ?? '' }
   : null;
+
+// The birds over the drawing: size, height, loop — one leads, one follows at its heel, one is far off.
+const birds = [
+  { size: 34, top: '15%', period: 53, delay: 0, flap: 0.42, alpha: 0.9 },
+  { size: 24, top: '22%', period: 53, delay: 1.1, flap: 0.38, alpha: 0.85 },
+  { size: 17, top: '8%', period: 71, delay: -34, flap: 0.32, alpha: 0.7 },
+];
 
 const contactTitle = site.data.contactTitle ?? 'Kontakt';
 const faqTitle = site.data.faqTitle ?? 'Häufige Fragen';
@@ -65,11 +74,19 @@ const title = `${business.name} ${business.tagline} – ${address}`;
             {site.data.heroLead}
           </p>
         )}
-        {docs.top.length > 0 && (
+        {(anfrageMail || docs.top.length > 0) && (
           <div class="btn-row">
-            <a class="btn btn--primary" href="#seiten" data-caret="site::grillory::heroCta">
-              {site.data.heroCta ?? 'Hausordnung'}
-            </a>
+            {/* Two buttons: the request (e-mail) leads, the overview of the pages follows. */}
+            {anfrageMail && (
+              <a class="btn btn--primary" href={anfrageMail} data-caret="site::grillory::heroRequest">
+                {site.data.heroRequest ?? 'Anfrage'}
+              </a>
+            )}
+            {docs.top.length > 0 && (
+              <a class="btn btn--outline" href="#seiten" data-caret="site::grillory::heroCta">
+                {site.data.heroCta ?? 'Überblick'}
+              </a>
+            )}
           </div>
         )}
       </div>
@@ -77,15 +94,28 @@ const title = `${business.name} ${business.tagline} – ${address}`;
       {
         heroImage && (
           <figure class="hero-figure">
-            <img
-              src={heroImage.src}
-              alt={heroImage.alt}
-              width="1000"
-              height="750"
-              decoding="async"
-              fetchpriority="high"
-              data-caret="site::grillory::heroImage"
-            />
+            <div class="hero-picture">
+              <img
+                src={heroImage.src}
+                alt={heroImage.alt}
+                width="1000"
+                height="750"
+                decoding="async"
+                fetchpriority="high"
+                data-caret="site::grillory::heroImage"
+              />
+              {/* Sketched birds cross the drawing now and then — two arcs each, moved by CSS only. */}
+              {birds.map((b) => (
+                <svg
+                  class="bird"
+                  viewBox="0 0 28 20"
+                  aria-hidden="true"
+                  style={`--top:${b.top};--w:${b.size}px;--t:${b.period}s;--d:${b.delay}s;--flap:${b.flap}s;--o:${b.alpha}`}
+                >
+                  <path d="M2 15C6 5 10 5 14 14C18 5 22 5 26 15" />
+                </svg>
+              ))}
+            </div>
           </figure>
         )
       }
@@ -216,7 +246,7 @@ const title = `${business.name} ${business.tagline} – ${address}`;
                   </p>
                 )}
                 {c.data.email && (
-                  <p>
+                  <p class="contact-line">
                     <span class="contact-label">E-Mail</span>
                     <a href={`mailto:${cleanText(c.data.email)}`} data-caret={`contacts::${c.id}::email`}>
                       {c.data.email}
@@ -224,7 +254,7 @@ const title = `${business.name} ${business.tagline} – ${address}`;
                   </p>
                 )}
                 {c.data.email2 && (
-                  <p>
+                  <p class="contact-line">
                     <span class="contact-label" aria-hidden="true"></span>
                     <a href={`mailto:${cleanText(c.data.email2)}`} data-caret={`contacts::${c.id}::email2`}>
                       {c.data.email2}
@@ -232,7 +262,7 @@ const title = `${business.name} ${business.tagline} – ${address}`;
                   </p>
                 )}
                 {c.data.phone && (
-                  <p>
+                  <p class="contact-line">
                     <span class="contact-label">Telefon</span>
                     <a href={`tel:${cleanText(c.data.phoneHref ?? c.data.phone)}`} data-caret={`contacts::${c.id}::phone`}>
                       {c.data.phone}
@@ -240,7 +270,7 @@ const title = `${business.name} ${business.tagline} – ${address}`;
                   </p>
                 )}
                 {c.data.whatsapp && (
-                  <p>
+                  <p class="contact-line">
                     <span class="contact-label">WhatsApp</span>
                     <a
                       href={`https://wa.me/${cleanText(c.data.whatsapp).replace(/\D/g, '')}`}

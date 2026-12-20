@@ -15,14 +15,15 @@
 export const icons = {
   // Tile gradients are chosen against the object's colours (a grey bin on a grey tile vanishes).
   restmuell: { tile: ['#f5f6f8', '#dde1e6'] }, // silver-white — the mid-grey house bin needs a light ground
-  papier: { tile: ['#c9dcf5', '#6a9be0'] }, // blue — same grey bin, cardboard and paper
+  papier: { tile: ['#f8cfc9', '#e0675a'] }, // red — like the red lid of Vienna's paper bins (Altpapier)
   plastik: { tile: ['#fbd96a', '#e9b31e'] }, // Gelbe Tonne yellow — deep enough for white bottles
   alu: { tile: ['#a3b8d5', '#46618a'] }, // steel blue for the silver cans
   altglas: { tile: ['#9fdcd6', '#3fa9a0'] }, // teal — the dark green bottle and the white jar
   bio: { tile: ['#ead9c3', '#c59a66'] }, // Biotonne brown — red apple, orange carrot
   holz: { tile: ['#dde9d1', '#9dbf8a'] }, // sage — the brown wood needs a cool ground
   sondermuell: { tile: ['#fde6a0', '#f5a623'] }, // warning amber — grey paint can with red paint
-  sperrmuell: { tile: ['#fadadd', '#e88ba0'] }, // rose — complementary to the teal armchair
+  sperrmuell: { tile: ['#e4dcf5', '#a28fd6'] }, // lavender — apart from the red paper tile, fine with the teal armchair
+  pfand: { tile: ['#e6f1ea', '#2e6b57'] }, // green with the gold coin — money back, not a bin: no clash with the material bins
 } as const;
 
 export type IconName = keyof typeof icons;
@@ -36,7 +37,7 @@ export const glyphs = {
     <path d="M3.5 11 12 4l8.5 7"/>
     <path d="M5.5 9.5V20h13V9.5"/>
     <path d="M10 20v-5.5h4V20"/>`,
-  // Walking person — the group "Nicht im Haus" (walk to the city's bins)
+  // Walking person — kept for the day the groups need it again; currently unused
   walk: `
     <circle cx="13" cy="4.5" r="1.75"/>
     <path d="m9.5 21 2.2-6.2"/>

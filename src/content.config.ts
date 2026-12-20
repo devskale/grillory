@@ -12,7 +12,8 @@ const site = defineCollection({
     heroKicker: z.string().optional(),
     heroTitle: z.string(),
     heroLead: z.string().optional(),
-    heroCta: z.string().optional(),
+    heroCta: z.string().optional(), // first button → the page overview (#seiten)
+    heroRequest: z.string().optional(), // second button ("Anfrage") → e-mail to the caretaker
     heroImage: z.string().optional(), // path under public/, e.g. /images/haus.jpg
     heroImageAlt: z.string().optional(),
     anliegenButton: z.string().optional(),
@@ -89,8 +90,9 @@ const floors = defineCollection({
 });
 
 // Bins of the Müllordnung sorting help — one file per bin or waste type.
-// Frontmatter = icon, where it stands, what goes in (accepts) and what does not (rejects);
-// a reject says where the item goes instead ("… — Mistplatz"). Rendered by WasteGuide.astro.
+// Frontmatter = icon, where it stands, what goes in (accepts) and what does not (rejects) —
+// both plain keywords, no arrows, no target icons (less is more, owner 20.12.2026).
+// Rendered by WasteGuide.astro.
 // The lists follow the MA 48 (wien.gv.at, Mist-ABC) — only verified facts.
 const waste = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/waste' }),
@@ -104,10 +106,12 @@ const waste = defineCollection({
     // Pictures of what is meant: "icon:Label|Beispiele" (icon = key in lib/icons.ts),
     // e.g. "alu:Getränkedosen|Bier · Energy-Drinks · Limo"
     gallery: z.array(z.string().regex(/^[a-z]+:.+$/)).default([]),
-    // Own section below the groups instead of a card among them (Pfand: "Was hat Pfand?")
+    // gallery and section are no longer rendered (kept in the schema so old entries keep loading)
     section: z.string().optional(),
     // 1–3 short examples for the overview "Was kommt wohin?" (the full list is in the card)
     examples: z.array(z.string()).max(3).default([]),
+    // The MA 48 page that explains this bin in detail — "Mehr dazu" at the end of the meta line
+    info: z.string().url().optional(),
     note: z.string().optional(),
     // Nearest public bins, e.g. "Lorystraße 55 (gegenüber)", and — same order — their
     // positions "lon,lat" (WGS84, from the city's OGD datasets ALTSTOFFSAMMLUNGOGD /
@@ -128,8 +132,9 @@ const waste = defineCollection({
 // "So ja / so nicht" of the Müllordnung — one file per rule.
 //  • kind "do":   a short rule with the pictogram of a bin (`icon`) and 1–3 `items` as examples.
 //  • kind "dont": a photo from the house (`image`, src/assets/donts/, metadata stripped, no people,
-//                 no names) — `title` says what is wrong, `fix` what to do instead, `items` what
-//                 is in the picture and where it belongs ("Becher → Gelbe Tonne").
+//                 no names) — `title` says what is wrong, `fix` what to do instead. No sorting list under the
+//                 photo (the mapping lives in the overview and the detail cards); `items` is only
+//                 for the "do" rules (their examples).
 // Rendered by WasteGuide.astro right below the overview.
 const donts = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/donts' }),

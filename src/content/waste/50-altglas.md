@@ -11,16 +11,17 @@ coords:
   - "16.41137,48.17412"
   - "16.41517,48.17032"
 accepts:
-  - "Glasflaschen (Wein, Saft, Öl)"
-  - "Gurken-, Marmeladegläser"
-  - "Fläschchen (Medizin, Parfüm)"
+  - "Glasflaschen"
+  - "Marmeladegläser"
+  - "Fläschchen"
 rejects:
-  - "Trinkgläser, Porzellan → Restmüll"
-  - "Glühbirnen → Restmüll"
-  - "Deckel → Gelbe Tonne"
-note: "Weißglas · Buntglas getrennt · 6–22 Uhr"
+  - "Trinkgläser"
+  - "Glühbirnen"
+  - "Deckel"
+note: "Weißglas und Buntglas getrennt · nur 6 bis 22 Uhr"
 order: 50
 examples:
   - "Glasflaschen"
   - "Marmeladegläser"
+info: "https://www.wien.gv.at/umwelt/muelltrennung-altglas"
 ---

@@ -7,22 +7,19 @@ places:
 coords:
   - "16.38898,48.17676"
 accepts:
-  - "Batterien, Akkus"
+  - "Batterien"
+  - "Farben"
   - "Medikamente"
-  - "Energiesparlampen, LED"
-  - "Handys, kleine Elektrogeräte"
-  - "Farben, Lacke"
-  - "Spraydosen"
-  - "Speiseöl, Altöl"
 rejects:
-  - "Große Elektrogeräte → Mistplatz"
-  - "Leere Flaschen → Gelbe Tonne, Glas"
-note: "Mo–Sa 7–18 Uhr · gratis"
+  - "Große Geräte"
+  - "Leere Flaschen"
+note: "Montag bis Samstag, 7 bis 18 Uhr · gratis"
 order: 80
 examples:
   - "Batterien"
   - "Medikamente"
   - "Farben"
-mobile: "Mobil: Gottschalkgasse gegenüber 13–15 · Mo 15.2., 31.5., 16.8., 15.11.2027 · 14–16 Uhr"
+mobile: "Mobil: Gottschalkgasse gegenüber 13–15 · montags 14 bis 16 Uhr am 15.2., 31.5., 16.8. und 15.11.2027"
 mobileCoords: "16.41306,48.17419"
+info: "https://www.wien.gv.at/umwelt/problemstoffe-muelltrennung"
 ---

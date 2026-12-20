@@ -7,7 +7,7 @@ import Icon from '@components/Icon.astro';
 import RouteLink from '@components/RouteLink.astro';
 import { cleanText } from '@lib/clean';
 import type { IconName } from '@lib/icons';
-import { shownPlaces, targetIcon, toPlace } from '@lib/places';
+import { shownPlaces, toPlace } from '@lib/places';
 
 interface Props {
   bin: CollectionEntry<'waste'>;
@@ -18,26 +18,28 @@ const iconOf = (name: string): IconName => cleanText(name) as IconName;
 const id = bin.id;
 const field = (name: string) => `waste::${id}::${name}`;
 const places = shownPlaces(bin);
+// The MA 48 page of this bin (url, validated by the schema) — stripped of Caret's binding characters
+const info = bin.data.info ? cleanText(bin.data.info) : undefined;
 ---
 
 <article class="bin" aria-labelledby={`bin-${id}`}>
-  <header class="bin-head">
-    <Icon name={iconOf(bin.data.icon)} size={56} />
-    <div>
+  <header class="bin-head media">
+    <Icon name={iconOf(bin.data.icon)} size={80} />
       <h3 id={`bin-${id}`} data-caret={field('title')}>
         {bin.data.title}
       </h3>
       {/* House bins: "↓ Im Haus". City bins: chip + walking route "→ 150 m". */}
       {bin.data.home && (
-        <p class="bin-meta">
+        <p class="bin-meta inline">
           <span class="bin-route bin-route--home">
             <span aria-hidden="true">↓</span>
             Im Haus
           </span>
+          {info && <a class="bin-info" href={info} target="_blank" rel="noopener noreferrer">Mehr dazu</a>}
         </p>
       )}
       {!bin.data.home && (
-        <p class="bin-meta">
+        <p class="bin-meta inline">
           {/* With named places (Pfand: "Eurospar → 70 m") the names say it all */}
           {!bin.data.allPlaces && (
             <span class="bin-where">
@@ -46,9 +48,9 @@ const places = shownPlaces(bin);
             </span>
           )}
           {places.map((place) => <RouteLink place={place} />)}
+          {info && <a class="bin-info" href={info} target="_blank" rel="noopener noreferrer">Mehr dazu</a>}
         </p>
       )}
-    </div>
   </header>
 
   {bin.data.gallery.length > 0 && (
@@ -57,8 +59,8 @@ const places = shownPlaces(bin);
       const [icon, ...rest] = cleanText(entry).split(':');
       const [label, examples] = rest.join(':').split('|');
       return (
-        <li>
-          <Icon name={iconOf(icon)} size={72} />
+        <li class="media">
+          <Icon name={iconOf(icon)} size={96} />
           <div>
             <strong>{label}</strong>
             {examples && <span>{examples}</span>}
@@ -69,7 +71,7 @@ const places = shownPlaces(bin);
   </ul>
 )}
 
-<div class="bin-row bin-row--yes">
+<div class="bin-row media bin-row--yes">
     <span class="mark mark--yes" aria-hidden="true"><Icon name="check" size={16} /></span>
     <p class="sr-only" id={`yes-${id}`}>
       Das gehört hinein
@@ -80,21 +82,16 @@ const places = shownPlaces(bin);
       ))}
     </ul>
   </div>
-  <div class="bin-row bin-row--no">
+  <div class="bin-row media bin-row--no">
     <span class="mark mark--no" aria-hidden="true"><Icon name="x" size={16} /></span>
     <p class="sr-only" id={`no-${id}`}>
       Das gehört nicht hinein
     </p>
+    {/* Plain words, separated by dots — like the ✓ line. No arrows, no target icons: less is more. */}
     <ul aria-labelledby={`no-${id}`}>
-      {bin.data.rejects.map((item, i) => {
-        const target = targetIcon(item);
-        return (
-          <li>
-            <span data-caret={field(`rejects.${i}`)}>{item}</span>
-            {target && <Icon name={target} size={22} class="bin-target" />}
-          </li>
-        );
-      })}
+      {bin.data.rejects.map((item, i) => (
+        <li data-caret={field(`rejects.${i}`)}>{item}</li>
+      ))}
     </ul>
   </div>
 

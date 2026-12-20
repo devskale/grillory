@@ -115,8 +115,8 @@ identisch mit npm 0.7.2 (dort nur `export` an einer Testfunktion, Doku, Repo-Hoo
 | **Seitenabschnitte** (Leistungen, Über uns, …) | `src/content/sections/*.md` | Frontmatter `title` / `kicker` / `order`, Rumpf = Markdown |
 | **Kontakte** (Hausverwaltung, Hausbetreuung …) | `src/content/contacts/*.md` | eine Datei je Funktion: `role`, `name`, `street`/`zip`/`city`, `email`, `email2`, `phone`, `whatsapp`, `note`, `order` — **nur verifizierte Daten**; leere Felder werden nicht gerendert |
 | **FAQ** der Startseite | `src/content/faqs/*.md` | eine Datei je Frage: `q`, `a`, `order` — Antworten verweisen auf die Ordnungen |
-| **Tonnen der Müllordnung** (Trenn-Hilfe „Was gehört wohin?") | `src/content/waste/*.md` | eine Datei je Tonne oder Abfallart: `title`, `icon` (Schlüssel aus `src/lib/icons.ts`), `where`, `home` (steht im Haus), `accepts` / `rejects` (✓ hinein / ✗ nicht hinein, mit „→ wohin"), `gallery` (Bilder mit Beispielen, „icon:Name|Beispiele“), `section` (eigene Sektion statt Karte, z. B. „Was hat Pfand?“), `examples` (1–3 Wörter für die Übersicht „Was kommt wohin?“), `note`, `mobile` + `mobileCoords` (Sammelstelle nur an Terminen, z. B. mobile Problemstoffsammlung — **Termine jährlich prüfen**, wien.gv.at „mobile Problemstoffsammlung“), `places` (nächste öffentliche Tonnen, „Adresse (Hinweis)“) + `coords` (gleiche Reihenfolge, „lon,lat“ aus OGD `ALTSTOFFSAMMLUNGOGD`/`MISTPLATZOGD` → angezeigt wird nur die nächste, im Kartenkopf als Knopf „🚶 150 m“ = Fußweg im Stadtplan ab dem Haus, Abstand Luftlinie auf 10 m gerundet; mit `allPlaces: true` alle Orte mit Namen, z. B. Pfand „Eurospar → 70 m · Hofer → 100 m“), `order` — **Stichworte statt Sätze**, Listen nach MA 48 (Mist-ABC) |
-| **„So ja / So nicht“ der Müllordnung** | `src/content/donts/*.md` | eine Datei je Regel. `kind: do` = Regel mit Tonnen-Piktogramm (`icon`) und 1–3 Beispielen (`items`). `kind: dont` = Foto aus dem Haus (`image` in `src/assets/donts/`, `alt`), `title` (✗ was falsch ist), `fix` (✓ so richtig), `items` (was im Bild liegt → wohin). Fotos **ohne Metadaten** (`magick -strip`), keine Personen, keine Namen an Türen |
+| **Tonnen der Müllordnung** (Trenn-Hilfe „Was gehört wohin?") | `src/content/waste/*.md` | eine Datei je Tonne oder Abfallart: `title`, `icon` (Schlüssel aus `src/lib/icons.ts`), `where`, `home` (steht im Haus), `accepts` / `rejects` (✓ hinein / ✗ nicht hinein — beides nur **Stichworte**, keine Pfeile, keine Ziel-Icons; max. 5 ✓, max. 3 ✗ — less is more, Eigentümer 20.12.), `gallery` (Bilder mit Beispielen, „icon:Name|Beispiele“), `examples` (1–3 Wörter, derzeit ungenutzt — die Karten tragen die `accepts`), `info` (URL der MA-48-Seite dieser Tonne, wird als „Mehr dazu“ ans Ende der Wegzeile gehängt; 20.12.2026 für alle acht Tonnen eingetragen und mit 200 geprüft), `note`, `mobile` + `mobileCoords` (Sammelstelle nur an Terminen, z. B. mobile Problemstoffsammlung — **Termine jährlich prüfen**, wien.gv.at „mobile Problemstoffsammlung“), `places` (nächste öffentliche Tonnen, „Adresse (Hinweis)“) + `coords` (gleiche Reihenfolge, „lon,lat“ aus OGD `ALTSTOFFSAMMLUNGOGD`/`MISTPLATZOGD` → angezeigt wird nur die nächste, im Kartenkopf als Knopf „🚶 150 m“ = Fußweg im Stadtplan ab dem Haus, Abstand Luftlinie auf 10 m gerundet; mit `allPlaces: true` alle Orte mit Namen, z. B. Pfand „Eurospar → 70 m · Hofer → 100 m“), `order` — **Stichworte statt Sätze**, Listen nach MA 48 (Mist-ABC) |
+| **„So ja / So nicht“ der Müllordnung** | `src/content/donts/*.md` | eine Datei je Regel. `kind: do` = Regel mit Tonnen-Piktogramm (`icon`) und 1–3 Beispielen (`items`). `kind: dont` = Foto aus dem Haus (`image` in `src/assets/donts/`, `alt`), `title` (✗ was falsch ist), `fix` (✓ so richtig) — bewusst ohne Zuordnungsliste unterm Foto: die Zuordnung steht in den ✓/✗-Zeilen der Karten. Fotos **ohne Metadaten** (`magick -strip`), keine Personen, keine Namen an Türen |
 | Brand, Entwurf-Flag, Firmierung | `src/data/site.js` | `name` („Waldherr“), `tagline` („Hausverwaltung“), `draft`, `legalName` (Impressum) — keine Kontaktdaten mehr |
 
 Neuer Abschnitt = neue `.md` in `src/content/sections/` (oder im Studio anlegen). Die Nav
@@ -141,6 +141,8 @@ eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das L
   Satteldach mit Schornsteinen, zweifarbig (helles EG, dunkles OG), Eckeingang mit Gitter, vier Fenster je Fassade.
   Bild auf der Seite: Illustration vom Eigentümer (Gemini generiert, Original lokal in `bilder/`,
   `Gemini_Generated_Image_2f59224b33de83c9.jpeg`), als Web-Kopie in `public/images/`.
+- Altkleider-Container im öffentlichen Raum sind in Wien ab 1.1.2027 verboten (Presse Stadt Wien, 17.12.2026) —
+  gut erhaltene Kleidung: Gut-Kleider-Box am Mistplatz, 48er-Tandler, Caritas, Volkshilfe; kaputte: Restmüll.
 - Kontakte: siehe `src/content/contacts/` — Hausverwaltung Stefan Waldherr (WhatsApp +43 664 2250390),
   Hausbetreuung Johann Waldherr. Im Haus nur **Restmüll- und Papiertonnen**.
 - Nicht bekannt und deshalb nirgends behauptet: Firmierung (Impressum), Telefonnummer der Hausbetreuung,
@@ -151,8 +153,12 @@ eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das L
 Reihenfolge (nach dem Vorbild Wiener Hausverwaltungen: Zielgruppen sofort trennen):
 
 1. **Kopf:** Adresse (`heroKicker` „Waldherr Hausverwaltung · seit 2001“, `heroTitle` „Grillgasse 22“,
-   `heroLead` „1110 Wien“), ein Button „Hausordnung“ (`heroCta`) und das **Bild** des Hauses
-   (`heroImage` → `public/images/haus-grillgasse-22.jpg`, 1000×750; im Editor ersetzbar).
+   `heroLead` „1110 Wien“), zwei Buttons — „Anfrage“ (`heroRequest`, E-Mail an die Hausbetreuung) und
+   „Überblick“ (`heroCta`, zur Seitenliste) — und das **Bild** des Hauses
+   (`heroImage` → `public/images/haus-grillgasse-22.jpg`, 1000×750; im Editor ersetzbar). Der Hero nutzt die
+   gemeinsame Container-Breite (`--maxw`), Spalten 4 : 6, damit das Bild groß ist. Darin fliegen ab und zu drei
+   gezeichnete Vögel (`.bird`: zwei Bögen in Tinte, gestaffelt in Größe, Höhe und Tempo) — nur CSS, bei
+   `prefers-reduced-motion` aus; gezeichnet, weil das Bild eine Zeichnung ist (bewusst kein 3D-Icon).
 2. **Für Mieterinnen und Mieter** (`docsTitle`/`docsLead`): Hausordnung mit Anhängen plus
    „Anliegen oder Schaden melden“ (`anliegenButton`) → E-Mail an die Hausbetreuung.
 3. **Die Hausverwaltung für dieses Haus:** der Abschnitt `sections/10-leistungen.md` (editierbar).
@@ -169,7 +175,7 @@ Eine eigene „Anfrage Wohnung“-Sektion gab es kurz und wurde als redundant en
   `floors: true` zeigt auf der Seite die Geschoße mit Wohnungsnummern aus `content/floors/` (Seite `/das-haus/`).
   `lead` ist der Einleitungssatz unter dem Titel; `guide: waste` rendert die Trenn-Hilfe aus
   `content/waste/` zwischen Lead und Text (`WasteGuide.astro`) — in zwei Gruppen, „Im Haus“ und
-  „Nicht im Haus“ (nach dem Feld `home`).
+  „Sammelstellen“ (nach dem Feld `home`).
 - **Der Text ist der Markdown-Rumpf** (Absätze, Überschriften ab `##`, Listen, **fett**) und im
   Editor direkt editierbar. Inhaltlicher Startpunkt der Hausordnung: Struktur nach dem Vorbild
   von Wiener Wohnen (Einleitung, Wohnung, gemeinsame Räume, Ruhe, Müll, WC/Wasser, Brandschutz,
@@ -231,7 +237,7 @@ src/
   layouts/BaseLayout.astro   ← EINZIGER <head> (SEO, Fonts, Canonical, robots) + LiveWidget
   layouts/DocLayout.astro     ← Dokumentseite: Brotkrumen, Titel, Lead, Slot „guide", Text, Anhänge
   components/Nav.astro, Footer.astro, LiveWidget.astro (Guard), LiveWidgetPanel.astro
-  components/WasteGuide.astro ← Müllordnung: Übersicht, So ja / So nicht, Gruppen, Sektionen (Pfand)
+  components/WasteGuide.astro ← Müllordnung, drei Blöcke: Karten „Im Haus“ → Karten „Sammelstellen“ → So ja / So nicht
   components/BinCard.astro    ← eine Tonne: Kopf mit „↓ Im Haus“ / „→ 150 m“, Bilder, ✓ hinein, ✗ nicht hinein
   components/RouteLink.astro  ← Link „→ 150 m“ (Fußweg im Stadtplan); Rechnung in lib/places.ts
   components/Icon.astro       ← 3D-Icon auf App-Kachel (astro:assets) oder Linien-Glyph (check, x, pin)
@@ -260,38 +266,74 @@ public/                 ← favicon.svg, images/ (Skizze), Caret-Uploads (public
   macOS Vision (`VNGenerateForegroundInstanceMaskRequest`), auf 512×512 normalisiert, Kachelfarbe
   in `lib/icons.ts` **am Objekt** gewählt (graue Tonne auf grauer Kachel verschwindet). Neues Icon =
   Datei in `src/assets/icons/` + Schlüssel in `lib/icons.ts`; ein Name ohne Datei scheitert im Build.
-- **Trenn-Hilfe = Piktogramme statt Text** (viele Mieter lesen schlecht): Reihenfolge: Übersicht „Was kommt wohin?“ → „So ja“ (grün ✓) / „So nicht“ (rot ✗, Fotos) → Tonnen im Detail, in zwei farblich getrennten Gruppen — „Im Haus“ (grün, Haus-Symbol) / „Nicht im Haus“ (blau, Fußgänger-Symbol, Glyphen `house`/`walk`) —, eine Karte je Ziel-Tonne; Stichworte, keine Sätze;
-  ✓-Zeile = gehört hinein, ✗-Zeile = nicht hinein, eine pro Zeile mit „→ wohin“ plus Piktogramm der Ziel-Tonne (Zuordnung `TARGETS` in `WasteGuide.astro`). Das Trennzeichen „ · " braucht **Leerschritte** — U+00B7 allein bietet keine
+- **Trenn-Hilfe = Piktogramme statt Text** (viele Mieter lesen schlecht) — **drei Blöcke, nichts doppelt** (Eigentümer, 20.12.: „zu sehr auseinandergefleddert“): Karten „Im Haus“ (grün, Haus-Symbol: Rest, Papier — direkt mit ✓/✗, keine Übersicht davor, kein zweites Mal danach) → Karten „Sammelstellen“ (blau, Pin-Symbol: alle anderen Tonnen, Pfand einfach dazwischen, keine eigene Sektion) → „So ja“ (grün ✓) / „So nicht“ (rot ✗, Fotos) am Schluss. Eine Karte je Tonne, Stichworte, keine Sätze.
+  **So nicht kompakt** (Eigentümer, 20.12.): Foto als Streifen (16 : 11), das große ✗ oben links **auf dem Foto**, darunter
+  nur zwei Zeilen (✗ Titel, ✓ Fix) — Desktop drei Karten nebeneinander, Handy untereinander; 16 px zwischen den Karten.
+  Titel und Fix in **einem** Gewicht (500) — die Zeichen und die Farbe trennen die Zeilen, nicht die Fettschrift.
+  ✓-Zeile = gehört hinein, ✗-Zeile = nicht hinein — **beides gleiche Textzeilen** mit „ · “ getrennten Stichworten, ohne Pfeile und ohne Ziel-Icons (die machten es unübersichtlich; Eigentümer 20.12.: „less is more“). Das Trennzeichen „ · " braucht **Leerschritte** — U+00B7 allein bietet keine
   Umbruchstelle und klebt einwortige Punkte zu Ketten, die auf dem Handy aus dem Screen laufen.
   Mobile-Layout per Device-Emulation messen (CDP), nicht per Headless-Screenshot mit kleiner
   Fensterbreite: der schneidet nur die linken 390 px eines breiteren Layouts aus.
 
-- **Styling der ganzen Site:** Karten über die Tokens `--card-bg` / `--card-border` / `--card-pad`
-  (Doku-Listen, FAQ, Geschoße, Karte, Müllordnung); Abstand zwischen Blöcken einer Dokumentseite `--block`,
-  zwischen Abschnitten der Startseite `--space`. Überschriften `text-wrap: balance`, Absätze `pretty`.
-  Mono-Großbuchstaben nur für Dachzeilen (Kicker), Brotkrumen, Marke und Entwurf-Hinweis — Navigation und
-  Beschriftungen in normaler Schrift. Navigation am Handy: wischbare Zeile unter der Marke.
-- **Styling der Müllordnung einheitlich und schlicht:** eine Kartenform überall (weiß, 1 px Rand, keine
-  farbigen Ränder links), Serifen nur für Abschnitts-Überschriften (alle gleich groß wie `.prose h2`),
-  Karten-Titel fett in der Grundschrift. Keine „Pillen“ (Tags) — Listen als Text mit „ · “. Entfernung als
-  schlichter Link „→ 150 m“ (kein Knopf), Tonnen im Haus „↓ Im Haus“. Signale: grün ✓ / rot ✗ als gefüllte Kreise.
+- **Ein System, keine Seiten-Sonderfälle** (Eigentümer, 20.12.2026): alle Werte sind Tokens in `global.css` —
+  keine Seite setzt eigene Breiten, Abstände, Rahmen oder Ausrichtungen, keine Komponente baut ihr eigenes Flex/Grid.
+  - **Breiten:** `--maxw` (One-Pager inkl. Hero) und `--docw` (Lese-Seiten); Fließtext zusätzlich in `ch` begrenzt.
+  - **Abstände:** eine 4-px-Skala `--s1` … `--s9` (4, 8, 12, 16, 24, 32, 48, 64, 80 px) — kleine Schritte im Block,
+    große zwischen Blöcken (`--block`, `--space`); Absätze `--s4`. Einzige Ausnahme: typografische Abstände in `em`.
+  - **Karten = Fläche, nie Rahmen:** `--card-bg` + `--card-pad`, `--card-border: 0`. Keine Trennlinien auf der ganzen
+    Site (Nav, Hero, FAQ, Footer, Anhänge). Hover = hellere Fläche. Einzige Linien: Outline-Button, Link-Unterstreichung.
+  - **Ausrichtung — zwei Primitiven, sonst nichts:** `.media` (Marke links in eigener Spalte; erste Textzeile bündig
+    mit der Marken-Oberkante, alles weitere darunter in der Textspalte; `--mark-gap` setzt den Abstand, die Spalte
+    passt sich der Marke an — sr-only-Elemente bleiben außen vor) für Icon-neben-Text und ✓/✗-Zeilen. `.inline`
+    (eine Textzeile in einer Schriftgröße, Elemente durch „ · “ getrennt, nie umbrechend) für Ort-und-Weg-Zeilen.
+    Kontaktzeilen: Label-Spalte fester Breite (`.contact-line`). Überschriften mit Kachel: eine Regel, Kachel zentriert.
+  - **Prüfen = messen, nicht schauen:** Headless-Chrome über das DevTools-Protokoll, `getBoundingClientRect` /
+    `getComputedStyle` am Build (Anker-Screenshots landen im Headless nicht zuverlässig; Abschnitte per
+    `Page.captureScreenshot` mit `clip` aus gemessener Position). Geprüft in 1280 und 390 px: Rahmen = 0 außer
+    Button/Link, Komponenten-Abstände Vielfache von 4 px, je `.media` eine linke Textkante + erste Zeile bündig +
+    erwarteter Abstand, `.inline`-Textboxen gleiche Oberkante und Höhe, ✗ je Tonne ≤ 3.
+  Überschriften `text-wrap: balance`, Absätze `pretty`.
+  **Keine Großbuchstaben-Texte** (Regel der Einfachen Sprache): Kicker, Brotkrumen, Navigation, Beschriftungen in
+  normaler Schreibweise; Mono-Großbuchstaben nur noch für die Marke („Hausverwaltung“) und den Entwurf-Hinweis.
+  Navigation am Handy: wischbare Zeile unter der Marke.
+- **Icons der Dokumentseiten** (Hausordnung, Parkplatzordnung): reines CSS in `global.css`, zugeordnet über die
+  erzeugte ID der Überschrift — nichts im Markdown, Caret bleibt sauber. Jedes Icon ist EINE selbstständige Regel
+  `.doc-body h2[id*="müll"]::before { content: ''; --h2-icon: url(…) }` (24×24-SVG, weißer Strich); Überschrift
+  ohne passenden Eintrag = kein Icon. Achtung Falle: die gemeinsame Kachel-Regel („Eine Kachel für alle kleinen
+  Icons", unten) darf für `::before` **kein background** setzen — sie steht später in der Datei und würde den
+  Icon-Layer überschreiben (genau das hat am 20.12. die Glyphen gefressen).
+- **Einfache Sprache, aber genau** (Leitfaden Lebenshilfe, ÖNORM ISO 24495-1): kurze Sätze, aktiv, keine
+  Abkürzungen („Montag bis Samstag, 7 bis 18 Uhr“, nicht „Mo–Sa 7–18“), Zahlen als Ziffern, eine Information pro
+  Zeile; jede Aussage mit Quelle (MA 48 Mist-ABC, BMLUK Pfand, Stadt Wien). Farben der Tonnen-Kacheln wie die
+  echten Tonnen in Wien (Papier rot, Gelbe Tonne gelb, Bio braun, Restmüll grau).
+- **Styling der Müllordnung einheitlich und schlicht:** die Kartenregel der Site (Fläche ohne Rand), Serifen nur für
+  Abschnitts-Überschriften (alle gleich groß wie `.prose h2`), Karten-Titel fett in der Grundschrift. Keine „Pillen“
+  (Tags) — Listen als Text mit „ · “. Entfernung als schlichter Link „→ 150 m“ (kein Knopf), Tonnen im Haus „↓ Im
+  Haus“. Signale: grün ✓ / rot ✗ — **höchstens 3 ✗ je Tonne** (Eigentümer: mehr ist too much).
+  **Eine Kachel für alle kleinen Icons** (App-Look wie die 3D-Tonnen): Squircle mit weichem Verlauf und
+  Lichtkante — Gruppen-Symbole, ✓/✗-Marken, Fotomarke und die Abschnitts-Icons der Dokumentseiten; nur die
+  Farbe wechselt (`--group-ink`); ihr `background` (nur Verlauf) gilt NUR für Marken/Badges — die Doku-Kacheln
+  setzen ihren eigenen (Icon + Verlauf, siehe oben). Objekte (Tonnen) bleiben 3D-Renderings auf dieser Kachel,
+  Signale bleiben Strich-Glyphen darauf — eine Formfamilie, zwei Inhaltsarten.
 
 - **Base-Pfad**: `grillory` lebt unter `rokkasa.com/grillory/`. Jeder `href`/`src` im
   Template per `withBase('/…')` — nie hardcoded (sonst 404 unter dem Präfix).
 - **`render(entry)`** gibt `{ Content, headings, … }` zurück — destrukturieren, das Component
   ist NICHT der Rückgabewert (sonst `NoMatchingRenderer`).
-- **Eingebettete Inhalte nur nach Klick:** Der Stadtplan Wien (in der Müllordnung) lädt
-  Statistik der Stadt Wien. Er steht daher in `<details class="map">` mit lazy iframe — erst der
-  Klick auf „Karte laden“ lädt ihn, ohne JavaScript. Gleiches Muster für jeden weiteren Drittanbieter.
+- **Keine eingebetteten Drittanbieter:** Der Stadtplan-Wien-iframe war in der Müllordnung und blieb je nach
+  Gerät weiß (schwere Fremdseite, dazu deren Besucherstatistik) — am 20.12.2026 raus (Eigentümer: „wenn Karte
+  nicht geht, dann raus"). Der Weg zu den Tonnen steht als Link in jeder Karte (RouteLink → Stadtplan, öffnet
+  extern). Soll je wieder etwas Drittes eingebettet werden: `<details>` mit lazy iframe, erst der Klick lädt.
 - **Widget-CSS/JS**: `LiveWidgetPanel` wird nur gerendert, wenn der Hook konfiguriert ist
   (dev + CARET_EDIT) — ein bloß importiertes, nicht gerendertes Component lässt weder CSS
   noch Script in die Seite.
 - **Entwurf-Modus**: `business.draft = true` → `noindex, follow` + gelber Entwurf-Hinweis.
-- **Datenschutzerklärung vor Live:** Eingebetteter Stadtplan (Stadt Wien, Siteimprove-Statistik,
-  erst nach Klick) muss dort genannt werden.
+- **Datenschutzerklärung vor Live:** Selbst gehostete Fonts, keine Drittanbieter-Einbettungen mehr; externe
+  Links (Stadtplan, MA 48) laden erst beim Klick — in der Erklärung nur allgemein nennen.
 - **Rechtliches vor Live**: Impressum (§ 5 ECG) + Datenschutzerklärung (DSGVO) als eigene
   Seiten, Footer-Links erst dann. Außerdem
-  `@astrojs/sitemap`, og:image 1200×630, favicon.ico + apple-touch-icon.
+  `@astrojs/sitemap`, og:image 1200×630, apple-touch-icon. (`favicon.ico` ist da: grünes Squircle mit weißem G,
+  64/48/32/16 px in `public/` — der Editor unter `/admin` setzt keinen Icon-Link, der Browser fordert sonst `/favicon.ico` und bekam 404.)
 - Build-Verifikation am gerenderten `dist/`, nicht am Quelltext.
 
 ## Deploy

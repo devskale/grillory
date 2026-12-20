@@ -10,16 +10,10 @@ order: 20
 
 ## Sonst noch
 
-- **Kleidung, Schuhe:** Altkleider-Container
+- **Kleidung und Schuhe, gut erhalten:** Gut-Kleider-Box am Mistplatz, Caritas oder Volkshilfe. Die Altkleider-Container auf der Straße gibt es ab 2027 nicht mehr.
+- **Kleidung, kaputt oder schmutzig:** Restmüll
 - **Medikamente:** Apotheke
-
-## Karte
-
-<details class="map">
-<summary>Karte laden: Stadtplan Wien mit den Sammelstellen rund um Grillgasse 22</summary>
-<p class="map-note">Erst mit dem Klick lädt der Browser den Stadtplan der Stadt Wien. Dabei erhebt die Stadt Wien eine Besucherstatistik zu ihrem Stadtplan.</p>
-<iframe src="https://stadtplan.wien.gv.at/#/@16.41363,48.17255,16,0,0,standard/map=problemstoffsammelstellen,mistplaetze,altstoffsammelstellen,altpapier,altglas,problemstoffsammelstellen_mobil,biom%C3%BCll,leichtverpackung/area=11/themes/address=Grillgasse%2022" title="Stadtplan Wien: Sammelstellen rund um Grillgasse 22" loading="lazy" allowfullscreen></iframe>
-</details>
+- **In anderen Sprachen:** [Infos der MA 48 zur Mülltrennung](https://www.wien.gv.at/kontakt/ma48-download-publikationen-informationsmaterial) auf Englisch, Türkisch und Bosnisch/Kroatisch/Serbisch
 
 ## Kosten
 

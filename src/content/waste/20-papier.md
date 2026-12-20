@@ -4,18 +4,17 @@ icon: papier
 where: Im Haus
 home: true
 accepts:
-  - "Zeitungen, Zeitschriften, Prospekte"
-  - "Kartons, Schachteln (flach)"
-  - "Briefe, Kuverts"
-  - "Schreibpapier, Hefte"
-  - "Bücher"
+  - "Zeitungen"
+  - "Kartons"
+  - "Briefe"
 rejects:
-  - "Taschentücher, Küchenrolle, Servietten → Restmüll"
-  - "Schmutziger Pizzakarton → Restmüll"
-  - "Getränkekartons → Gelbe Tonne"
+  - "Taschentücher"
+  - "Schmutziger Karton"
+  - "Getränkekartons"
 order: 20
 examples:
   - "Zeitungen"
   - "Kartons"
   - "Briefe"
+info: "https://www.wien.gv.at/umwelt/altpapier-kartons-muelltrennung"
 ---

@@ -1,20 +1,16 @@
 ---
 // WasteGuide — the sorting help of the Müllordnung, few words (many tenants read poorly,
-// pictograms and ✓/✗ carry it). Order:
-//  1. Overview "Was kommt wohin?" — a tile per bin: icon, 1–3 examples, walking route + distance.
-//  2. "So ja" / "So nicht" (src/content/donts/) — rules with a bin pictogram, photos from the house.
-//  3. The bins in detail, in two groups "Im Haus" / "Nicht im Haus" (src/content/waste/):
-//     ✓ what goes in (tags), ✗ what does not, each with the pictogram of the bin it goes to.
+// pictograms and ✓/✗ carry it). Three blocks, nothing twice:
+//  1. "Im Haus" — the house bins as cards (Rest, Papier): ✓ what goes in, ✗ what does not.
+//  2. "Sammelstellen" — every other bin as a card, each with its place and walking route.
+//  3. "So ja" / "So nicht" (src/content/donts/) — the rules with bin pictograms, photos from the house.
 // Rendered between the page's lead and its Markdown body (slot "guide" in DocLayout).
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Icon from '@components/Icon.astro';
-import RouteLink from '@components/RouteLink.astro';
 import BinCard from '@components/BinCard.astro';
-import { shownPlaces, targetIcon } from '@lib/places';
 import { cleanText } from '@lib/clean';
 import type { GlyphName, IconName } from '@lib/icons';
-
 
 const bins = [...(await getCollection('waste'))].sort(
   (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
@@ -36,60 +32,26 @@ const groups = [
     bins: bins.filter((b) => b.data.home),
   },
   {
-    id: 'nicht-im-haus',
-    title: 'Nicht im Haus',
+    id: 'sammelstellen',
+    title: 'Sammelstellen',
     kind: 'away',
-    glyph: 'walk' as GlyphName,
+    glyph: 'pin' as GlyphName,
     bins: bins.filter((b) => !b.data.home),
   },
 ].filter((g) => g.bins.length > 0);
-// Bins with their own section (Pfand) — in the overview, but not as a card among the others
-const sections = bins.filter((b) => b.data.section);
 ---
 
-<nav class="waste-index" aria-labelledby="waste-index">
-  <h2 id="waste-index">Was kommt wohin? <small>Details unten ↓</small></h2>
-  {
-    groups.map((group) => (
-      <div class={`waste-index-group waste-index-group--${group.kind}`}>
-        <p class="waste-index-title">
-          <span class="waste-badge"><Icon name={group.glyph} size={18} /></span>
-          {group.title}
-          {group.kind === 'away' && <span class="waste-arrow" aria-hidden="true" />}
-        </p>
-        <ul>
-          {group.bins.map((bin) => {
-            const places = shownPlaces(bin);
-            const examples = bin.data.examples.length ? bin.data.examples : bin.data.accepts.slice(0, 2);
-            return (
-              <li class="tile">
-                <a class="tile-link" href={`#bin-${bin.id}`}>
-                  <Icon name={iconOf(bin.data.icon)} size={44} />
-                  <span>
-                    <strong>{bin.data.title}</strong>
-                    {!bin.data.home && <small>{bin.data.where}</small>}
-                    <span class="tile-examples">{examples.map((e) => cleanText(e)).join(' · ')}</span>
-                  </span>
-                </a>
-                {bin.data.home && (
-                  <span class="bin-route bin-route--home tile-route">
-                    <span aria-hidden="true">↓</span>
-                    Im Haus
-                  </span>
-                )}
-                {places.length > 0 && (
-                  <span class="tile-route">
-                    {places.map((place) => <RouteLink place={place} />)}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    ))
-  }
-</nav>
+{
+  groups.map((group) => (
+    <section class={`waste waste--${group.kind}`} aria-labelledby={group.id}>
+      <h2 id={group.id}>
+        <span class="waste-badge"><Icon name={group.glyph} size={26} /></span>
+        {group.title}
+      </h2>
+      {group.bins.map((bin) => <BinCard bin={bin} />)}
+    </section>
+  ))
+}
 
 {
   rules.length > 0 && (
@@ -105,12 +67,12 @@ const sections = bins.filter((b) => b.data.section);
           {dos.map((d) => {
             const field = (name: string) => `donts::${d.id}::${name}`;
             return (
-              <li class="do">
-                {d.data.icon && <Icon name={iconOf(d.data.icon)} size={52} />}
-                <div>
-                  <p class="rule-title">
-                    <span class="mark mark--yes" aria-hidden="true"><Icon name="check" size={16} /></span>
-                    <span data-caret={field('title')}>{d.data.title}</span>
+              <li class="do media">
+                {d.data.icon && <Icon name={iconOf(d.data.icon)} size={72} />}
+                <div class="media">
+                  <span class="mark mark--yes" aria-hidden="true"><Icon name="check" size={16} /></span>
+                  <p class="rule-title" data-caret={field('title')}>
+                    {d.data.title}
                   </p>
                   {d.data.items.length > 0 && (
                     <ul class="rule-examples">
@@ -138,35 +100,26 @@ const sections = bins.filter((b) => b.data.section);
             const field = (name: string) => `donts::${d.id}::${name}`;
             return (
               <li class="dont">
+                {/* The ✗ sits on the photo (what is wrong); ✗ title and ✓ fix follow as two lines under it.
+                    No sorting list here: "what lies in the picture goes where" stands in the rows above. */}
                 <div class="dont-photo">
                   {d.data.image && (
-                    <Image src={d.data.image} alt={cleanText(d.data.alt ?? '')} widths={[360, 560, 800]} sizes="(max-width: 700px) 100vw, 340px" />
+                    <Image src={d.data.image} alt={cleanText(d.data.alt ?? '')} widths={[360, 560, 800]} sizes="(max-width: 700px) 100vw, 300px" />
                   )}
-                  <span class="dont-mark" aria-hidden="true"><Icon name="x" size={30} /></span>
+                  <span class="dont-mark" aria-hidden="true"><Icon name="x" size={28} /></span>
                 </div>
                 <div class="dont-body">
-                  <p class="rule-title">
+                  <div class="media">
                     <span class="mark mark--no" aria-hidden="true"><Icon name="x" size={16} /></span>
-                    <span data-caret={field('title')}>{d.data.title}</span>
-                  </p>
+                    <p class="rule-title" data-caret={field('title')}>
+                      {d.data.title}
+                    </p>
+                  </div>
                   {d.data.fix && (
-                    <p class="rule-title rule-fix">
+                    <p class="rule-fix media">
                       <span class="mark mark--yes" aria-hidden="true"><Icon name="check" size={16} /></span>
                       <span data-caret={field('fix')}>{d.data.fix}</span>
                     </p>
-                  )}
-                  {d.data.items.length > 0 && (
-                    <ul class="dont-items" aria-label="Wohin damit?">
-                      {d.data.items.map((item, i) => {
-                        const target = targetIcon(item);
-                        return (
-                          <li>
-                            <span data-caret={field(`items.${i}`)}>{item}</span>
-                            {target && <Icon name={target} size={24} class="bin-target" />}
-                          </li>
-                        );
-                      })}
-                    </ul>
                   )}
                 </div>
               </li>
@@ -176,28 +129,4 @@ const sections = bins.filter((b) => b.data.section);
       )}
     </section>
   )
-}
-
-
-{
-  groups.map((group) => (
-    <section class={`waste waste--${group.kind}`} aria-labelledby={group.id}>
-      <h2 id={group.id}>
-        <span class="waste-badge"><Icon name={group.glyph} size={26} /></span>
-        {group.title}
-        {/* "Out of the house" — a long dashed arrow pointing away */}
-        {group.kind === 'away' && <span class="waste-arrow" aria-hidden="true" />}
-      </h2>
-      {group.bins.filter((bin) => !bin.data.section).map((bin) => <BinCard bin={bin} />)}
-    </section>
-  ))
-}
-
-{
-  sections.map((bin) => (
-    <section class="waste waste--away" aria-labelledby={`section-${bin.id}`}>
-      <h2 id={`section-${bin.id}`}>{cleanText(bin.data.section ?? '')}</h2>
-      <BinCard bin={bin} />
-    </section>
-  ))
 }

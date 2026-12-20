@@ -7,20 +7,18 @@ places:
 coords:
   - "16.41517,48.17032"
 accepts:
-  - "Obst-, Gemüsereste (roh)"
-  - "Kaffeesud, Teebeutel"
-  - "Brotreste"
-  - "Schnittblumen, Topfpflanzen"
-  - "Laub, Rasenschnitt"
+  - "Obst"
+  - "Gemüse"
+  - "Kaffeesud"
 rejects:
-  - "Essensreste, Fleisch → Restmüll"
-  - "Plastiksackerl → Gelbe Tonne"
-  - "Dicke Äste → Mistplatz"
-  - "Speiseöl → Problemstoffe"
+  - "Fleisch"
+  - "Plastiksackerl"
+  - "Speiseöl"
 note: Ohne Plastiksackerl
 order: 60
 examples:
   - "Obst"
   - "Gemüse"
   - "Kaffeesud"
+info: "https://www.wien.gv.at/umwelt/biogener-abfall"
 ---
