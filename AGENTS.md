@@ -27,7 +27,8 @@ pnpm dev:cms        # EDITOR + HOOK:  http://localhost:4321/ · Login /admin
 pnpm cms:stop       # Editor-Daemon und Hook stoppen
 pnpm build          # → dist/  (dist/ WIRD unter /grillory/ ausgeliefert)
 pnpm preview        # Build lokal ausliefern: http://localhost:4321/grillory/
-pnpm deploy stage   # Staging von Hand deployen (analog live;  --dry = ohne Upload)
+pnpm ship stage     # Staging von Hand deployen (analog live;  --dry = ohne Upload)
+                    # (heißt ship: `pnpm deploy` ist ein eingebautes pnpm-Kommando und erreicht das Skript nicht)
 pnpm check         # Build + Seiten-Checks (ein H1, Titel, Links, Anker, Marker, Präfix)
 pnpm verify        # die Seite im echten Browser prüfen: Desktop + Handy, Netzwerk, JS, Überlauf, Layout-Regeln
 pnpm verify --dev  # dasselbe gegen den laufenden Editor-Server (inkl. /admin)
@@ -209,9 +210,9 @@ Eine eigene „Anfrage Wohnung“-Sektion gab es kurz und wurde als redundant en
    selbst, schreiben erst nach erfolgreichem Parse-Check und prüfen `parent`. Wer von Hand
    editiert, beachtet die drei Regeln unter „Editieren“ unten.
 4. **Prüfen:** `pnpm check` (Build + strukturelle Checks am gerenderten `dist/`) → `pnpm page …`
-   lesen → `pnpm deploy stage` (oder ein „Send to staging“ im Editor) → Staging-URL ansehen.
+   lesen → `pnpm ship stage` (oder ein „Send to staging“ im Editor) → Staging-URL ansehen.
 5. **Committen** mit expliziten Pfaden (oder den Hook committen lassen). **Live nur auf Ansage**
-   (`pnpm deploy live` oder „Publish · go live“).
+   (`pnpm ship live` oder „Publish · go live“).
 
 Zusammenspiel A ↔ B:
 
@@ -347,15 +348,17 @@ public/                 ← favicon.svg, images/ (Skizze), Caret-Uploads (public
 - **Entwurf-Modus**: `business.draft = true` → `noindex, follow` + gelber Entwurf-Hinweis.
 - **Datenschutzerklärung vor Live:** Selbst gehostete Fonts, keine Drittanbieter-Einbettungen mehr; externe
   Links (Stadtplan, MA 48) laden erst beim Klick — in der Erklärung nur allgemein nennen.
-- **Rechtliches vor Live**: Impressum (§ 5 ECG) + Datenschutzerklärung (DSGVO) als eigene
-  Seiten, Footer-Links erst dann. Außerdem
-  `@astrojs/sitemap`, og:image 1200×630, apple-touch-icon. (`favicon.ico` ist da: grünes Squircle mit weißem G,
-  64/48/32/16 px in `public/` — der Editor unter `/admin` setzt keinen Icon-Link, der Browser fordert sonst `/favicon.ico` und bekam 404.)
+- **Rechtliches**: Impressum (§ 5 ECG) und Datenschutzerklärung (DSGVO) sind eigene Seiten in
+  `src/content/docs/` mit `legal: true` — dadurch nur Footer-Links, nie in der Seitenliste oder Navigation, keine
+  Brotkrumen. **Vor Live:** im Impressum die Firmierung laut Firmenbuch eintragen (im Markdown markiert) und
+  `legalName` in `src/data/site.js` setzen — beides ist laut Eigentümer noch nicht bekannt, nichts ist erfunden.
+  - **og:image** (`public/og.jpg`, 1200×630, Zuschnitt des Hero-Bilds), `apple-touch-icon.png` (180 px),
+  `@astrojs/sitemap` — alles da. (`favicon.ico` ist da: grünes Squircle mit weißem G, 64/48/32/16 px in `public/`.)
 - Build-Verifikation am gerenderten `dist/`, nicht am Quelltext.
 
 ## Deploy
 
-Passiert nur über den Workflow oben (Hook / `pnpm deploy`). `dist/` wird komplett unter
+Passiert nur über den Workflow oben (Hook / `pnpm ship`). `dist/` wird komplett unter
 `/grillory/` bzw. `/grillory-stage/` ausgeliefert — `base` ist im Build schon richtig.
 
 ## Boundaries

@@ -15,7 +15,9 @@
     "das-haus/",
     "hausordnung/",
     "hausordnung/muellordnung/",
-    "hausordnung/parkplatzordnung/"
+    "hausordnung/parkplatzordnung/",
+    "impressum/",
+    "datenschutz/"
   ],
   "page": {
     "maxH1": 1,

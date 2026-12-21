@@ -11,7 +11,7 @@
     "dev:cms": "node scripts/publish-hook.mjs --start && BASE= CARET_EDIT=1 astro dev",
     "cms:stop": "astro dev stop; node scripts/publish-hook.mjs --stop",
     "hook": "PUBLISH_HOOK_FOREGROUND=1 node scripts/publish-hook.mjs --serve",
-    "deploy": "bash scripts/deploy.sh",
+    "ship": "bash scripts/deploy.sh",
     "check": "bash scripts/check.sh",
     "verify": "node scripts/verify.mjs",
     "shoot": "node scripts/shoot.mjs",
@@ -24,6 +24,7 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
     "@caretcms/core": "link:../caretcms-upstream/packages/core",
     "@fontsource/geist-mono": "^5.3.0",
     "@fontsource/geist-sans": "^5.3.0",

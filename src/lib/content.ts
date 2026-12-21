@@ -54,9 +54,12 @@ export async function getDocs() {
   const pathOf = (node: DocNode): string => (node.parent ? `${pathOf(node.parent)}/${node.id}` : `/${node.id}`);
   for (const node of nodes.values()) node.path = pathOf(node);
 
+  const nodesList = [...nodes.values()];
   return {
     all: entries.map((e) => nodes.get(e.id)!),
-    top: [...nodes.values()].filter((n) => !n.parent).sort(byOrderNode),
+    // what tenants read — legal pages (imprint, privacy) are footer links, not pages of the house
+    top: nodesList.filter((n) => !n.parent && !n.entry.data.legal).sort(byOrderNode),
+    legal: nodesList.filter((n) => !n.parent && n.entry.data.legal).sort(byOrderNode),
   };
 }
 

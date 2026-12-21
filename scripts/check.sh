@@ -82,7 +82,8 @@ for f in pages:
             if os.path.isdir(cand): cand = os.path.join(cand, 'index.html')
             if not os.path.isfile(cand):
                 bad(f'toter Link → {href}'); errs += 1; continue
-            target_html = open(cand, encoding='utf8').read() if cand != f else html
+            # Only HTML pages are read (for anchors) — images, fonts, icons are files, not pages
+            target_html = open(cand, encoding='utf8').read() if (cand.endswith('.html') and cand != f) else html
         if anchor and f'id="{anchor}"' not in target_html:
             bad(f'Anker fehlt: {href}'); errs += 1
     text = visible(html)

@@ -5,8 +5,11 @@ import { getCollection } from 'astro:content';
 import { business } from '@data/site.js';
 import { withBase } from '@lib/withBase';
 import { cleanText } from '@lib/clean';
+import { getDocs } from '@lib/content';
 
 const year = new Date().getFullYear();
+// Legal pages (Impressum, Datenschutz) exist only before go-live — the links appear with them.
+const legal = (await getDocs()).legal;
 const contacts = (await getCollection('contacts')).sort(
   (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
 );
@@ -39,6 +42,9 @@ const contacts = (await getCollection('contacts')).sort(
     }
 
     <div class="footer-meta">
+      {legal.map((l) => (
+        <a href={withBase(`${l.path}/`)}>{l.entry.data.title}</a>
+      ))}
       <a href={withBase('/')}>Nach oben</a>
       <span>© {year}{business.legalName ? ` ${business.legalName}` : ''}</span>
     </div>

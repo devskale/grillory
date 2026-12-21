@@ -17,7 +17,9 @@ const { doc } = Astro.props;
 const { entry, path } = doc;
 const parent = doc.parent;
 // Annex list: on a parent page its children, on an annex page its siblings + itself.
-const annexes = parent ? [parent, ...parent.children] : doc.children;
+// A legal page stands alone: no breadcrumbs into the house rules, no annex block.
+const legalPage = Boolean(entry.data.legal);
+const annexes = legalPage ? [] : parent ? [parent, ...parent.children] : doc.children;
 
 // Optional on a page: the floors of the house with their apartment numbers (src/content/floors).
 const floors = entry.data.floors ? (await getCollection('floors')).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id)) : [];
@@ -29,6 +31,7 @@ const count = (n: number) => WORDS[n] ?? String(n);
 
 <BaseLayout title={`${entry.data.title} – ${business.name} ${business.tagline}`} description={entry.data.description} path={`${path}/`}>
   <article class="doc container">
+    {!legalPage && (
     <nav class="doc-crumb" aria-label="Sie sind hier">
       <a href={withBase('/')}>Start</a>
       {
@@ -42,6 +45,7 @@ const count = (n: number) => WORDS[n] ?? String(n);
       <span aria-hidden="true">/</span>
       <span aria-current="page">{entry.data.title}</span>
     </nav>
+    )}
 
     {entry.data.kicker && <p class="kicker" data-caret={`docs::${entry.id}::kicker`}>{entry.data.kicker}</p>}
     <h1 data-caret={`docs::${entry.id}::title`}>{entry.data.title}</h1>

@@ -52,6 +52,8 @@ const docs = defineCollection({
     floors: z.boolean().optional(), // show the floors/apartments list on this page
     lead: z.string().optional(), // introductory paragraph under the title, before the body
     guide: z.enum(['waste']).optional(), // structured guide rendered between lead and body
+    // Legal pages (Impressum, Datenschutz): linked in the footer only — never in the page list or the nav
+    legal: z.boolean().default(false),
     order: z.number().default(99),
   }),
 });

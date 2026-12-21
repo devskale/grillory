@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 import { fileURLToPath } from 'node:url';
 import { readDotEnv } from './scripts/lib/dotenv.mjs';
 import { editorDictionary } from './scripts/lib/editor-dictionary.mjs';
@@ -77,6 +78,8 @@ export default defineConfig({
     : {}),
   integrations: [
     ...(CARET_EDIT ? [] : [stripDataCaret()]),
+    // sitemap.xml of the public pages; legal pages (imprint, privacy) belong in it too
+    sitemap(),
     // CaretCMS: inline editing on the page + Studio. Publish writes the same
     // src/content/*.md files. NUR bei CARET_EDIT=1 aktiv.
     ...(caret
