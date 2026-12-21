@@ -78,10 +78,21 @@ Publish geht auf **Staging** und heißt im Editor durchgehend „Send to staging
 - **GitHub:** Repo `devskale/grillory` (`origin`, **öffentlich**). Darum gilt: keine Credentials und keine
   Infrastruktur im getrackten Bestand. Content-Commits des Hooks
   pusht der Hook selbst; Code-Commits pusht, wer sie macht (`git push`).
+- **Auslieferung: GitHub Pages** (Eigentümer, 21.12.: „github served die seite“). Workflow
+  `.github/workflows/pages.yml` baut bei jedem Push auf `main` (`pnpm check`, `SITE_URL=https://devskale.github.io`)
+  und veröffentlicht über `actions/deploy-pages` → **https://devskale.github.io/grillory/**. Das Repo ist öffentlich,
+  Actions-Minuten sind damit frei.
+- **Rokkasa zeigt hin:** `rokkasa.com/grillory/…` ist ein permanenter Redirect auf Pages (nginx-Snippet
+  `/etc/nginx/snippets/grillory-redirect.conf`, in beide server-Blocks von `sites-enabled/default` eingebunden —
+  Infrastruktur, steht nicht im Repo). Achtung: `$request_uri` beginnt schon mit `/grillory/`, das Ziel darf es nicht
+  wiederholen (21.12.: kurz `/grillory/grillory/` → 404).
+- **Nicht indexieren — bewusst und unabhängig vom Draft-Flag** (Eigentümer: „bitte nicht von Google indexieren“):
+  `noindex, nofollow, noarchive` auf jeder Seite (`INDEXABLE=1` wäre der einzige Ausweg), `public/robots.txt`
+  mit `Disallow: /` (Pages liefert sie aus), **keine** Sitemap (nur bei `INDEXABLE=1`). `draft: true` bleibt
+  darüber für den Entwurf-Banner — ihn wegzunehmen ist eine eigene Entscheidung, die Indexierung öffnet er nicht.
 - **Server-Einrichtung** (Verzeichnisse, robots.txt am Origin, Deploy-Rechte) ist Infrastruktur und steht
-  **nicht im Repo**, sondern in `~/configs/nginx/grillory-rokkasa.md`.
-  **Vor dem echten Livegang:** dort das `Disallow: /grillory/` entfernen und `business.draft = false`
-  setzen (in `src/data/site.js`) — sonst bleiben Banner und `noindex`.
+  **nicht im Repo**, sondern in `~/configs/nginx/grillory-rokkasa.md`. Rokkasa liefert `/grillory/` nicht mehr selbst
+  aus (`pnpm ship live` ist damit gegenstandslos; `pnpm ship stage` legt weiter nach `/grillory-stage/` ab).
 - **Gate:** Caret ist nur bei `CARET_EDIT=1` gebunden. Ohne Env ist der Build CMS-frei und
   **byte-identisch** zum `CARET_EDIT`-Build. Check: Build sichern → `rm -rf dist &&
     CARET_EDIT=1 pnpm build` → `diff -r`. Token und Widget stehen in keinem Build
@@ -358,8 +369,11 @@ public/                 ← favicon.svg, images/ (Skizze), Caret-Uploads (public
 
 ## Deploy
 
-Passiert nur über den Workflow oben (Hook / `pnpm ship`). `dist/` wird komplett unter
-`/grillory/` bzw. `/grillory-stage/` ausgeliefert — `base` ist im Build schon richtig.
+Drei Wege, ein Build:
+- **Pages (die Seite):** push auf `main` → Workflow „Pages“ → https://devskale.github.io/grillory/.
+- **Staging (Vorschau):** `pnpm ship stage` → https://rokkasa.com/grillory-stage/ (Hook/Editor „Send to staging“).
+- **Rokkasa `/grillory/`:** kein Deploy mehr dorthin — Redirect auf Pages (oben).
+`base` ist im Build schon richtig; nur `SITE_URL` unterscheidet Pages von Rokkasa.
 
 ## Boundaries
 
