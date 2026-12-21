@@ -1,0 +1,4 @@
+# This page is for the tenants of Grillgasse 22 — it is not meant for search engines.
+# (Served by GitHub Pages at /grillory/robots.txt; the meta robots tag says the same on every page.)
+User-agent: *
+Disallow: /

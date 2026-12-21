@@ -9,6 +9,8 @@ import { editorDictionary } from './scripts/lib/editor-dictionary.mjs';
 // `base` is env-overridable (BASE= → root build); default = the target path.
 // Every root-absolute URL in the templates goes through withBase() — so the
 // build needs no prefix post-fixing afterwards.
+// GitHub Pages serves a project under /<repo>/ — same shape as the Rokkasa prefix, so the build
+// needs only SITE_URL for canonical, sitemap and og:image (see .github/workflows/pages.yml).
 const BASE = process.env.BASE ?? '/grillory';
 const base = BASE.replace(/\/+$/, ''); // '' (root) stays '', anything else without trailing slash
 
@@ -78,8 +80,8 @@ export default defineConfig({
     : {}),
   integrations: [
     ...(CARET_EDIT ? [] : [stripDataCaret()]),
-    // sitemap.xml of the public pages; legal pages (imprint, privacy) belong in it too
-    sitemap(),
+    // A sitemap invites crawlers — only when the site is indexable (INDEXABLE=1). GitHub Pages: never.
+    ...(process.env.INDEXABLE === '1' ? [sitemap()] : []),
     // CaretCMS: inline editing on the page + Studio. Publish writes the same
     // src/content/*.md files. NUR bei CARET_EDIT=1 aktiv.
     ...(caret

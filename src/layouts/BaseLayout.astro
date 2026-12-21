@@ -37,6 +37,11 @@ const pathname = withBase(path);
 const canonical = Astro.site ? new URL(pathname, Astro.site).href : pathname;
 // Draft (business.draft) stays out of the index until the texts are final.
 const robots = business.draft ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+// Search engines stay out — on purpose and regardless of the draft flag: this is a house's own
+// page for its tenants, not a public offer (owner, 21.12.: "bitte nicht von Google indexieren").
+// The env switch exists only for the day that decision changes.
+const noIndex = process.env.INDEXABLE !== '1';
+const robotsMeta = noIndex ? 'noindex, nofollow, noarchive' : robots;
 // og:image needs an absolute URL: astro `site` + base + file
 const ogImage = Astro.site ? new URL(withBase('/og.jpg'), Astro.site).href : withBase('/og.jpg');
 ---
@@ -48,7 +53,7 @@ const ogImage = Astro.site ? new URL(withBase('/og.jpg'), Astro.site).href : wit
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content={robots} />
+    <meta name="robots" content={robotsMeta} />
     <meta name="theme-color" content="#f7f7f3" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
