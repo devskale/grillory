@@ -1,12 +1,14 @@
 ---
-// BinCard — one bin of the Müllordnung (src/content/waste/): 3D icon, title, where it stands /
-// how far it is ("↓ Im Haus", "→ 150 m"), optional pictures with examples (gallery), ✓ what goes
-// in, ✗ what does not (each with the pictogram of the bin it goes to), notes.
+// BinCard — one bin of the Müllordnung (src/content/waste/): 3D icon, title, then the ONE-SECOND
+// signal — a small line-drawn house on a green tile (this bin is in the house) or a pin on a blue
+// tile (outside, take it there) — before the place and the way ("→ 150 m"), "Mehr dazu" (the MA 48
+// page), then ✓ what goes in, ✗ what does not, notes. Tenants who read no German read the signs.
 import type { CollectionEntry } from 'astro:content';
 import Icon from '@components/Icon.astro';
+import Mark from '@components/Mark.astro';
 import RouteLink from '@components/RouteLink.astro';
 import { cleanText } from '@lib/clean';
-import type { IconName } from '@lib/icons';
+import type { GlyphName, IconName } from '@lib/icons';
 import { shownPlaces, toPlace } from '@lib/places';
 
 interface Props {
@@ -31,19 +33,19 @@ const info = bin.data.info ? cleanText(bin.data.info) : undefined;
       {/* House bins: "↓ Im Haus". City bins: chip + walking route "→ 150 m". */}
       {bin.data.home && (
         <p class="bin-meta inline">
-          <span class="bin-route bin-route--home">
-            <span aria-hidden="true">↓</span>
-            Im Haus
-          </span>
+          {/* the house IS the word: this bin stands in the house */}
+          <Mark glyph="house" size={13} class="bin-sign" />
+          <span class="bin-sign-text">Im Haus</span>
           {info && <a class="bin-info" href={info} target="_blank" rel="noopener noreferrer">Mehr dazu</a>}
         </p>
       )}
       {!bin.data.home && (
         <p class="bin-meta inline">
           {/* With named places (Pfand: "Eurospar → 70 m") the names say it all */}
+          {/* the pin IS the word: outside — take it there (the place name follows for those who read) */}
+          <Mark glyph="pin" size={13} class="bin-sign" />
           {!bin.data.allPlaces && (
             <span class="bin-where">
-              <Icon name="pin" size={14} />
               <span data-caret={field('where')}>{bin.data.where}</span>
             </span>
           )}
@@ -72,7 +74,7 @@ const info = bin.data.info ? cleanText(bin.data.info) : undefined;
 )}
 
 <div class="bin-row media bin-row--yes">
-    <span class="mark mark--yes" aria-hidden="true"><Icon name="check" size={16} /></span>
+    <Mark glyph="check" class="mark--yes" />
     <p class="sr-only" id={`yes-${id}`}>
       Das gehört hinein
     </p>
@@ -83,7 +85,7 @@ const info = bin.data.info ? cleanText(bin.data.info) : undefined;
     </ul>
   </div>
   <div class="bin-row media bin-row--no">
-    <span class="mark mark--no" aria-hidden="true"><Icon name="x" size={16} /></span>
+    <Mark glyph="x" class="mark--no" />
     <p class="sr-only" id={`no-${id}`}>
       Das gehört nicht hinein
     </p>

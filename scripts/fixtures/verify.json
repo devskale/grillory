@@ -1,0 +1,89 @@
+{
+  "_": "Fälle für pnpm verify — was geprüft wird, steht hier; scripts/verify.mjs ist nur die Engine. 'admin' (der Editor) gibt es nur am Editor-Server → pnpm verify --dev.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280
+    },
+    {
+      "name": "phone",
+      "width": 390
+    }
+  ],
+  "pages": [
+    "",
+    "das-haus/",
+    "hausordnung/",
+    "hausordnung/muellordnung/",
+    "hausordnung/parkplatzordnung/"
+  ],
+  "page": {
+    "maxH1": 1,
+    "noHorizontalOverflow": true,
+    "noBrokenImages": true,
+    "noHttpResponse": 400,
+    "noJsExceptions": true
+  },
+  "layout": {
+    "_": "Die Regeln des Design-Systems (AGENTS.md „Ein System, keine Seiten-Sonderfälle“).",
+    "spacingGrid": 4,
+    "typographyTags": [
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "p",
+      "ul",
+      "ol"
+    ],
+    "media": {
+      "_": "Marke links, erste Textzeile bündig mit der Marken-Oberkante, alle Textzeilen an einer linken Kante.",
+      "firstLineFlushMaxPx": 1.5
+    },
+    "inline": {
+      "_": "Eine Textzeile: alle Textboxen gleiche Oberkante und Höhe — außer die Zeile stapelt (Container unter 16rem).",
+      "stackBelowRem": 16
+    },
+    "cards": [
+      ".tile",
+      ".bin",
+      ".bin-mobile",
+      ".dont",
+      ".do",
+      ".faq",
+      ".doc-link",
+      ".contact-card",
+      ".floor-row",
+      ".doc-annex a"
+    ],
+    "card": {
+      "noOverflow": true
+    },
+    "bins": {
+      "maxCrosses": 3,
+      "maxChecks": 5,
+      "sign": {
+        "_": "Das 1-Sekunden-Zeichen je Karte: house = steht im Haus, pin = draußen (Glyph auf der Gruppenkachel). Geprüft gegen `home` der Tonnen-Dateien.",
+        "inHouse": "house",
+        "outside": "map-pin",
+        "selector": ".bin-sign svg"
+      }
+    },
+    "borders": {
+      "allowed": [
+        "a.btn.btn--outline"
+      ],
+      "note": "Link-Unterstreichungen (nur border-bottom) sind erlaubt"
+    },
+    "icons": {
+      "_": "Keine Icon-Library, keine freien Zeichnungen: jedes <svg> im Hauptinhalt ist eines der vier Zeichen aus lib/icons.ts (house, pin, check, x; runde Enden, Strich 2, nicht gefüllt). Ausnahmen stehen hier — bewusst und begründet.",
+      "allSignsFromRegistry": true,
+      "exceptions": [
+        ".bird"
+      ]
+    }
+  },
+  "devPages": [
+    "admin"
+  ]
+}

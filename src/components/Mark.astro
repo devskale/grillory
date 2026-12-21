@@ -1,0 +1,18 @@
+---
+// Mark — the site's one small sign: a line glyph from lib/icons.ts on the small tile (squircle,
+// gradient). No icon library, no table of our own beyond the four signs in lib/icons.ts.
+//   <Mark glyph="house" />               → on the tile's colour (--group-ink: green house, blue pin, red ✗)
+//   <Mark glyph="check" class="mark--yes" />
+import { glyphs, type GlyphName } from '@lib/icons';
+
+interface Props {
+  glyph: GlyphName;
+  size?: number;
+  class?: string;
+}
+const { glyph, size = 16, class: className } = Astro.props;
+---
+
+<span class:list={['mark', className]}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={glyphs[glyph]} />
+</span>

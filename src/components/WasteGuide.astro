@@ -8,6 +8,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Icon from '@components/Icon.astro';
+import Mark from '@components/Mark.astro';
 import BinCard from '@components/BinCard.astro';
 import { cleanText } from '@lib/clean';
 import type { GlyphName, IconName } from '@lib/icons';
@@ -45,7 +46,7 @@ const groups = [
   groups.map((group) => (
     <section class={`waste waste--${group.kind}`} aria-labelledby={group.id}>
       <h2 id={group.id}>
-        <span class="waste-badge"><Icon name={group.glyph} size={26} /></span>
+        <Mark glyph={group.glyph} size={18} class="waste-badge" />
         {group.title}
       </h2>
       {group.bins.map((bin) => <BinCard bin={bin} />)}
@@ -58,7 +59,7 @@ const groups = [
     <section class="rules" aria-labelledby="so-ja">
       {dos.length > 0 && (
         <h2 id="so-ja">
-          <span class="waste-badge mark--yes"><Icon name="check" size={26} /></span>
+          <Mark glyph="check" size={18} class="waste-badge mark--yes" />
           So ja
         </h2>
       )}
@@ -70,7 +71,7 @@ const groups = [
               <li class="do media">
                 {d.data.icon && <Icon name={iconOf(d.data.icon)} size={72} />}
                 <div class="media">
-                  <span class="mark mark--yes" aria-hidden="true"><Icon name="check" size={16} /></span>
+                  <Mark glyph="check" class="mark--yes" />
                   <p class="rule-title" data-caret={field('title')}>
                     {d.data.title}
                   </p>
@@ -90,7 +91,7 @@ const groups = [
 
       {donts.length > 0 && (
         <h2 id="so-nicht">
-          <span class="waste-badge mark--no"><Icon name="x" size={26} /></span>
+          <Mark glyph="x" size={18} class="waste-badge mark--no" />
           So nicht
         </h2>
       )}
@@ -106,18 +107,18 @@ const groups = [
                   {d.data.image && (
                     <Image src={d.data.image} alt={cleanText(d.data.alt ?? '')} widths={[360, 560, 800]} sizes="(max-width: 700px) 100vw, 300px" />
                   )}
-                  <span class="dont-mark" aria-hidden="true"><Icon name="x" size={28} /></span>
+                  <Mark glyph="x" size={22} class="dont-mark" />
                 </div>
                 <div class="dont-body">
                   <div class="media">
-                    <span class="mark mark--no" aria-hidden="true"><Icon name="x" size={16} /></span>
+                    <Mark glyph="x" class="mark--no" />
                     <p class="rule-title" data-caret={field('title')}>
                       {d.data.title}
                     </p>
                   </div>
                   {d.data.fix && (
                     <p class="rule-fix media">
-                      <span class="mark mark--yes" aria-hidden="true"><Icon name="check" size={16} /></span>
+                      <Mark glyph="check" class="mark--yes" />
                       <span data-caret={field('fix')}>{d.data.fix}</span>
                     </p>
                   )}

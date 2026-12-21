@@ -13,6 +13,8 @@
     "hook": "PUBLISH_HOOK_FOREGROUND=1 node scripts/publish-hook.mjs --serve",
     "deploy": "bash scripts/deploy.sh",
     "check": "bash scripts/check.sh",
+    "verify": "node scripts/verify.mjs",
+    "shoot": "node scripts/shoot.mjs",
     "page": "node scripts/read-page.mjs",
     "changes": "node scripts/changes.mjs",
     "content": "node scripts/content.mjs",

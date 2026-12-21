@@ -1,18 +1,18 @@
 ---
-// Icon — one component for two kinds of marks (see lib/icons.ts):
-//   <Icon name="restmuell" size={64} />  → 3D app icon on its squircle tile (astro:assets,
-//                                          webp, 1x/2x srcset, base-path-proof)
-//   <Icon name="check" size={16} />      → line glyph, inline SVG, currentColor
-// Unknown names fail the build here — content `icon:` values are validated by zod before.
+// Icon — the 3D app icons only (see lib/icons.ts): one raster per bin on its squircle tile
+// (astro:assets, webp, 1x/2x srcset, base-path-proof).
+//   <Icon name="restmuell" size={64} />
+// Line icons (✓, ✗, house, pin) are Lucide's — see Mark.astro. Unknown names fail the build here;
+// content `icon:` values are validated by zod before.
 import { Image, type ImageMetadata } from 'astro:assets';
-import { icons, glyphs, type IconName, type GlyphName } from '@lib/icons';
+import { icons, type IconName } from '@lib/icons';
 
 interface Props {
-  name: IconName | GlyphName;
-  /** Tile edge / glyph size in px. */
+  name: IconName;
+  /** Tile edge in px. */
   size?: number;
   class?: string;
-  /** Where something belongs (e.g. "→ Papiertonnen") — title + accessible name of the tile. */
+  /** Where something belongs — title + accessible name of the tile. */
   title?: string;
   'aria-label'?: string;
 }
@@ -20,43 +20,17 @@ interface Props {
 const { name, size = 24, class: className, title, 'aria-label': ariaLabel } = Astro.props;
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/icons/*.{webp,png}', { eager: true });
-const isIcon = name in icons;
-const file = isIcon
-  ? Object.entries(files).find(([path]) => /\/icons\/[^/]+\.(webp|png)$/.test(path) && path.split('/').pop()?.split('.')[0] === name)
-  : undefined;
-if (isIcon && !file) throw new Error(`Icon "${name}": src/assets/icons/${name}.webp fehlt.`);
-if (!isIcon && !(name in glyphs)) throw new Error(`Unbekanntes Icon/Glyph "${name}".`);
-
-const tile = isIcon ? icons[name as IconName].tile : null;
+const file = Object.entries(files).find(([path]) => /\/icons\/[^/]+\.(webp|png)$/.test(path) && path.split('/').pop()?.split('.')[0] === name);
+if (!file) throw new Error(`Icon "${name}": src/assets/icons/${name}.webp fehlt.`);
+const tile = icons[name].tile;
 ---
 
-{
-  isIcon && file && (
-    <span
-      class:list={['app-icon', className]}
-      style={`--tile-a:${tile![0]};--tile-b:${tile![1]};width:${size}px;height:${size}px`}
-      title={title}
-      aria-label={ariaLabel}
-      role={ariaLabel ? 'img' : undefined}
-    >
-      <Image src={file[1].default} width={size} height={size} densities={[1, 2, 3]} formats={['webp']} alt="" loading="lazy" decoding="async" />
-    </span>
-  )
-}
-{
-  !isIcon && (
-    <svg
-      class={className}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.75"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-      set:html={glyphs[name as GlyphName]}
-    />
-  )
-}
+<span
+  class:list={['app-icon', className]}
+  style={`--tile-a:${tile[0]};--tile-b:${tile[1]};width:${size}px;height:${size}px`}
+  title={title}
+  aria-label={ariaLabel}
+  role={ariaLabel ? 'img' : undefined}
+>
+  <Image src={file[1].default} width={size} height={size} densities={[1, 2, 3]} formats={['webp']} alt="" loading="lazy" decoding="async" />
+</span>

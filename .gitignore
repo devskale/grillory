@@ -25,3 +25,7 @@ node_modules/
 
 # Original-Fotos (Quellmaterial mit EXIF/GPS, Personen) — nie ins öffentliche Repo
 bilder/
+
+# verify / shoot: screenshots + JSON output (never content)
+.shots/
+.verify/

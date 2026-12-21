@@ -29,6 +29,9 @@ pnpm build          # → dist/  (dist/ WIRD unter /grillory/ ausgeliefert)
 pnpm preview        # Build lokal ausliefern: http://localhost:4321/grillory/
 pnpm deploy stage   # Staging von Hand deployen (analog live;  --dry = ohne Upload)
 pnpm check         # Build + Seiten-Checks (ein H1, Titel, Links, Anker, Marker, Präfix)
+pnpm verify        # die Seite im echten Browser prüfen: Desktop + Handy, Netzwerk, JS, Überlauf, Layout-Regeln
+pnpm verify --dev  # dasselbe gegen den laufenden Editor-Server (inkl. /admin)
+pnpm shoot <css>   # einen Abschnitt fotografieren (--page, --card, --phone, --scale, --dev)
 pnpm page /hausordnung/ [--outline] [--json] [--source local|staging|live]   # gerenderte Seite lesen
 pnpm changes       # wo steht Inhalt: Editor-Entwürfe (+Diff), uncommittete Dateien, Staging/Live
 pnpm content …     # Quelle lesen/editieren: list · show · get · set · body · new (mit Schutz)
@@ -230,6 +233,9 @@ scripts/
   lib/dotenv.mjs        ← .env-Leser für Config und Hook
   lib/editor-dictionary.mjs ← Caret-Meldungen: „Send to staging" statt „Publish" (81 Schlüssel)
   check.sh             ← pnpm check: Build + Seiten-Checks am gerenderten dist/
+  verify.mjs           ← pnpm verify: Headless-Chrome (CDP), Fälle in fixtures/verify.json, Regeln in lib/page-checks.js
+  shoot.mjs            ← pnpm shoot: Abschnitt aus gemessener Position fotografieren
+  lib/browser.mjs      ← Headless-Chrome über CDP (nur Node ≥ 22, kein Puppeteer)
   read-page.mjs        ← pnpm page: gerenderte Seite als Text/Gliederung ausgeben
 src/
   pages/index.astro     ← Startseite: Haus/Skizze · Für Mieter · Verwaltung · FAQ · Kontakt
@@ -240,7 +246,8 @@ src/
   components/WasteGuide.astro ← Müllordnung, drei Blöcke: Karten „Im Haus“ → Karten „Sammelstellen“ → So ja / So nicht
   components/BinCard.astro    ← eine Tonne: Kopf mit „↓ Im Haus“ / „→ 150 m“, Bilder, ✓ hinein, ✗ nicht hinein
   components/RouteLink.astro  ← Link „→ 150 m“ (Fußweg im Stadtplan); Rechnung in lib/places.ts
-  components/Icon.astro       ← 3D-Icon auf App-Kachel (astro:assets) oder Linien-Glyph (check, x, pin)
+  components/Icon.astro       ← 3D-Icon auf App-Kachel (astro:assets) — nur die 3D-Icons
+  components/Mark.astro       ← kleines Linien-Zeichen auf der Nano-Kachel — die vier Glyphen aus lib/icons.ts
   assets/icons/*.webp         ← die 3D-Icons (512×512, transparent, normalisiert) — Quelle für den Build
   content/site/grillory.md   ← Seiten-Texte
   content/sections/*.md      ← Abschnitte der Startseite
@@ -254,13 +261,23 @@ src/
   lib/withBase.ts      ← JEDER root-absolute Pfad läuft hier durch
   lib/content.ts       ← Seiten-Baum (docs, parent/Anhänge) + Nav
   lib/clean.ts         ← unsichtbare Caret-Zeichen aus Werten entfernen (Editor-Anfragen)
-  lib/icons.ts         ← Icon-Registry: 3D-Icons mit Kachelfarbe + Linien-Glyphen (ohne Bild-Imports, für das Zod-Schema)
+  lib/icons.ts         ← Icon-Registry: 3D-Icons mit Kachelfarbe + die vier Linien-Glyphen (house, pin, check, x)
   styles/global.css    ← Tokens → Base → Komponenten
 public/                 ← favicon.svg, images/ (Skizze), Caret-Uploads (public/uploads/)
 ```
 
 ## Konventionen
 
+- **Keine Icon-Library, keine freien Zeichnungen** (Eigentümer, 20.12.: „keine Lucide-Icons“ — nach einem
+  kurzen Versuch mit `lucide-astro` wieder raus). Die vier Linien-Zeichen der Site stehen als Glyphen in
+  `lib/icons.ts` (`house`, `pin`, `check`, `x`: 24×24, Strich 2, runde Enden — eine Familie), gerendert durch
+  `components/Mark.astro` auf der Nano-Kachel. Kein Abtippen fremder Icons, keine zweiten Tabellen. Einzige
+  bewusste Ausnahme: die gezeichneten Vögel im Hero (`.bird`). `pnpm verify` prüft das (`icons` in
+  `scripts/fixtures/verify.json`).
+- **Das 1-Sekunden-Zeichen** (Eigentümer: „unsere Mieter können kein Deutsch, es muss in 1 Sekunde verstanden
+  werden“): jede Tonnenkarte trägt am Anfang der Zeile unter dem Titel das kleine Zeichen — grünes Haus = diese Tonne
+  steht im Haus, blauer Pin = draußen, hinbringen. Dazu die Kartenfläche in der Gruppenfarbe. `pnpm verify` prüft das
+  Zeichen je Karte gegen `home` der Tonnen-Datei (`bins.sign`).
 - **3D-Icons (Apple-Stil):** einzeln generiert mit `tu@qwen-image-2-1-turbo` (fester Stil-Block:
   premium app icon, weiche Studiolicht von oben links, reiner weißer Hintergrund), freigestellt mit
   macOS Vision (`VNGenerateForegroundInstanceMaskRequest`), auf 512×512 normalisiert, Kachelfarbe
