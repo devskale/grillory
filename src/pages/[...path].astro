@@ -1,20 +1,22 @@
 ---
-// Every document page: /<slug>/ for a top-level page, /<parent>/<slug>/ for an annex.
+// Every document page: /<slug>/ for a top-level page, /<parent>/<slug>/ for an annex — and the same under /ro/.
 // Paths come from src/content/docs/ (filename = slug, `parent` = parent slug).
 import { render } from 'astro:content';
 import DocLayout from '@layouts/DocLayout.astro';
 import WasteGuide from '@components/WasteGuide.astro';
 import { getDocs } from '@lib/content';
 import { cleanText } from '@lib/clean';
+import { bodyOf, type Lang } from '@lib/i18n';
 
 export async function getStaticPaths() {
-  const docs = await getDocs();
-  return docs.all.map((doc) => ({ params: { path: doc.path.replace(/^\/|\/$/g, '') }, props: { doc } }));
+  const pagesIn = async (lang: Lang, prefix: string) =>
+    (await getDocs(lang)).all.map((doc) => ({ params: { path: `${prefix}${doc.path}`.slice(1) }, props: { doc, lang } }));
+  return [...(await pagesIn('de', '')), ...(await pagesIn('ro', '/ro'))];
 }
 
-const { doc } = Astro.props;
+const { doc, lang } = Astro.props;
 // render(entry) returns { Content, headings, … } — destructure (the component is not the return value).
-const { Content } = await render(doc.entry);
+const { Content } = await render(await bodyOf(doc.entry, lang));
 // `guide` is compared — strip Caret's binding characters in editor requests.
 const guide = doc.entry.data.guide ? cleanText(doc.entry.data.guide) : undefined;
 ---

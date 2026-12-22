@@ -1,0 +1,303 @@
+---
+// HomePage — the home page in one language (from the URL: / or /ro/).
+// Home = the house: address + sketch, for tenants (Hausordnung + Anliegen),
+// what the Hausverwaltung does for this house, FAQ, contact.
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { business } from '@data/site.js';
+import { getDocs, getSite, buildNav } from '@lib/content';
+import { withBase } from '@lib/withBase';
+import { bodyOf, caret, href, langOf, localizeAll, ui } from '@lib/i18n';
+import { cleanText } from '@lib/clean';
+
+const lang = langOf(Astro.url);
+const t = ui[lang];
+const site = await getSite(lang);
+const address = `${site.data.heroTitle}, ${site.data.heroLead ?? ''}`.replace(/,\s*$/, '');
+
+const byOrder = (a: { data: { order: number }; id: string }, b: { data: { order: number }; id: string }) =>
+  a.data.order - b.data.order || a.id.localeCompare(b.id);
+
+const sections = (await localizeAll(await getCollection('sections'), lang)).sort(byOrder);
+const blocks = await Promise.all(
+  sections.map(async (entry) => {
+    const { Content } = await render(await bodyOf(entry, lang));
+    return { entry, Content };
+  }),
+);
+const faqs = (await localizeAll(await getCollection('faqs'), lang)).sort(byOrder);
+const docs = await getDocs(lang);
+const contacts = (await localizeAll(await getCollection('contacts'), lang)).sort(byOrder);
+
+// One source for the concern link: the contact entries.
+const mgmt = contacts.find((c) => c.id === 'hausverwaltung') ?? contacts.find((c) => c.data.email);
+const caretaker = contacts.find((c) => c.id === 'hausbetreuung') ?? contacts.find((c) => c !== mgmt && c.data.email);
+const digits = (s: string) => cleanText(s).replace(/\D/g, '');
+const mailto = (email: string | undefined, subject: string) =>
+  email ? `mailto:${cleanText(email)}?subject=${encodeURIComponent(subject)}` : null;
+const anliegenMail = mailto(caretaker?.data.email ?? mgmt?.data.email, `${t.concern} – ${address}`);
+// "Anfrage" — the first hero button; same inbox as a reported concern.
+const anfrageMail = mailto(caretaker?.data.email ?? mgmt?.data.email, `${lang === 'de' ? t.request : t.concern} – ${address}`);
+
+// The picture of the house (illustration, editable/replacable in the editor).
+const heroImage = site.data.heroImage
+  ? { src: withBase(cleanText(site.data.heroImage)), alt: site.data.heroImageAlt ?? '' }
+  : null;
+
+// The birds over the drawing: size, height, loop — one leads, one follows at its heel, one is far off.
+const birds = [
+  { size: 34, top: '15%', period: 53, delay: 0, flap: 0.42, alpha: 0.9 },
+  { size: 24, top: '22%', period: 53, delay: 1.1, flap: 0.38, alpha: 0.85 },
+  { size: 17, top: '8%', period: 71, delay: -34, flap: 0.32, alpha: 0.7 },
+];
+
+const contactTitle = site.data.contactTitle ?? t.contact;
+const faqTitle = site.data.faqTitle ?? t.faq;
+const nav = await buildNav({
+  anchors: [
+    ...sections.map((s) => ({ href: `#${s.id}`, label: s.data.title })),
+    ...(faqs.length ? [{ href: '#faq', label: faqTitle }] : []),
+  ],
+  contact: contactTitle,
+}, lang);
+const title = `${business.name} ${business.tagline} – ${address}`;
+---
+
+<BaseLayout title={title} description={site.data.metaDescription} nav={nav}>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        {site.data.heroKicker && (
+          <p class="kicker" data-caret={caret('site::grillory::heroKicker', lang)}>
+            {site.data.heroKicker}
+          </p>
+        )}
+        <h1 data-caret={caret('site::grillory::heroTitle', lang)}>{site.data.heroTitle}</h1>
+        {site.data.heroLead && (
+          <p class="lead" data-caret={caret('site::grillory::heroLead', lang)}>
+            {site.data.heroLead}
+          </p>
+        )}
+        {(anfrageMail || docs.top.length > 0) && (
+          <div class="btn-row">
+            {/* Two buttons: the request (e-mail) leads, the overview of the pages follows. */}
+            {anfrageMail && (
+              <a class="btn btn--primary" href={anfrageMail} data-caret={caret('site::grillory::heroRequest', lang)}>
+                {site.data.heroRequest ?? t.request}
+              </a>
+            )}
+            {docs.top.length > 0 && (
+              <a class="btn btn--outline" href="#seiten" data-caret={caret('site::grillory::heroCta', lang)}>
+                {site.data.heroCta ?? t.overview}
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+
+      {
+        heroImage && (
+          <figure class="hero-figure">
+            <div class="hero-picture">
+              <img
+                src={heroImage.src}
+                alt={heroImage.alt}
+                width="1000"
+                height="750"
+                decoding="async"
+                fetchpriority="high"
+                data-caret={caret('site::grillory::heroImage', lang)}
+              />
+              {/* Sketched birds cross the drawing now and then — two arcs each, moved by CSS only. */}
+              {birds.map((b) => (
+                <svg
+                  class="bird"
+                  viewBox="0 0 28 20"
+                  aria-hidden="true"
+                  style={`--top:${b.top};--w:${b.size}px;--t:${b.period}s;--d:${b.delay}s;--flap:${b.flap}s;--o:${b.alpha}`}
+                >
+                  <path d="M2 15C6 5 10 5 14 14C18 5 22 5 26 15" />
+                </svg>
+              ))}
+            </div>
+          </figure>
+        )
+      }
+    </div>
+  </section>
+
+
+
+  {
+    docs.top.length > 0 && (
+      <section id="seiten" class="section">
+        <div class="container">
+          <header class="section-head">
+            <h2 data-caret={caret('site::grillory::docsTitle', lang)}>{site.data.docsTitle ?? t.pages}</h2>
+            {site.data.docsLead && (
+              <p data-caret={caret('site::grillory::docsLead', lang)}>
+                {site.data.docsLead}
+              </p>
+            )}
+          </header>
+          <ul class="doc-list">
+            {docs.top.map((d) => (
+              <li>
+                <a class="doc-link" href={href(`${d.path}/`, lang)}>
+                  <span class="doc-link-title" data-caret={caret(`docs::${d.id}::title`, lang)}>
+                    {d.entry.data.title}
+                  </span>
+                  {d.entry.data.kicker && <span class="doc-link-kicker">{d.entry.data.kicker}</span>}
+                </a>
+                {d.children.length > 0 && (
+                  <ul class="doc-sub">
+                    {d.children.map((c) => (
+                      <li>
+                        <a href={href(`${c.path}/`, lang)}>{c.entry.data.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+          {anliegenMail && (
+            <div class="btn-row section-actions">
+              <a class="btn btn--outline" href={anliegenMail}>
+                {site.data.anliegenButton ?? t.reportConcern}
+              </a>
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    blocks.map(({ entry, Content }, i) => (
+      <section id={entry.id} class:list={['section', { 'section--soft': i % 2 === 0 }]}>
+        <div class="container">
+          <header class="section-head">
+            {entry.data.kicker && (
+              <p class="kicker" data-caret={caret(`sections::${entry.id}::kicker`, lang)}>
+                {entry.data.kicker}
+              </p>
+            )}
+            <h2 data-caret={caret(`sections::${entry.id}::title`, lang)}>{entry.data.title}</h2>
+          </header>
+          <div class="prose">
+            <Content />
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    faqs.length > 0 && (
+      <section id="faq" class="section">
+        <div class="container">
+          <header class="section-head">
+            <h2 data-caret={caret('site::grillory::faqTitle', lang)}>{faqTitle}</h2>
+          </header>
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary data-caret={caret(`faqs::${f.id}::q`, lang)}>{f.data.q}</summary>
+              <p data-caret={caret(`faqs::${f.id}::a`, lang)}>{f.data.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section id="kontakt" class="section section--accent">
+    <div class="container">
+      <header class="section-head">
+        <h2 data-caret={caret('site::grillory::contactTitle', lang)}>{contactTitle}</h2>
+        {site.data.contactLead && (
+          <p data-caret={caret('site::grillory::contactLead', lang)}>
+            {site.data.contactLead}
+          </p>
+        )}
+      </header>
+      {
+        contacts.length > 0 ? (
+          <ul class="contact-grid">
+            {contacts.map((c) => (
+              <li class="contact-card">
+                <p class="kicker" data-caret={caret(`contacts::${c.id}::role`, lang)}>
+                  {c.data.role}
+                </p>
+                {c.data.name && (
+                  <p class="contact-name" data-caret={caret(`contacts::${c.id}::name`, lang)}>
+                    {c.data.name}
+                  </p>
+                )}
+                {(c.data.street || c.data.zip || c.data.city) && (
+                  <p class="contact-address">
+                    {/* Separators stay outside the editable spans — Caret replaces a span's
+                        content with the bare field value in the editor. */}
+                    {c.data.street && <span data-caret={caret(`contacts::${c.id}::street`, lang)}>{c.data.street}</span>}
+                    {c.data.street && (c.data.zip || c.data.city) && <br />}
+                    {c.data.zip && <span data-caret={caret(`contacts::${c.id}::zip`, lang)}>{c.data.zip}</span>}
+                    {c.data.zip && c.data.city && ' '}
+                    {c.data.city && (
+                      <span data-caret={caret(`contacts::${c.id}::city`, lang)}>
+                        {c.data.city}
+                      </span>
+                    )}
+                  </p>
+                )}
+                {c.data.email && (
+                  <p class="contact-line">
+                    <span class="contact-label">{t.email}</span>
+                    <a href={`mailto:${cleanText(c.data.email)}`} data-caret={caret(`contacts::${c.id}::email`, lang)}>
+                      {c.data.email}
+                    </a>
+                  </p>
+                )}
+                {c.data.email2 && (
+                  <p class="contact-line">
+                    <span class="contact-label" aria-hidden="true"></span>
+                    <a href={`mailto:${cleanText(c.data.email2)}`} data-caret={caret(`contacts::${c.id}::email2`, lang)}>
+                      {c.data.email2}
+                    </a>
+                  </p>
+                )}
+                {c.data.phone && (
+                  <p class="contact-line">
+                    <span class="contact-label">{t.phone}</span>
+                    <a href={`tel:${cleanText(c.data.phoneHref ?? c.data.phone)}`} data-caret={caret(`contacts::${c.id}::phone`, lang)}>
+                      {c.data.phone}
+                    </a>
+                  </p>
+                )}
+                {c.data.whatsapp && (
+                  <p class="contact-line">
+                    <span class="contact-label">WhatsApp</span>
+                    <a
+                      href={`https://wa.me/${cleanText(c.data.whatsapp).replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-caret={caret(`contacts::${c.id}::whatsapp`, lang)}
+                    >
+                      {c.data.whatsapp}
+                    </a>
+                  </p>
+                )}
+                {c.data.note && (
+                  <p class="contact-note" data-caret={caret(`contacts::${c.id}::note`, lang)}>
+                    {c.data.note}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="contact-pending">{t.contactPending}</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

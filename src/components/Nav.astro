@@ -1,29 +1,48 @@
 ---
 // Nav — brand + links. In-page anchors ("#kontakt") stay as they are, every other
-// path goes through withBase(). No JS, no burger.
+// path goes through href() (language + base). The other language sits beside the brand. No JS, no burger.
 import { business } from '@data/site.js';
-import { withBase } from '@lib/withBase';
+import { href, LANGUAGES, langOf, ui } from '@lib/i18n';
 
 interface Props {
   links?: { href: string; label: string }[];
+  /** The same page in the other language. */
+  other?: { href: string };
 }
 
-const { links = [] } = Astro.props;
-const hrefOf = (href: string) => (href.startsWith('#') ? href : withBase(href));
+const { links = [], other } = Astro.props;
+const lang = langOf(Astro.url);
+const SHORT = { de: 'De', ro: 'Ro' };
 ---
 
 <header class="nav">
   <div class="container nav-inner">
-    <a class="brand" href={withBase('/')}>
+    <a class="brand" href={href('/', lang)}>
       <span class="brand-name">{business.name}</span>
       <span class="brand-sub">{business.tagline}</span>
     </a>
 
+    {other && (
+      <div class="nav-lang">
+        {/* "De / Ro": the current language is underlined, the other one is the link */}
+        {(['de', 'ro'] as const).map((code, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true">/</span>}
+            {code === lang ? (
+              <span class="nav-lang-on" lang={code} aria-current="true" aria-label={LANGUAGES[code]}>{SHORT[code]}</span>
+            ) : (
+              <a href={other.href} lang={code} hreflang={code} aria-label={LANGUAGES[code]}>{SHORT[code]}</a>
+            )}
+          </>
+        ))}
+      </div>
+    )}
+
     {
       links.length > 0 && (
-        <nav class="nav-links" aria-label="Hauptnavigation">
+        <nav class="nav-links" aria-label={ui[lang].mainNav}>
           {links.map((l) => (
-            <a href={hrefOf(l.href)}>{l.label}</a>
+            <a href={href(l.href, lang)}>{l.label}</a>
           ))}
         </nav>
       )

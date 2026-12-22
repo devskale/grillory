@@ -2,6 +2,7 @@
 // RouteLink — a plain link "→ 70 m" (or "Eurospar → 70 m") that opens the walking route from the
 // house in the Stadtplan Wien. No button look on purpose (see AGENTS.md, Styling der Müllordnung).
 import { distance, mapLink, type Place } from '@lib/places';
+import { langOf, ui } from '@lib/i18n';
 
 interface Props {
   place: Place;
@@ -9,6 +10,7 @@ interface Props {
   short?: boolean;
 }
 const { place, short = false } = Astro.props;
+const { wayTo } = ui[langOf(Astro.url)];
 const dist = place.metres !== undefined ? distance(place.metres) : undefined;
 ---
 
@@ -17,8 +19,8 @@ const dist = place.metres !== undefined ? distance(place.metres) : undefined;
   href={mapLink(place)}
   target="_blank"
   rel="noopener"
-  title={`Weg zu ${place.address}`}
-  aria-label={`Weg zu ${place.label ? `${place.label}, ` : ''}${place.address}${dist ? `, ${dist}` : ''}`}
+  title={`${wayTo} ${place.address}`}
+  aria-label={`${wayTo} ${place.label ? `${place.label}, ` : ''}${place.address}${dist ? `, ${dist}` : ''}`}
 >
   {!short && place.label && <span class="bin-route-label">{place.label}</span>}
   <span class="bin-route-arrow" aria-hidden="true">→</span>

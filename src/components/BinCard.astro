@@ -7,6 +7,7 @@ import Icon from '@components/Icon.astro';
 import Mark from '@components/Mark.astro';
 import RouteLink from '@components/RouteLink.astro';
 import { cleanText } from '@lib/clean';
+import { caret, langOf, ui } from '@lib/i18n';
 import type { IconName } from '@lib/icons';
 import { shownPlaces } from '@lib/places';
 
@@ -15,7 +16,8 @@ interface Props {
 }
 const { bin } = Astro.props;
 const id = bin.id;
-const field = (name: string) => `waste::${id}::${name}`;
+const lang = langOf(Astro.url);
+const field = (name: string) => caret(`waste::${id}::${name}`, lang);
 const nearest = shownPlaces(bin)[0]; // sorted, nearest first
 ---
 
@@ -38,7 +40,7 @@ const nearest = shownPlaces(bin)[0]; // sorted, nearest first
     {bin.data.rejects.map((item, i) => (
       <li class="bin-no">
         <Mark glyph="x" size={18} class="mark--no" />
-        <span class="sr-only">Nicht: </span>
+        <span class="sr-only">{ui[lang].not}: </span>
         <span data-caret={field(`rejects.${i}`)}>{item}</span>
       </li>
     ))}

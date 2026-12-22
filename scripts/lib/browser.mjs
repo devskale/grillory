@@ -15,20 +15,21 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const PORT = Number(process.env.CDP_PORT ?? 9333);
+export const PORT = Number(process.env.CDP_PORT ?? 9333);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function openBrowser() {
+// A second browser at the same time needs its own port: openBrowser(PORT + 1).
+export async function openBrowser(port = PORT) {
   const profile = mkdtempSync(join(tmpdir(), 'grillory-chrome-'));
-  const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+  const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
   const exit = () => { try { chrome.kill(); } catch {} };
   process.once('exit', exit);
 
   let list;
   for (let i = 0; i < 60 && !list; i++) {
-    try { list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); } catch { await sleep(250); }
+    try { list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(250); }
   }
-  if (!list) throw new Error(`Chrome did not open the debugging port ${PORT} (is another probe still running?)`);
+  if (!list) throw new Error(`Chrome did not open the debugging port ${port} (is another probe still running?)`);
   const target = list.find((t) => t.type === 'page');
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error('CDP socket failed')); });
@@ -42,8 +43,14 @@ export async function openBrowser() {
     if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
     else if (m.method) { events.push(m); for (const l of listeners) l(m); }
   };
-  const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-  const waitFor = (method) => new Promise((r) => { const l = (m) => { if (m.method === method) { listeners.delete(l); r(m); } }; listeners.add(l); });
+  // Nothing waits forever: a lost browser or a page that never loads ends in an error that says so.
+  const LIMIT = 20_000;
+  const within = (what, start) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`no answer within ${LIMIT / 1000} s: ${what} (port ${port}, socket ${ws.readyState === 1 ? 'open' : 'closed'})`)), LIMIT);
+    start((v) => { clearTimeout(timer); resolve(v); });
+  });
+  const send = (method, params = {}) => within(method, (r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const waitFor = (method, what = method) => within(what, (r) => { const l = (m) => { if (m.method === method) { listeners.delete(l); r(m); } }; listeners.add(l); });
 
   await send('Page.enable');
   await send('Runtime.enable');
@@ -59,9 +66,7 @@ export async function openBrowser() {
     },
     /** Loads a page and waits until fonts and every image are in (lazy ones are forced eager). */
     async goto(url) {
-      const loaded = waitFor('Page.loadEventFired');
-      await send('Page.navigate', { url });
-      await loaded;
+      await Promise.all([waitFor('Page.loadEventFired', `load ${url}`), send('Page.navigate', { url })]);
       await sleep(250);
       await send('Runtime.evaluate', { expression: "for (const i of document.images) i.loading = 'eager'" });
       await send('Runtime.evaluate', { expression: "(async () => { await Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))); })()", awaitPromise: true });

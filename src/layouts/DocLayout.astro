@@ -6,7 +6,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { business } from '@data/site.js';
-import { withBase } from '@lib/withBase';
+import { caret, href, langOf, localizeAll, ui } from '@lib/i18n';
 import type { DocNode } from '@lib/content';
 
 interface Props {
@@ -15,6 +15,8 @@ interface Props {
 
 const { doc } = Astro.props;
 const { entry, path } = doc;
+const lang = langOf(Astro.url);
+const t = ui[lang];
 const parent = doc.parent;
 // Annex list on a parent page. An annex page has none: the nav leads back.
 // A legal page stands alone: no annex block.
@@ -22,33 +24,30 @@ const legalPage = Boolean(entry.data.legal);
 const annexes = legalPage || parent ? [] : doc.children;
 
 // Optional on a page: the floors of the house with their apartment numbers (src/content/floors).
-const floors = entry.data.floors ? (await getCollection('floors')).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id)) : [];
+const floors = entry.data.floors ? (await localizeAll(await getCollection('floors'), lang)).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id)) : [];
 const apartmentCount = floors.reduce((n, f) => n + f.data.wohnungen.length, 0);
-// Small numbers as words for the lead sentence (German).
-const WORDS = ['null', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
-const count = (n: number) => WORDS[n] ?? String(n);
 ---
 
 <BaseLayout title={`${entry.data.title} – ${business.name} ${business.tagline}`} description={entry.data.description} path={`${path}/`}>
   <article class="doc container">
-    {entry.data.kicker && <p class="kicker" data-caret={`docs::${entry.id}::kicker`}>{entry.data.kicker}</p>}
-    <h1 data-caret={`docs::${entry.id}::title`}>{entry.data.title}</h1>
+    {entry.data.kicker && <p class="kicker" data-caret={caret(`docs::${entry.id}::kicker`, lang)}>{entry.data.kicker}</p>}
+    <h1 data-caret={caret(`docs::${entry.id}::title`, lang)}>{entry.data.title}</h1>
 
     {
       floors.length > 0 && (
         <>
           <p class="doc-lead">
-            Das Haus hat {floors.length === 1 ? 'ein' : count(floors.length)} {floors.length === 1 ? 'Geschoß' : 'Geschoße'} mit {count(apartmentCount)} Wohnungen.
+            {t.floors(floors.length, apartmentCount)}
           </p>
           <ul class="floor-list">
             {floors.map((f) => (
               <li class="floor-row">
-                <span class="floor-label" data-caret={`floors::${f.id}::label`}>
+                <span class="floor-label" data-caret={caret(`floors::${f.id}::label`, lang)}>
                   {f.data.label}
                 </span>
                 <ul class="apt-list">
                   {f.data.wohnungen.map((w, i) => (
-                    <li class="apt" data-caret={`floors::${f.id}::wohnungen.${i}`}>
+                    <li class="apt" data-caret={caret(`floors::${f.id}::wohnungen.${i}`, lang)}>
                       {w}
                     </li>
                   ))}
@@ -60,7 +59,7 @@ const count = (n: number) => WORDS[n] ?? String(n);
       )
     }
 
-    {entry.data.lead && <p class="doc-lead" data-caret={`docs::${entry.id}::lead`}>{entry.data.lead}</p>}
+    {entry.data.lead && <p class="doc-lead" data-caret={caret(`docs::${entry.id}::lead`, lang)}>{entry.data.lead}</p>}
 
     {/* Optional structured guide (e.g. the waste sorting help) between lead and body. */}
     <div class="doc-main">
@@ -74,11 +73,11 @@ const count = (n: number) => WORDS[n] ?? String(n);
     {
       annexes.length > 0 && (
         <aside class="doc-annex">
-          <h2>Anhänge</h2>
+          <h2>{t.annexes}</h2>
           <ul>
             {annexes.map((a) => (
               <li>
-                <a href={withBase(`${a.path}/`)}>
+                <a href={href(`${a.path}/`, lang)}>
                   <strong>{a.entry.data.title}</strong>
                   {a.entry.data.kicker && <span>{a.entry.data.kicker}</span>}
                 </a>

@@ -1,6 +1,7 @@
 // Shared content access: site copy, document pages (Hausordnung + annexes), nav.
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { cleanText } from './clean';
+import { localize, localizeAll, ui, type Lang } from './i18n';
 
 export type SiteEntry = CollectionEntry<'site'>;
 export type DocEntry = CollectionEntry<'docs'>;
@@ -21,16 +22,16 @@ type Ordered = { id: string; data: { order: number } };
 const byOrder = (a: Ordered, b: Ordered) => a.data.order - b.data.order || a.id.localeCompare(b.id);
 const byOrderNode = (a: DocNode, b: DocNode) => byOrder(a.entry, b.entry);
 
-export async function getSite(): Promise<SiteEntry> {
+export async function getSite(lang: Lang = 'de'): Promise<SiteEntry> {
   const site = await getEntry('site', 'grillory');
   if (!site) throw new Error('src/content/site/grillory.md fehlt (Collection `site`).');
-  return site;
+  return localize(site, lang);
 }
 
 // Document pages: filename = slug. `parent` nests a page under another one
 // (one level only). Invalid parents fail the build — early, not in the browser.
-export async function getDocs() {
-  const entries = [...(await getCollection('docs'))].sort(byOrder);
+export async function getDocs(lang: Lang = 'de') {
+  const entries = (await localizeAll(await getCollection('docs'), lang)).sort(byOrder);
   const nodes = new Map<string, DocNode>();
   for (const entry of entries) {
     nodes.set(entry.id, { entry, id: entry.id, path: '', parent: null, children: [], siblings: [] });
@@ -65,11 +66,11 @@ export async function getDocs() {
 
 // One nav for every page: on the home page the section anchors, elsewhere a
 // "Start" link; then the top-level document pages; then contact.
-export async function buildNav(opts: { anchors?: NavLink[]; contact: string }): Promise<NavLink[]> {
-  const docs = await getDocs();
+export async function buildNav(opts: { anchors?: NavLink[]; contact: string }, lang: Lang = 'de'): Promise<NavLink[]> {
+  const docs = await getDocs(lang);
   const onHome = Boolean(opts.anchors);
   return [
-    ...(onHome ? [] : [{ href: '/', label: 'Start' }]),
+    ...(onHome ? [] : [{ href: '/', label: ui[lang].start }]),
     ...(opts.anchors ?? []),
     ...docs.top.map((d) => ({ href: `${d.path}/`, label: d.entry.data.title })),
     { href: onHome ? '#kontakt' : '/#kontakt', label: opts.contact },

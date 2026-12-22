@@ -5,7 +5,7 @@
 #   pnpm check                        → BASE=/grillory
 #   BASE=/grillory-stage pnpm check   → Staging-Build
 #
-# Geprüft wird pro Seite: genau ein H1, Titel + Beschreibung, lang="de-AT", keine
+# Geprüft wird pro Seite: genau ein H1, Titel + Beschreibung, Sprache (de-AT / ro) und Sprachwechsel, keine
 # Editor-Marker, keine ungerenderten Literale, jedes interne Link-Ziel existiert,
 # jeder Anker (#id) existiert auf der Zielseite. „Platzhalter" ist nur ein Hinweis.
 # Exit 1 bei Fehlern. Löszt nie .astro/ (der Editor-Daemon hält dort seinen Zustand).
@@ -52,7 +52,10 @@ for f in pages:
     if not desc or not desc.group(1).strip(): bad('keine meta description')
     h1 = len(re.findall(r'<h1[\s>]', html))
     if h1 != 1: bad(f'{h1}× H1 (erwartet 1)')
-    if 'lang="de-AT"' not in html: bad('lang="de-AT" fehlt')
+    want = 'ro' if path.startswith('/ro/') else 'de-AT'
+    if f'<html lang="{want}"' not in html: bad(f'lang="{want}" fehlt')
+    twin = path[3:] if want == 'ro' else '/ro' + path
+    if f'href="{BASE}{twin}"' not in html: bad(f'Sprachwechsel fehlt → {twin}')
     if 'data-caret' in html: bad('data-caret-Marker im Build')
     if re.search(r'(href|src)="\{', html): bad('ungerenderte {…}-Literale')
     if f == 'dist/index.html' and f'href="{BASE}/favicon.svg"' not in html:
@@ -91,6 +94,13 @@ for f in pages:
     ph = text.count('Platzhalter')
     if ph: hints.append(f'{path}: {ph}× „Platzhalter"')
     rows.append((path, (title.group(1).strip() if title else '—')[:46], h1, words, errs))
+
+# Rumänisch: jede deutsche Datei hat eine Übersetzung (sonst steht dort der deutsche Text), keine verwaiste
+de = {os.path.relpath(f, 'src/content') for f in glob.glob('src/content/**/*.md', recursive=True)}
+ro = {f[3:] for f in de if f.startswith('ro/')}
+de = {f for f in de if not f.startswith('ro/')}
+for f in sorted(de - ro): hints.append(f'ro/{f} fehlt — die rumänische Seite zeigt dort Deutsch')
+for f in sorted(ro - de): errors.append(f'src/content/ro/{f}: kein deutsches Gegenstück')
 
 w = max(len(r[0]) for r in rows) if rows else 10
 print(f'{"Seite":<{w}}  {"Titel":<48} H1  Wörter  Fehler')

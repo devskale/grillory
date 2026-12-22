@@ -30,7 +30,7 @@ pnpm preview        # Build lokal ausliefern: http://localhost:4321/grillory/
 pnpm ship stage     # Staging von Hand deployen (analog live;  --dry = ohne Upload)
                     # (heißt ship: `pnpm deploy` ist ein eingebautes pnpm-Kommando und erreicht das Skript nicht)
 pnpm check         # Build + Seiten-Checks (ein H1, Titel, Links, Anker, Marker, Präfix)
-pnpm verify        # die Seite im echten Browser prüfen: Desktop + Handy, Netzwerk, JS, Überlauf, Layout-Regeln
+pnpm verify        # die Seite im echten Browser prüfen: 6 Breiten (320, 360, 390, 768, 1024, 1280), Netzwerk, JS, Überlauf, Layout-Regeln
 pnpm verify --dev  # dasselbe gegen den laufenden Editor-Server (inkl. /admin)
 pnpm shoot <css>   # einen Abschnitt fotografieren (--page, --card, --phone, --scale, --dev)
 pnpm page /hausordnung/ [--outline] [--json] [--source local|staging|live]   # gerenderte Seite lesen
@@ -215,7 +215,17 @@ Eine eigene „Anfrage Wohnung“-Sektion gab es kurz und wurde als redundant en
   Müllordnung fast ohne Scrollen auf den Bildschirm, alle Kacheln sind gleich groß — `pnpm verify`: `oneScreen`, `tileSize`.
   Darum: jede Zeile höchstens etwa 18 Zeichen, Foto-Text im Bild, Zeiten und Links am Computer neben den Fotos (Fotos nie flacher als 16:9).
 - **Keine Redundanz:** keine Brotkrumen, auf Anhang-Seiten keine Liste der anderen Seiten (das Menü reicht).
-- **Zweite Sprache:** Rumänisch ist geplant, aber erst auf Ansage des Eigentümers (22.12.) — bis dahin nur Deutsch.
+- **Breiten in Stufen, nicht in vw** (Eigentümer, 22.12.): Müllordnung unter 340 px 1 Kachel je Reihe, ab 340 2, ab 600 3 (Haus darüber,
+  genau 2 Kacheln breit), ab 1000 Haus neben den Sammelstellen. Menü ab 1100 einzeilig, darunter Links als eine wischbare Zeile.
+- **Zweite Sprache: Rumänisch** (Eigentümer, 22.12.) unter `/ro/…`, gleiche Slugs; der Sprachwechsel „De / Ro“ steht im Kopf jeder Seite (aktive Sprache unterstrichen).
+  Deutsch ist die Quelle. `src/content/ro/<collection>/<id>.md` enthält **nur** übersetzte Felder und den übersetzten Rumpf —
+  Adressen, Koordinaten, Icons, Reihenfolge kommen immer aus der deutschen Datei. Feste Wörter der Vorlagen: `ui` in `lib/i18n.ts`.
+  - **Wer einen deutschen Text ändert, ändert die rumänische Datei mit** (Termine der Problemstoffe: auch `ro/docs/muellordnung.md`).
+    Fehlt eine Übersetzung, steht dort der deutsche Text; `pnpm check` meldet das als Hinweis. Veraltete Übersetzungen meldet nichts.
+  - Rumänisch wird agentisch gepflegt (`pnpm content set ro/waste/10-restmuell tip "…"`), nicht im Editor: `caret()` setzt die
+    Marker nur auf deutschen Seiten, sonst schriebe ein Klick in die deutsche Datei.
+  - Zeichen ș/ț mit Komma, nie ş/ţ mit Cedille. Geist Sans hat kein Latin-Ext → `styles/fonts-latin-ext.css`.
+  - Icons der Dokumentseiten hängen an der Überschrift-ID: rumänisches Stichwort steht je Regel in `:is(…)`.
 - Layout bewusst schlicht (`DocLayout.astro`) — Visuelles kommt später.
 
 ## Zwei Wege, die Seite zu ändern
@@ -267,7 +277,8 @@ scripts/
   lib/browser.mjs      ← Headless-Chrome über CDP (nur Node ≥ 22, kein Puppeteer)
   read-page.mjs        ← pnpm page: gerenderte Seite als Text/Gliederung ausgeben
 src/
-  pages/index.astro     ← Startseite: Haus/Skizze · Für Mieter · Verwaltung · FAQ · Kontakt
+  pages/index.astro, pages/ro/index.astro ← nur <HomePage />
+  components/HomePage.astro  ← Startseite: Haus/Skizze · Für Mieter · Verwaltung · FAQ · Kontakt
   pages/[...path].astro ← jede Dokumentseite: /<slug>/ bzw. /<parent>/<slug>/
   layouts/BaseLayout.astro   ← EINZIGER <head> (SEO, Fonts, Canonical, robots) + LiveWidget
   layouts/DocLayout.astro     ← Dokumentseite: Titel, Lead, Slot „guide", Text, Anhänge
@@ -284,11 +295,13 @@ src/
   content/waste/*.md         ← Tonnen der Trenn-Hilfe (eine Datei je Tonne oder Abfallart)
   content/donts/*.md         ← „So nicht“ der Müllordnung: Fotos (assets/donts/)
   content/contacts/*.md      ← Kontakte: Hausverwaltung, Hausbetreuung (eine Datei je Funktion)
+  content/ro/<collection>/*.md ← rumänische Übersetzung (nur übersetzte Felder + Rumpf)
   content/faqs/*.md          ← Häufige Fragen der Startseite (eine Datei je Frage)
   content.config.ts     ← Schemas der Collections
   data/site.js          ← Brand, draft-Flag, Kontaktdaten
   lib/withBase.ts      ← JEDER root-absolute Pfad läuft hier durch
   lib/content.ts       ← Seiten-Baum (docs, parent/Anhänge) + Nav
+  lib/i18n.ts          ← Sprachen: langOf(URL), href(), localize() (ro über de), ui-Wörter
   lib/clean.ts         ← unsichtbare Caret-Zeichen aus Werten entfernen (Editor-Anfragen)
   lib/icons.ts         ← Icon-Registry: 3D-Icons mit Kachelfarbe + die vier Linien-Glyphen (house, pin, check, x)
   styles/global.css    ← Tokens → Base → Komponenten

@@ -172,6 +172,9 @@ importers:
       '@caretcms/core':
         specifier: link:../caretcms-upstream/packages/core
         version: link:../caretcms-upstream/packages/core
+      '@fontsource/geist':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/geist-mono':
         specifier: ^5.3.0
         version: 5.3.1
@@ -397,6 +400,9 @@ packages:
 
   '@fontsource/geist-sans@5.3.1':
     resolution: {integrity: sha512-uSKsOZOxmOnGwLeliFyzojmLwTrVoi45AzY2bOPUOwQP7dBl14y8ck0TpwX9filu59SjdLUOZMItNxBL1xzRRA==}
+
+  '@fontsource/geist@5.3.1':
+    resolution: {integrity: sha512-6qMzazwZ7/0dEGlaMOdLrTa79YpWIEs/OLQ7OOD2K2dSnAguZj08gcVa6/6rviX7Gp+OLMaUYRpA8xnW37A0+w==}
 
   '@fontsource/instrument-serif@5.3.1':
     resolution: {integrity: sha512-Z1xRLMeqGfl774ebhwMG7LeOjheQVb/y8vonL7stYirkT/tKA506JJr2Pa0gwHBaiYMMf6CN+cw9bpPhBKdhHQ==}
@@ -1785,6 +1791,8 @@ snapshots:
   '@fontsource/geist-mono@5.3.1': {}
 
   '@fontsource/geist-sans@5.3.1': {}
+
+  '@fontsource/geist@5.3.1': {}
 
   '@fontsource/instrument-serif@5.3.1': {}
 

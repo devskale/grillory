@@ -1,14 +1,12 @@
 {
   "_": "Fälle für pnpm verify — was geprüft wird, steht hier; scripts/verify.mjs ist nur die Engine. 'admin' (der Editor) gibt es nur am Editor-Server → pnpm verify --dev.",
   "viewports": [
-    {
-      "name": "desktop",
-      "width": 1280
-    },
-    {
-      "name": "phone",
-      "width": 390
-    }
+    { "name": "desktop", "width": 1280 },
+    { "name": "phone", "width": 390 },
+    { "name": "small", "width": 360 },
+    { "name": "tiny", "width": 320 },
+    { "name": "tablet", "width": 768 },
+    { "name": "laptop", "width": 1024 }
   ],
   "pages": [
     "",
@@ -17,7 +15,14 @@
     "hausordnung/muellordnung/",
     "hausordnung/parkplatzordnung/",
     "impressum/",
-    "datenschutz/"
+    "datenschutz/",
+    "ro/",
+    "ro/das-haus/",
+    "ro/hausordnung/",
+    "ro/hausordnung/muellordnung/",
+    "ro/hausordnung/parkplatzordnung/",
+    "ro/impressum/",
+    "ro/datenschutz/"
   ],
   "page": {
     "maxH1": 1,
@@ -25,6 +30,9 @@
     "noBrokenImages": true,
     "noHttpResponse": 400,
     "noJsExceptions": true
+  },
+  "nav": {
+    "_": "Kopf: Links in einer Zeile, Sprachwechsel „De / Ro“ auf Höhe der Marke."
   },
   "layout": {
     "_": "Die Regeln des Design-Systems (AGENTS.md „Ein System, keine Seiten-Sonderfälle“).",

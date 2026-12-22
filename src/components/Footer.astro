@@ -3,14 +3,17 @@
 // are added once the Impressum/Datenschutz pages exist (no dead links).
 import { getCollection } from 'astro:content';
 import { business } from '@data/site.js';
-import { withBase } from '@lib/withBase';
 import { cleanText } from '@lib/clean';
 import { getDocs } from '@lib/content';
+import { href, langOf, localizeAll, ui } from '@lib/i18n';
+
+const lang = langOf(Astro.url);
+const t = ui[lang];
 
 const year = new Date().getFullYear();
 // Legal pages (Impressum, Datenschutz) exist only before go-live — the links appear with them.
-const legal = (await getDocs()).legal;
-const contacts = (await getCollection('contacts')).sort(
+const legal = (await getDocs(lang)).legal;
+const contacts = (await localizeAll(await getCollection('contacts'), lang)).sort(
   (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
 );
 ---
@@ -43,9 +46,10 @@ const contacts = (await getCollection('contacts')).sort(
 
     <div class="footer-meta">
       {legal.map((l) => (
-        <a href={withBase(`${l.path}/`)}>{l.entry.data.title}</a>
+        <a href={href(`${l.path}/`, lang)}>{l.entry.data.title}</a>
       ))}
-      <a href={withBase('/')}>Nach oben</a>
+      <a href={href('/', lang)}>{t.toTop}</a>
+      {t.translationNote && <span>{t.translationNote}</span>}
       <span>© {year}{business.legalName ? ` ${business.legalName}` : ''}</span>
     </div>
   </div>

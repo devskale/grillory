@@ -157,4 +157,24 @@ const donts = defineCollection({
       .refine((d) => d.kind === 'dont' || d.icon, { message: 'Ein „do“ braucht ein icon.' }),
 });
 
-export const collections = { site, sections, docs, contacts, faqs, floors, waste, donts };
+// Romanian — one file per German entry, same path below ro/ (ro/waste/10-restmuell.md …). Holds ONLY
+// translated fields and the translated body; facts stay in the German file. See lib/i18n.ts.
+const text = z.string().optional();
+const ro = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/ro' }),
+  schema: z
+    .object({
+      title: text, kicker: text, description: text, lead: text, // docs, sections, waste, donts
+      heroKicker: text, heroTitle: text, heroLead: text, heroCta: text, heroRequest: text, heroImageAlt: text,
+      anliegenButton: text, faqTitle: text, contactTitle: text, contactLead: text, docsTitle: text, docsLead: text,
+      metaDescription: text, // site
+      role: text, city: text, note: text, // contacts
+      q: text, a: text, // faqs
+      label: text, // floors
+      accepts: z.array(z.string()).optional(), rejects: z.array(z.string()).optional(), tip: text, // waste
+      alt: text, // donts
+    })
+    .strict(),
+});
+
+export const collections = { site, sections, docs, contacts, faqs, floors, waste, donts, ro };

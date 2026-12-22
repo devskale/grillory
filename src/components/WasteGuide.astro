@@ -8,17 +8,21 @@ import { Image } from 'astro:assets';
 import Mark from '@components/Mark.astro';
 import BinCard from '@components/BinCard.astro';
 import { cleanText } from '@lib/clean';
+import { caret, langOf, localizeAll, ui } from '@lib/i18n';
 
-const bins = [...(await getCollection('waste'))].sort(
+const lang = langOf(Astro.url);
+const t = ui[lang];
+
+const bins = (await localizeAll(await getCollection('waste'), lang)).sort(
   (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
 );
-const donts = [...(await getCollection('donts'))]
+const donts = (await localizeAll(await getCollection('donts'), lang))
   .filter((r) => r.data.kind === 'dont')
   .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
 
 const zones = [
-  { id: 'im-haus', kind: 'home', title: 'Im Haus', bins: bins.filter((b) => b.data.home) },
-  { id: 'sammelstellen', kind: 'away', title: 'Öffentliche Sammelstellen', bins: bins.filter((b) => !b.data.home) },
+  { id: 'im-haus', kind: 'home', title: t.inHouse, bins: bins.filter((b) => b.data.home) },
+  { id: 'sammelstellen', kind: 'away', title: t.publicBins, bins: bins.filter((b) => !b.data.home) },
 ].filter((z) => z.bins.length > 0);
 ---
 
@@ -36,7 +40,7 @@ const zones = [
 {
   donts.length > 0 && (
     <section class="rules" aria-labelledby="so-nicht">
-      <h2 id="so-nicht" class="sr-only">So nicht</h2>
+      <h2 id="so-nicht" class="sr-only">{t.notLikeThis}</h2>
       <ul class="donts-list">
         {donts.map((d) => (
           <li class="dont">
@@ -47,7 +51,7 @@ const zones = [
               )}
               <Mark glyph="x" size={18} class="dont-mark" />
             </div>
-            <p class="rule-title" data-caret={`donts::${d.id}::title`}>
+            <p class="rule-title" data-caret={caret(`donts::${d.id}::title`, lang)}>
               {d.data.title}
             </p>
           </li>

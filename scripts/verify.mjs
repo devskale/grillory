@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// verify.mjs — die Seite im echten Browser prüfen, nicht hinsehen: jede Seite in Desktop UND Handy,
+// verify.mjs — die Seite im echten Browser prüfen, nicht hinsehen: jede Seite in allen Breiten der Fixture (320 bis 1280),
 // alle Netzwerk-Antworten, JS-Fehler, Überlauf, Bilder — dazu die Layout-Regeln des Design-Systems
 // (4-px-Abstände, .media-Ausrichtung, .inline-Zeilen, keine Rahmen, ✗/✓-Grenzen je Tonne).
 // Die Fälle stehen in scripts/fixtures/verify.json; dieser Code ist nur die Engine.
@@ -12,7 +12,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openBrowser } from './lib/browser.mjs';
+import { openBrowser, PORT } from './lib/browser.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cases = JSON.parse(readFileSync(join(root, 'scripts/fixtures/verify.json'), 'utf8'));
@@ -41,35 +41,52 @@ for (const f of readdirSync(join(root, 'src/content/waste')).filter((f) => f.end
 }
 const findings = [];
 const results = {};
-const browser = await openBrowser();
-try {
-  for (const vp of cases.viewports) {
-    await browser.viewport({ width: vp.width, mobile: vp.name === 'phone' });
-    results[vp.name] = {};
-    for (const p of [...cases.pages, ...(args.has('--dev') ? cases.devPages ?? [] : [])]) {
-      const from = browser.events.length;
-      await browser.goto(ORIGIN + p);
-      await new Promise((r) => setTimeout(r, 600));
-      const ev = browser.events.slice(from);
-      const resp = ev.filter((m) => m.method === 'Network.responseReceived').map((m) => m.params.response);
-      const http = resp.filter((x) => x.status >= cases.page.noHttpResponse).map((x) => `${x.status} ${x.url.replace(ORIGIN, '/')}`);
-      const netfail = ev.filter((m) => m.method === 'Network.loadingFailed' && !m.params.canceled).map((m) => `${m.params.errorText} (${m.params.type})`);
-      const js = ev.filter((m) => m.method === 'Runtime.exceptionThrown').map((m) => (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).split('\n')[0]);
-      const checks = await browser.eval(`(${PAGE_CHECKS})(${JSON.stringify([cases.layout, cases.page])}, ${JSON.stringify(HOME)})`).then((x) => x).catch((e) => [{ rule: 'engine', ok: false, value: String(e.message).slice(0, 200) }]);
-      const rows = [
-        { rule: 'http', ok: http.length === 0, value: http.length ? http.join(', ') : resp.length + ' responses ok' },
-        { rule: 'network', ok: netfail.length === 0, value: netfail.join(', ') || 'ok' },
-        { rule: 'js', ok: !(cases.page.noJsExceptions && js.length), value: js.join(' | ') || 'ok' },
-        ...checks,
-      ];
-      const bad = rows.filter((x) => !x.ok);
-      results[vp.name]['/' + p] = rows;
-      for (const b of bad) findings.push({ viewport: vp.name, page: '/' + p, ...b });
-      if (!jsonOut) console.log(`  ${vp.name.padEnd(7)} /${p.padEnd(30)} ${bad.length ? '✗' : '✓'}  ${rows.filter((x) => ['media', 'inline', 'cards', 'borders', 'spacingGrid', 'tileLines'].includes(x.rule)).map((x) => x.rule + ':' + x.value).join(' · ')}`);
+// One short-lived browser per viewport, three at a time (more would only fight for the CPU). Short on
+// purpose: a Chrome with a fresh profile quits by itself after about 30 s on macOS (measured 22.12.).
+const LANES = 3;
+const byViewport = cases.viewports.map(() => ({ lines: [], found: [] }));
+const queue = cases.viewports.map((vp, n) => ({ vp, n }));
+const runs = Array.from({ length: LANES }, async () => {
+  for (let job; (job = queue.shift()); ) {
+    const { vp, n } = job;
+    const { lines, found } = byViewport[n];
+    const browser = await openBrowser(PORT + n);
+    try {
+      await browser.viewport({ width: vp.width, mobile: vp.width < 700 });
+      results[vp.name] = {};
+      for (const p of [...cases.pages, ...(args.has('--dev') ? cases.devPages ?? [] : [])]) {
+        const from = browser.events.length;
+        await browser.goto(ORIGIN + p);
+        await new Promise((r) => setTimeout(r, 600));
+        const ev = browser.events.slice(from);
+        const resp = ev.filter((m) => m.method === 'Network.responseReceived').map((m) => m.params.response);
+        const http = resp.filter((x) => x.status >= cases.page.noHttpResponse).map((x) => `${x.status} ${x.url.replace(ORIGIN, '/')}`);
+        const netfail = ev.filter((m) => m.method === 'Network.loadingFailed' && !m.params.canceled).map((m) => `${m.params.errorText} (${m.params.type})`);
+        const js = ev.filter((m) => m.method === 'Runtime.exceptionThrown').map((m) => (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).split('\n')[0]);
+        const checks = await browser.eval(`(${PAGE_CHECKS})(${JSON.stringify([cases.layout, cases.page])}, ${JSON.stringify(HOME)})`).then((x) => x).catch((e) => [{ rule: 'engine', ok: false, value: String(e.message).slice(0, 200) }]);
+        const rows = [
+          { rule: 'http', ok: http.length === 0, value: http.length ? http.join(', ') : resp.length + ' responses ok' },
+          { rule: 'network', ok: netfail.length === 0, value: netfail.join(', ') || 'ok' },
+          { rule: 'js', ok: !(cases.page.noJsExceptions && js.length), value: js.join(' | ') || 'ok' },
+          ...checks,
+        ];
+        const bad = rows.filter((x) => !x.ok);
+        results[vp.name]['/' + p] = rows;
+        for (const b of bad) found.push({ viewport: vp.name, page: '/' + p, ...b });
+        lines.push(`  ${vp.name.padEnd(7)} /${p.padEnd(30)} ${bad.length ? '✗' : '✓'}  ${rows.filter((x) => ['media', 'inline', 'cards', 'borders', 'spacingGrid', 'tileLines'].includes(x.rule)).map((x) => x.rule + ':' + x.value).join(' · ')}`);
+      }
+    } finally {
+      await browser.close();
     }
   }
+});
+try {
+  await Promise.all(runs);
+  for (const { lines, found } of byViewport) {
+    if (!jsonOut) lines.forEach((l) => console.log(l));
+    findings.push(...found);
+  }
 } finally {
-  await browser.close();
   if (preview) { try { process.kill(preview.pid); } catch {} const { execSync } = await import('node:child_process'); try { execSync("lsof -nP -t -iTCP:4399 -sTCP:LISTEN | xargs kill 2>/dev/null", { stdio: 'ignore' }); } catch {} }
 }
 

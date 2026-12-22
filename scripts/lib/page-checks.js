@@ -16,6 +16,13 @@ const cs = (el) => getComputedStyle(el), r = (el) => el.getBoundingClientRect();
   out.push({ rule: 'noHorizontalOverflow', ok: !P.noHorizontalOverflow || ox <= 1, value: ox, want: '≤ 1px' });
   const broken = [...document.images].filter((i) => !i.complete || !i.naturalWidth).length;
   out.push({ rule: 'noBrokenImages', ok: !P.noBrokenImages || broken === 0, value: broken, want: 0 });
+  // — header: the links stay on one line, "De / Ro" stands beside the brand
+  const links = [...document.querySelectorAll('.nav-links a')], brand = document.querySelector('.brand'), lang = document.querySelector('.nav-lang');
+  if (brand && lang) {
+    const mid = (e) => r(e).top + r(e).height / 2;
+    const rows = new Set(links.map((a) => Math.round(r(a).top))).size, beside = Math.abs(mid(brand) - mid(lang)) < 14;
+    out.push({ rule: 'nav', ok: rows <= 1 && beside, value: rows + ' rows, De/Ro ' + (beside ? 'beside' : 'not beside') + ' the brand', want: '1 row, beside' });
+  }
   // — spacing on the 4 px grid (component margins, paddings, gaps — typography in em is exempt)
   const off = {};
   for (const el of document.querySelectorAll('main *, footer *')) {
@@ -34,6 +41,14 @@ const cs = (el) => getComputedStyle(el), r = (el) => el.getBoundingClientRect();
   const measureCards = () => {
   for (const sel of L.cards) for (const card of document.querySelectorAll(sel)) {
     const c = r(card);
+    // text can run out of a box that itself fits — measure the words too
+    const words = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      const el = words.currentNode.parentElement; if (!words.currentNode.data.trim() || !vis(el)) continue;
+      const rg = document.createRange(); rg.selectNodeContents(words.currentNode);
+      const over = Math.max(...[...rg.getClientRects()].map((q) => q.right - c.right), 0);
+      if (over > 0.6) cardBad.push({ card: tag(card), el: 'text „' + words.currentNode.data.trim().slice(0, 30) + '“', over: +over.toFixed(1) });
+    }
     for (const el of card.querySelectorAll('*')) { if (!vis(el)) continue; const b = r(el); if (b.right > c.right + 0.6 || b.left < c.left - 0.6) cardBad.push({ card: tag(card), name: card.querySelector('strong,h3')?.textContent.trim().slice(0, 20), el: tag(el), over: +Math.max(b.right - c.right, c.left - b.left).toFixed(1) }); }
   }
   };
