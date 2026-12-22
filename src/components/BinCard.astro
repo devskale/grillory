@@ -1,112 +1,47 @@
 ---
-// BinCard — one bin of the Müllordnung (src/content/waste/): 3D icon, title, then the ONE-SECOND
-// signal — a small line-drawn house on a green tile (this bin is in the house) or a pin on a blue
-// tile (outside, take it there) — before the place and the way ("→ 150 m"), "Mehr dazu" (the MA 48
-// page), then ✓ what goes in, ✗ what does not, notes. Tenants who read no German read the signs.
+// BinCard — one bin of the Müllordnung (src/content/waste/) as a tile, everything visible at once
+// (owner, 22.12.): picture, name, distance = link to the walking route; one ✓ with three lines, one ✗ with
+// one line, one tip. Whether it stands in the house says the zone around it (WasteGuide).
 import type { CollectionEntry } from 'astro:content';
 import Icon from '@components/Icon.astro';
 import Mark from '@components/Mark.astro';
 import RouteLink from '@components/RouteLink.astro';
 import { cleanText } from '@lib/clean';
-import type { GlyphName, IconName } from '@lib/icons';
-import { shownPlaces, toPlace } from '@lib/places';
+import type { IconName } from '@lib/icons';
+import { shownPlaces } from '@lib/places';
 
 interface Props {
   bin: CollectionEntry<'waste'>;
 }
 const { bin } = Astro.props;
-// Icon names are looked up — strip Caret's binding characters first (see lib/clean.ts).
-const iconOf = (name: string): IconName => cleanText(name) as IconName;
 const id = bin.id;
 const field = (name: string) => `waste::${id}::${name}`;
-const places = shownPlaces(bin);
-// The MA 48 page of this bin (url, validated by the schema) — stripped of Caret's binding characters
-const info = bin.data.info ? cleanText(bin.data.info) : undefined;
+const nearest = shownPlaces(bin)[0]; // sorted, nearest first
 ---
 
 <article class="bin" aria-labelledby={`bin-${id}`}>
-  <header class="bin-head media">
-    <Icon name={iconOf(bin.data.icon)} size={80} />
-      <h3 id={`bin-${id}`} data-caret={field('title')}>
-        {bin.data.title}
-      </h3>
-      {/* House bins: "↓ Im Haus". City bins: chip + walking route "→ 150 m". */}
-      {bin.data.home && (
-        <p class="bin-meta inline">
-          {/* the house IS the word: this bin stands in the house */}
-          <Mark glyph="house" size={13} class="bin-sign" />
-          <span class="bin-sign-text">Im Haus</span>
-          {info && <a class="bin-info" href={info} target="_blank" rel="noopener noreferrer">Mehr dazu</a>}
-        </p>
-      )}
-      {!bin.data.home && (
-        <p class="bin-meta inline">
-          {/* With named places (Pfand: "Eurospar → 70 m") the names say it all */}
-          {/* the pin IS the word: outside — take it there (the place name follows for those who read) */}
-          <Mark glyph="pin" size={13} class="bin-sign" />
-          {!bin.data.allPlaces && (
-            <span class="bin-where">
-              <span data-caret={field('where')}>{bin.data.where}</span>
-            </span>
-          )}
-          {places.map((place) => <RouteLink place={place} />)}
-          {info && <a class="bin-info" href={info} target="_blank" rel="noopener noreferrer">Mehr dazu</a>}
-        </p>
-      )}
-  </header>
-
-  {bin.data.gallery.length > 0 && (
-  <ul class="bin-gallery">
-    {bin.data.gallery.map((entry) => {
-      const [icon, ...rest] = cleanText(entry).split(':');
-      const [label, examples] = rest.join(':').split('|');
-      return (
-        <li class="media">
-          <Icon name={iconOf(icon)} size={96} />
-          <div>
-            <strong>{label}</strong>
-            {examples && <span>{examples}</span>}
-          </div>
-        </li>
-      );
-    })}
+  {/* Icon names are looked up — strip Caret's binding characters first (see lib/clean.ts). */}
+  <Icon name={cleanText(bin.data.icon) as IconName} size={36} />
+  <div class="bin-name">
+    <h3 id={`bin-${id}`} data-caret={field('title')}>
+      {bin.data.title}
+    </h3>
+    {nearest && <RouteLink place={nearest} short />}
+  </div>
+  <ul class="bin-lines">
+    {bin.data.accepts.map((item, i) => (
+      <li>
+        {i === 0 && <Mark glyph="check" size={18} class="mark--yes" />}
+        <span data-caret={field(`accepts.${i}`)}>{item}</span>
+      </li>
+    ))}
+    {bin.data.rejects.map((item, i) => (
+      <li class="bin-no">
+        <Mark glyph="x" size={18} class="mark--no" />
+        <span class="sr-only">Nicht: </span>
+        <span data-caret={field(`rejects.${i}`)}>{item}</span>
+      </li>
+    ))}
   </ul>
-)}
-
-<div class="bin-row media bin-row--yes">
-    <Mark glyph="check" class="mark--yes" />
-    <p class="sr-only" id={`yes-${id}`}>
-      Das gehört hinein
-    </p>
-    <ul aria-labelledby={`yes-${id}`}>
-      {bin.data.accepts.map((item, i) => (
-        <li data-caret={field(`accepts.${i}`)}>{item}</li>
-      ))}
-    </ul>
-  </div>
-  <div class="bin-row media bin-row--no">
-    <Mark glyph="x" class="mark--no" />
-    <p class="sr-only" id={`no-${id}`}>
-      Das gehört nicht hinein
-    </p>
-    {/* Plain words, separated by dots — like the ✓ line. No arrows, no target icons: less is more. */}
-    <ul aria-labelledby={`no-${id}`}>
-      {bin.data.rejects.map((item, i) => (
-        <li data-caret={field(`rejects.${i}`)}>{item}</li>
-      ))}
-    </ul>
-  </div>
-
-  {bin.data.note && <p class="bin-note" data-caret={field('note')}>{bin.data.note}</p>}
-
-  {bin.data.mobile && (() => {
-    const place = bin.data.mobileCoords ? toPlace('mobile Sammelstelle', bin.data.mobileCoords) : undefined;
-    return (
-      <p class="bin-mobile">
-        <span data-caret={field('mobile')}>{bin.data.mobile}</span>
-        {place && <RouteLink place={place} />}
-      </p>
-    );
-  })()}
-
+  {bin.data.tip && <p class="bin-tip" data-caret={field('tip')}>{bin.data.tip}</p>}
 </article>

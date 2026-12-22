@@ -11,14 +11,12 @@ accepts:
   - "Gemüse"
   - "Kaffeesud"
 rejects:
-  - "Fleisch"
-  - "Plastiksackerl"
-  - "Speiseöl"
-note: Ohne Plastiksackerl
+  - "Fleisch, Speiseöl"
 order: 60
 examples:
   - "Obst"
   - "Gemüse"
   - "Kaffeesud"
 info: "https://www.wien.gv.at/umwelt/biogener-abfall"
+tip: "Ohne Plastik"
 ---

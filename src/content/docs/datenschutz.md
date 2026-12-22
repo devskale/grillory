@@ -13,7 +13,7 @@ Diese Seite läuft ohne Cookies, ohne Tracking, ohne Analyse-Tool und ohne einge
 
 ## Server-Logfiles
 
-Beim Aufruf der Seite speichert der Hosting-Anbieter automatisch technische Daten: IP-Adresse (gekürzt), Datum und Uhrzeit, Browsertyp, die aufgerufene Seite. Diese Daten sind für den Betrieb der Seite notwendig und werden nach wenigen Tagen gelöscht. Rechtsgrundlage ist das berechtigte Interesse am sicheren Betrieb der Webseite (Art. 6 Abs. 1 lit. f DSGVO).
+Diese Seite liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf speichert GitHub technische Daten, darunter die IP-Adresse, für den sicheren Betrieb. Wir haben keinen Zugriff auf diese Daten. Es gilt die [Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement). Rechtsgrundlage ist das berechtigte Interesse am sicheren Betrieb der Webseite (Art. 6 Abs. 1 lit. f DSGVO).
 
 ## Selbst gehostete Schriften und Bilder
 

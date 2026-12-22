@@ -7,7 +7,7 @@
 //   pnpm shoot #bin-35-pfand --page hausordnung/muellordnung/ --card
 //   pnpm shoot .hero --phone --scale 1            → Handy-Breite (390 px)
 //   pnpm shoot main --dev                         → gegen den laufenden Editor-Server
-// Optionen: --page <pfad> (ohne Basis) · --phone · --scale <f> · --dev · --out <datei>
+// Optionen: --page <pfad> (ohne Basis) · --phone · --scale <f> · --dev · --open (alle Kacheln/Fragen offen) · --out <datei>
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +29,7 @@ const browser = await openBrowser();
 try {
   await browser.viewport({ width: phone ? 390 : 1280, mobile: phone });
   await browser.goto(origin + page);
+  if (args.includes('--open')) await browser.eval("document.querySelectorAll('details').forEach((d) => { d.open = true; })");
   // --card: not the element itself but the card it sits in (a heading id → its whole card)
   // the selector travels as a JS expression (quoted once) — shot() evaluates it as given
   const target = args.includes('--card') ? `(document.querySelector(${JSON.stringify(selector)})?.closest('.bin, .dont, .do, .tile'))` : selector;

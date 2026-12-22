@@ -28,6 +28,7 @@
   },
   "layout": {
     "_": "Die Regeln des Design-Systems (AGENTS.md „Ein System, keine Seiten-Sonderfälle“).",
+    "oneScreenPx": 900,
     "spacingGrid": 4,
     "typographyTags": [
       "h1",
@@ -43,15 +44,14 @@
       "firstLineFlushMaxPx": 1.5
     },
     "inline": {
-      "_": "Eine Textzeile: alle Textboxen gleiche Oberkante und Höhe — außer die Zeile stapelt (Container unter 16rem).",
-      "stackBelowRem": 16
+      "_": "Eine Textzeile: alle Textboxen gleiche Oberkante und Höhe — außer die Zeile stapelt (Container unter 13rem).",
+      "stackBelowRem": 13
     },
     "cards": [
       ".tile",
       ".bin",
       ".bin-mobile",
       ".dont",
-      ".do",
       ".faq",
       ".doc-link",
       ".contact-card",
@@ -62,13 +62,10 @@
       "noOverflow": true
     },
     "bins": {
-      "maxCrosses": 3,
-      "maxChecks": 5,
-      "sign": {
-        "_": "Das 1-Sekunden-Zeichen je Karte: house = steht im Haus, pin = draußen (Glyph auf der Gruppenkachel). Geprüft gegen `home` der Tonnen-Dateien.",
-        "inHouse": "house",
-        "outside": "map-pin",
-        "selector": ".bin-sign svg"
+      "zones": {
+        "_": "Jede Kachel steht im richtigen Bereich. Geprüft gegen `home` der Tonnen-Dateien.",
+        "inHouse": ".zone--home",
+        "outside": ".zone--away"
       }
     },
     "borders": {

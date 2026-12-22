@@ -1,5 +1,5 @@
 ---
-title: Pfand (25 Cent)
+title: "Pfand"
 icon: "pfand"
 where: "Geschäft"
 allPlaces: true
@@ -10,15 +10,15 @@ coords:
   - "16.41438,48.17224"
   - "16.41499,48.17303"
 accepts:
+  - "Plastikflaschen"
+  - "Getränkedosen"
   - "Mit Pfand-Logo"
-  - "0,1 bis 3 Liter"
-  - "Leer"
-rejects:
-  - "Ohne Pfand-Logo"
 examples:
   - "Mit Pfand-Logo"
   - "25 Cent"
-note: "25 Cent pro Stück · Automat im Supermarkt"
 order: 35
 info: "https://www.wien.gv.at/umwelt/einwegpfand"
+tip: "Nicht zerdrücken"
+rejects:
+  - "Ohne Pfand-Logo"
 ---

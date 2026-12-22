@@ -1,5 +1,5 @@
 ---
-title: Plastik und Metall
+title: "Plastik"
 icon: plastik
 where: Gelbe Tonne
 places:
@@ -11,17 +11,16 @@ coords:
   - "16.41137,48.17412"
   - "16.41517,48.17032"
 accepts:
-  - "Plastikflaschen"
-  - "Joghurtbecher"
-  - "Konservendosen"
+  - "Flaschen"
+  - "Becher"
+  - "Metalldosen"
 rejects:
-  - "Plastikspielzeug"
-  - "Mit Pfand-Logo"
-  - "Elektrogeräte"
+  - "Pfandflaschen"
 order: 30
 examples:
   - "Flaschen ohne Logo"
   - "Becher"
   - "Dosen"
 info: "https://www.wien.gv.at/umwelt/plastikflaschen-verpackung-muelltrennung"
+tip: "Flach drücken"
 ---

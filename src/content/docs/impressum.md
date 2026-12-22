@@ -9,9 +9,9 @@ lead: Angaben gemäß § 5 ECG. Diese Webseite informiert die Mieterinnen und Mi
 
 ## Betreiber
 
-**Waldherr Hausverwaltung**
-Stefan Waldherr
-Josefistraße 23
+**Waldherr Hausverwaltung**\
+Stefan Waldherr\
+Josefistraße 23\
 7132 Frauenkirchen
 
 E-Mail: [verwaltung@rokkasa.com](mailto:verwaltung@rokkasa.com)

@@ -1,7 +1,7 @@
 ---
 title: Altglas
 icon: altglas
-where: Glascontainer
+where: "Container"
 places:
   - "Lorystraße 55 (gegenüber)"
   - "Lorystraße 22 (nebenan)"
@@ -11,17 +11,16 @@ coords:
   - "16.41137,48.17412"
   - "16.41517,48.17032"
 accepts:
-  - "Glasflaschen"
+  - "Flaschen"
   - "Marmeladegläser"
   - "Fläschchen"
 rejects:
   - "Trinkgläser"
-  - "Glühbirnen"
-  - "Deckel"
-note: "Weißglas und Buntglas getrennt · nur 6 bis 22 Uhr"
 order: 50
 examples:
   - "Glasflaschen"
   - "Marmeladegläser"
 info: "https://www.wien.gv.at/umwelt/muelltrennung-altglas"
+note: "6 bis 22 Uhr"
+tip: "Bunt extra"
 ---

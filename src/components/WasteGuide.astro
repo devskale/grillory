@@ -1,133 +1,58 @@
 ---
-// WasteGuide — the sorting help of the Müllordnung, few words (many tenants read poorly,
-// pictograms and ✓/✗ carry it). Three blocks, nothing twice:
-//  1. "Im Haus" — the house bins as cards (Rest, Papier): ✓ what goes in, ✗ what does not.
-//  2. "Sammelstellen" — every other bin as a card, each with its place and walking route.
-//  3. "So ja" / "So nicht" (src/content/donts/) — the rules with bin pictograms, photos from the house.
+// WasteGuide — the Müllordnung as tiles in two zones (many tenants read poorly): "Im Haus" is drawn
+// as a house, "Öffentliche Sammelstellen" is the field beside it; details behind a tap (BinCard). Below: photos from the house, "So nicht"
+// (src/content/donts/), one ✗ and one short line each.
 // Rendered between the page's lead and its Markdown body (slot "guide" in DocLayout).
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
-import Icon from '@components/Icon.astro';
 import Mark from '@components/Mark.astro';
 import BinCard from '@components/BinCard.astro';
 import { cleanText } from '@lib/clean';
-import type { GlyphName, IconName } from '@lib/icons';
 
 const bins = [...(await getCollection('waste'))].sort(
   (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
 );
-const rules = [...(await getCollection('donts'))].sort(
-  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
-);
-const dos = rules.filter((r) => r.data.kind === 'do');
-const donts = rules.filter((r) => r.data.kind === 'dont');
-// Icon names are looked up — strip Caret's binding characters first (see lib/clean.ts).
-const iconOf = (name: string): IconName => cleanText(name) as IconName;
+const donts = [...(await getCollection('donts'))]
+  .filter((r) => r.data.kind === 'dont')
+  .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
 
-const groups = [
-  {
-    id: 'im-haus',
-    title: 'Im Haus',
-    kind: 'home',
-    glyph: 'house' as GlyphName,
-    bins: bins.filter((b) => b.data.home),
-  },
-  {
-    id: 'sammelstellen',
-    title: 'Sammelstellen',
-    kind: 'away',
-    glyph: 'pin' as GlyphName,
-    bins: bins.filter((b) => !b.data.home),
-  },
-].filter((g) => g.bins.length > 0);
+const zones = [
+  { id: 'im-haus', kind: 'home', title: 'Im Haus', bins: bins.filter((b) => b.data.home) },
+  { id: 'sammelstellen', kind: 'away', title: 'Öffentliche Sammelstellen', bins: bins.filter((b) => !b.data.home) },
+].filter((z) => z.bins.length > 0);
 ---
 
-{
-  groups.map((group) => (
-    <section class={`waste waste--${group.kind}`} aria-labelledby={group.id}>
-      <h2 id={group.id}>
-        <Mark glyph={group.glyph} size={18} class="waste-badge" />
-        {group.title}
-      </h2>
-      {group.bins.map((bin) => <BinCard bin={bin} />)}
+<div class="waste">
+  {zones.map((zone) => (
+    <section class={`zone zone--${zone.kind}`} aria-labelledby={zone.id}>
+      <h2 id={zone.id}>{zone.title}</h2>
+      <div class="zone-bins">
+        {zone.bins.map((bin) => <BinCard bin={bin} />)}
+      </div>
     </section>
-  ))
-}
+  ))}
+</div>
 
 {
-  rules.length > 0 && (
-    <section class="rules" aria-labelledby="so-ja">
-      {dos.length > 0 && (
-        <h2 id="so-ja">
-          <Mark glyph="check" size={18} class="waste-badge mark--yes" />
-          So ja
-        </h2>
-      )}
-      {dos.length > 0 && (
-        <ul class="dos">
-          {dos.map((d) => {
-            const field = (name: string) => `donts::${d.id}::${name}`;
-            return (
-              <li class="do media">
-                {d.data.icon && <Icon name={iconOf(d.data.icon)} size={72} />}
-                <div class="media">
-                  <Mark glyph="check" class="mark--yes" />
-                  <p class="rule-title" data-caret={field('title')}>
-                    {d.data.title}
-                  </p>
-                  {d.data.items.length > 0 && (
-                    <ul class="rule-examples">
-                      {d.data.items.map((item, i) => (
-                        <li data-caret={field(`items.${i}`)}>{item}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {donts.length > 0 && (
-        <h2 id="so-nicht">
-          <Mark glyph="x" size={18} class="waste-badge mark--no" />
-          So nicht
-        </h2>
-      )}
-      {donts.length > 0 && (
-        <ul class="donts-list">
-          {donts.map((d) => {
-            const field = (name: string) => `donts::${d.id}::${name}`;
-            return (
-              <li class="dont">
-                {/* The ✗ sits on the photo (what is wrong); ✗ title and ✓ fix follow as two lines under it.
-                    No sorting list here: "what lies in the picture goes where" stands in the rows above. */}
-                <div class="dont-photo">
-                  {d.data.image && (
-                    <Image src={d.data.image} alt={cleanText(d.data.alt ?? '')} widths={[360, 560, 800]} sizes="(max-width: 700px) 100vw, 300px" />
-                  )}
-                  <Mark glyph="x" size={22} class="dont-mark" />
-                </div>
-                <div class="dont-body">
-                  <div class="media">
-                    <Mark glyph="x" class="mark--no" />
-                    <p class="rule-title" data-caret={field('title')}>
-                      {d.data.title}
-                    </p>
-                  </div>
-                  {d.data.fix && (
-                    <p class="rule-fix media">
-                      <Mark glyph="check" class="mark--yes" />
-                      <span data-caret={field('fix')}>{d.data.fix}</span>
-                    </p>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+  donts.length > 0 && (
+    <section class="rules" aria-labelledby="so-nicht">
+      <h2 id="so-nicht" class="sr-only">So nicht</h2>
+      <ul class="donts-list">
+        {donts.map((d) => (
+          <li class="dont">
+            {/* One ✗, on the photo — the picture says the rest, one short line names it. */}
+            <div class="dont-photo">
+              {d.data.image && (
+                <Image src={d.data.image} alt={cleanText(d.data.alt ?? '')} widths={[240, 360, 560, 800]} sizes="(max-width: 700px) 33vw, 300px" />
+              )}
+              <Mark glyph="x" size={18} class="dont-mark" />
+            </div>
+            <p class="rule-title" data-caret={`donts::${d.id}::title`}>
+              {d.data.title}
+            </p>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

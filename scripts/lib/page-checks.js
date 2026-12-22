@@ -3,9 +3,9 @@
 // Every check returns { rule, ok, value, want, detail }; the engine only collects.
 // Arguments: L = cases.layout · P = cases.page · HOME = { binId: boolean } from src/content/waste.
 ([L, P], HOME) => {
-const vis = (el) => { const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && !el.classList.contains('sr-only') && el.getBoundingClientRect().width > 0; };
+const vis = (el) => { if (!el.checkVisibility()) return false; /* content of a closed <details> */ const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && !el.classList.contains('sr-only') && el.getBoundingClientRect().width > 0; };
 const tag = (el) => el.tagName.toLowerCase() + (el.classList.length ? '.' + [...el.classList].join('.') : '');
-const textRect = (e) => { const rg = document.createRange(); rg.selectNodeContents(e); const q = [...rg.getClientRects()].filter((x) => x.width > 0); return q.length ? { top: +Math.min(...q.map((x) => x.top)).toFixed(1), h: +(Math.max(...q.map((x) => x.bottom)) - Math.min(...q.map((x) => x.top))).toFixed(1) } : null; };
+const textRect = (e) => { const rg = document.createRange(); rg.selectNodeContents(e); const q = [...rg.getClientRects()].filter((x) => x.width > 0); return q.length ? { left: +Math.min(...q.map((x) => x.left)).toFixed(1), top: +Math.min(...q.map((x) => x.top)).toFixed(1), h: +(Math.max(...q.map((x) => x.bottom)) - Math.min(...q.map((x) => x.top))).toFixed(1) } : null; };
 const cs = (el) => getComputedStyle(el), r = (el) => el.getBoundingClientRect();
 
   const out = [];
@@ -29,6 +29,33 @@ const cs = (el) => getComputedStyle(el), r = (el) => el.getBoundingClientRect();
   }
   const offComponent = Object.entries(off).filter(([k]) => !k.startsWith('typo'));
   out.push({ rule: 'spacingGrid', ok: offComponent.length === 0, value: offComponent.length + ' component values off the ' + L.spacingGrid + 'px grid', want: 0, detail: offComponent.slice(0, 8).map((x) => x[0]) });
+  // — cards are measured twice: as the page loads, and with every <details> open (everything else: open)
+  const cardBad = [];
+  const measureCards = () => {
+  for (const sel of L.cards) for (const card of document.querySelectorAll(sel)) {
+    const c = r(card);
+    for (const el of card.querySelectorAll('*')) { if (!vis(el)) continue; const b = r(el); if (b.right > c.right + 0.6 || b.left < c.left - 0.6) cardBad.push({ card: tag(card), name: card.querySelector('strong,h3')?.textContent.trim().slice(0, 20), el: tag(el), over: +Math.max(b.right - c.right, c.left - b.left).toFixed(1) }); }
+  }
+  };
+  measureCards();
+  const tiles = [...document.querySelectorAll('.bin')];
+  // — the tiles are all the same size, and on a desktop the whole guide fits one screen
+  if (tiles.length) {
+    const sizes = [...new Set(tiles.map((t) => Math.round(r(t).width) + '×' + Math.round(r(t).height)))];
+    out.push({ rule: 'tileSize', ok: sizes.length === 1, value: sizes.join(' '), want: 'one size' });
+    const end = Math.round(r(document.querySelector('.doc-body')).bottom + scrollY);
+    if (innerWidth >= 1280) out.push({ rule: 'oneScreen', ok: end <= L.oneScreenPx, value: end + 'px', want: '≤ ' + L.oneScreenPx + 'px' });
+  }
+  document.querySelectorAll('details').forEach((d) => { d.open = true; });
+  // — a tile = 3 ✓ lines, 1 ✗ line, 1 tip, each on ONE line; a public bin links to the map (owner, 22.12.)
+  const tileBad = tiles.filter((t) => {
+    const li = [...t.querySelectorAll('.bin-lines li')], no = t.querySelectorAll('.bin-no').length, tip = t.querySelector('.bin-tip');
+    const oneLine = [...li, tip].every((e) => e && r(e).height < parseFloat(cs(e).lineHeight) * 1.5);
+    const signs = t.querySelectorAll('.mark--yes').length === 1 && t.querySelectorAll('.mark--no').length === 1;
+    const edges = new Set([...li.map((e) => textRect(e.lastElementChild).left), tip && textRect(tip).left, textRect(t.querySelector('h3')).left].map((x) => Math.round(x)));
+    return !signs || edges.size !== 1 || li.length - no !== 3 || no !== 1 || !oneLine || (t.closest('.zone--away') && !t.querySelector('a.bin-route'));
+  }).map((t) => t.getAttribute('aria-labelledby'));
+  out.push({ rule: 'tileLines', ok: tileBad.length === 0, value: tileBad.length + ' tiles not 3 ✓ + 1 ✗ + 1 tip', want: 0, detail: tileBad });
   // — .media: mark left, first line flush with the mark's top, every text line at one left edge
   const media = [...document.querySelectorAll('.media')];
   const mediaBad = media.map((m) => { const mark = m.firstElementChild, rest = [...m.children].slice(1).filter(vis); if (!mark || !rest.length) return null; const mr = r(mark); const lefts = [...new Set(rest.map((e) => +r(e).left.toFixed(1)))]; const firstTop = +(r(rest[0]).top - mr.top).toFixed(1); return (lefts.length === 1 && Math.abs(firstTop) <= L.media.firstLineFlushMaxPx) ? null : { m: tag(m), lefts, firstTop }; }).filter(Boolean);
@@ -51,31 +78,17 @@ const cs = (el) => getComputedStyle(el), r = (el) => el.getBoundingClientRect();
     .filter(Boolean);
   out.push({ rule: 'inline', ok: inlineBad.length === 0, value: inline.length + ' lines, ' + inlineBad.length + ' bad', want: '0 bad', detail: inlineBad.slice(0, 5) });
   // — cards: nothing sticks out of its card
-  const cardBad = [];
-  for (const sel of L.cards) for (const card of document.querySelectorAll(sel)) {
-    const c = r(card);
-    for (const el of card.querySelectorAll('*')) { if (!vis(el)) continue; const b = r(el); if (b.right > c.right + 0.6 || b.left < c.left - 0.6) cardBad.push({ card: tag(card), name: card.querySelector('strong,h3')?.textContent.trim().slice(0, 20), el: tag(el), over: +Math.max(b.right - c.right, c.left - b.left).toFixed(1) }); }
-  }
+  measureCards();
   out.push({ rule: 'cards', ok: !L.card.noOverflow || cardBad.length === 0, value: cardBad.length + ' elements outside their card', want: 0, detail: cardBad.slice(0, 5) });
-  // — bins: ✓ / ✗ limits
-  const binBad = [...document.querySelectorAll('.bin')].map((b) => ({ bin: b.querySelector('h3')?.textContent.trim(), check: b.querySelectorAll('.bin-row--yes li').length, cross: b.querySelectorAll('.bin-row--no li').length })).filter((b) => b.cross > L.bins.maxCrosses || b.check > L.bins.maxChecks);
-  out.push({ rule: 'bins', ok: binBad.length === 0, value: binBad.length + ' bins over the limit', want: '0 (✗ ≤ ' + L.bins.maxCrosses + ', ✓ ≤ ' + L.bins.maxChecks + ')', detail: binBad });
-  // — bins: the one-second sign (house = in the house, pin = outside) on every card; the truth
-  //   comes from the content (home: true in src/content/waste/*.md), handed in as HOME
-  if (L.bins.sign) {
-    const S = L.bins.sign;
-      // the sign is one of our four glyphs (lib/icons.ts) — recognised by its first path
-      const signOf = (svg) => {
-        const d = svg ? [...svg.querySelectorAll('path')].map((p) => p.getAttribute('d') || '').join(' ') : '';
-        if (!svg) return 'none';
-        if (/^m3 10 9-7\.5/i.test(d)) return 'house';
-        if (/^M20 10c0 5\.5-8 12/i.test(d)) return 'map-pin';
-        return 'unknown';
-      };
-      const signBad = [...document.querySelectorAll('.bin')]
-        .map((b) => ({ id: b.getAttribute('aria-labelledby').replace(/^bin-/, ''), want: HOME[b.getAttribute('aria-labelledby').replace(/^bin-/, '')] ? S.inHouse : S.outside, got: signOf(b.querySelector(S.selector)) }))
-        .filter((x) => x.want !== x.got);
-    out.push({ rule: 'binSign', ok: signBad.length === 0, value: signBad.length + ' cards with the wrong sign', want: 0, detail: signBad });
+  // — bins: every tile stands in the right zone (house / collection points); the truth comes from
+  //   the content (home: true in src/content/waste/*.md), handed in as HOME
+  if (L.bins.zones) {
+    const Z = L.bins.zones;
+    const zoneBad = [...document.querySelectorAll('.bin')]
+      .map((b) => ({ id: b.getAttribute('aria-labelledby').replace(/^bin-/, ''), el: b }))
+      .filter((x) => !x.el.closest(HOME[x.id] ? Z.inHouse : Z.outside))
+      .map((x) => x.id);
+    out.push({ rule: 'binZone', ok: zoneBad.length === 0, value: zoneBad.length + ' tiles in the wrong zone', want: 0, detail: zoneBad });
   }
   // — icons: every svg in the content is one of OUR four signs (lib/icons.ts: round caps, stroke 2,
   //   not filled) or a listed exception — no icon library, no stray drawings

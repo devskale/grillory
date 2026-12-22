@@ -1,5 +1,5 @@
 ---
-title: Sperrmüll und Holz
+title: "Sperrmüll"
 icon: sperrmuell
 where: Mistplatz
 places:
@@ -10,14 +10,14 @@ accepts:
   - "Möbel"
   - "Holz"
   - "Teppiche"
-rejects:
-  - "Ganze Wohnung"
-  - "Farben"
-note: "Montag bis Samstag, 7 bis 18 Uhr · gratis bis 1 Kubikmeter am Tag"
 order: 70
 examples:
   - "Möbel"
   - "Matratzen"
   - "Holz"
 info: "https://www.wien.gv.at/umwelt/sperrmuell-muelltrennung"
+note: "Montag bis Samstag, 7 bis 18 Uhr · auch gute Kleidung"
+tip: "Bis 1 m³ gratis"
+rejects:
+  - "Farben"
 ---

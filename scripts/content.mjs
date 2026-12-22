@@ -35,7 +35,7 @@ const FIELDS = {
   contacts: ['role', 'name', 'street', 'zip', 'city', 'email', 'email2', 'phone', 'phoneHref', 'whatsapp', 'note', 'order'],
   faqs: ['q', 'a', 'order'],
   floors: ['label', 'wohnungen', 'order'],
-  waste: ['title', 'icon', 'where', 'home', 'accepts', 'rejects', 'gallery', 'section', 'examples', 'info', 'note', 'places', 'allPlaces', 'coords', 'mobile', 'mobileCoords', 'order'],
+  waste: ['title', 'icon', 'where', 'home', 'accepts', 'rejects', 'gallery', 'section', 'examples', 'info', 'tip', 'note', 'places', 'allPlaces', 'coords', 'mobile', 'mobileCoords', 'order'],
   donts: ['kind', 'title', 'fix', 'icon', 'items', 'image', 'alt', 'order'],
 };
 const REQUIRED = { site: [], sections: ['title'], docs: ['title'], contacts: ['role'], floors: ['label'], waste: ['title', 'icon', 'where'], donts: ['title'] };

@@ -65,7 +65,7 @@ try {
       const bad = rows.filter((x) => !x.ok);
       results[vp.name]['/' + p] = rows;
       for (const b of bad) findings.push({ viewport: vp.name, page: '/' + p, ...b });
-      if (!jsonOut) console.log(`  ${vp.name.padEnd(7)} /${p.padEnd(30)} ${bad.length ? '✗' : '✓'}  ${rows.filter((x) => ['media', 'inline', 'cards', 'borders', 'spacingGrid', 'bins'].includes(x.rule)).map((x) => x.rule + ':' + x.value).join(' · ')}`);
+      if (!jsonOut) console.log(`  ${vp.name.padEnd(7)} /${p.padEnd(30)} ${bad.length ? '✗' : '✓'}  ${rows.filter((x) => ['media', 'inline', 'cards', 'borders', 'spacingGrid', 'tileLines'].includes(x.rule)).map((x) => x.rule + ':' + x.value).join(' · ')}`);
     }
   }
 } finally {

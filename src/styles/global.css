@@ -37,6 +37,9 @@
   --s9: 5rem;
   /* Between blocks of a reading page */
   --block: var(--s8);
+  /* After a heading, before its content — one value per level, for every page */
+  --after-h1: var(--s6);
+  --after-h2: var(--s5);
 
   --font-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
@@ -178,7 +181,7 @@ ol {
            everything else stacks underneath in the text column. --mark-gap sets the air between.
    .inline one text line of items separated by " · " (pin + place, then the route links); an item
            never breaks inside, baselines line up because it is ordinary flowing text. In a narrow
-           column (under 16rem) it stacks instead — one item per row, without separators. */
+           column (under 13rem) it stacks instead — one item per row, without separators. */
 .media {
   --mark-gap: var(--s4);
   display: grid;
@@ -208,7 +211,7 @@ ol {
   vertical-align: -0.15em;
 }
 /* In a narrow column (an overview tile) the line stacks: one item per row, no separators */
-@container (max-width: 16rem) {
+@container (max-width: 13rem) {
   .inline > .bin-route {
     display: block;
   }
@@ -219,8 +222,7 @@ ol {
 /* Separator after every route link but the last. It is `white-space: normal` on purpose: the links
    themselves never break, but the line stays breakable — a long pair wraps instead of running out
    of its tile. */
-.inline > .bin-route:not(:last-child)::after,
-.inline > .bin-info:not(:last-child)::after {
+.inline > .bin-route:not(:last-child)::after {
   content: ' · ';
   white-space: normal;
   color: var(--muted);
@@ -516,7 +518,7 @@ ol {
 }
 .section-head {
   max-width: 620px;
-  margin-bottom: var(--s6);
+  margin-bottom: var(--s7);
 }
 .prose {
   max-width: 66ch;
@@ -642,26 +644,42 @@ ol {
   max-width: var(--docw);
   padding-block: var(--s6) var(--space);
 }
-.doc-crumb {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-  margin-bottom: var(--s6);
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-.doc-crumb a {
-  color: var(--muted);
-  text-decoration: none;
-}
-.doc-crumb a:hover {
-  color: var(--accent-ink);
+.doc:has(.waste) {
+  max-width: var(--maxw); /* tiles, not text: the full page width, flush with the nav */
+  padding-top: var(--s4); /* the air goes into the tiles — the page still fits one screen */
 }
 .doc h1 {
-  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  margin-bottom: var(--after-h1);
+  font-size: clamp(2.2rem, 5vw, 2.8rem);
 }
 .doc-body {
   margin-top: var(--s6);
+}
+.rules + .doc-body {
+  margin-top: var(--s5);
+}
+@media (min-width: 700px) {
+  .rules + .doc-body {
+    margin-top: var(--s7); /* beside the photos: starts on their top edge */
+  }
+}
+/* Wide, page with a guide: the text (hours, links) stands beside the photos, in a fourth column */
+@media (min-width: 700px) {
+  .doc-main:has(> .rules) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--s4);
+  }
+  .doc-main > .waste {
+    grid-column: 1 / -1;
+  }
+  .doc-main > .rules {
+    grid-column: span 3;
+  }
+  .doc-main > .rules + .doc-body {
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
 }
 /* Headings inside Markdown bodies are section headings, not page headings */
 .prose h2 {
@@ -687,6 +705,7 @@ ol {
   margin-top: var(--block);
 }
 .doc-annex h2 {
+  margin-bottom: var(--after-h2);
   font-size: 1.55rem;
 }
 .doc-annex ul,
@@ -729,23 +748,17 @@ ol {
    The tile itself is the one every icon on the site sits on (see "One tile" below). */
 /* Section headings with their tile — ONE rule for every page (document sections, the groups of
    the waste guide, So ja / So nicht): tile on the left, text centred on it, the same gap and size. */
-.doc-body h2[id],
-.rules > h2,
-.waste > h2 {
+.doc-body h2[id] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s3);
   font-size: 1.55rem;
-  margin: 0 0 var(--s4);
+  margin: 0 0 var(--after-h2);
 }
-/* The two bin groups read as two blocks: clear air between them */
-.waste + .waste {
-  margin-top: var(--s9);
-}
-/* Group badges (house / pin) a size larger than the ✓ / ✗ marks: they head a whole block */
-.waste > h2 .waste-badge {
-  --size: 2.6rem;
+/* Air above every section but the first — the shared rule above resets the margin */
+.doc-body h2[id]:not(:first-child) {
+  margin-top: var(--block);
 }
 .doc-body h2[id]::before {
   flex: none;
@@ -771,6 +784,18 @@ ol {
 .doc-body h2[id*="winterdienst"]::before { content: ''; --h2-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='white' stroke-width='1.9' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5'/%3E%3C/svg%3E") }
 .doc-body h2[id*="haftung"]::before { content: ''; --h2-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='white' stroke-width='1.9' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 19 6v5.5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z'/%3E%3C/svg%3E") }
 .doc-body h2[id*="falschparker"]::before { content: ''; --h2-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='white' stroke-width='1.9' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 21 19.5H3zM12 10v4.5M12 17h.01'/%3E%3C/svg%3E") }
+.doc-body h2[id="so-ja"]::before { content: ''; --h2-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") }
+.doc-body h2[id="so-nicht"]::before { content: ''; --group-ink: var(--no); --h2-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 6.5 11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E") }
+/* Do / don't lists in a Markdown body (Parkplatzordnung): every line carries its sign */
+.doc-body h2[id="so-ja"] + ul > li::marker {
+  content: '✓  ';
+  font-weight: 600;
+}
+.doc-body h2[id="so-nicht"] + ul > li::marker {
+  content: '✗  ';
+  font-weight: 600;
+  color: var(--no);
+}
 
 /* Embedded map (Stadtplan Wien): click-to-load via <details> — the lazy iframe
    only loads once the summary is opened, so nothing third-party loads on page view. */
@@ -828,48 +853,76 @@ ol {
 }
 
 /* ---------- Müllordnung (WasteGuide.astro) ----------
-   Few words, strong signals: green ✓ = do / goes in, red ✗ = don't / not in it.
-   Three blocks, nothing twice: the bins "Im Haus" (green house) as cards, the "Sammelstellen"
-   (blue pin) as cards, then the rules "So ja" / "So nicht". No overview on top — the cards ARE it. */
-.rules,
+   Two zones, unmistakable: "Im Haus" IS a house (green, with a roof), "Öffentliche Sammelstellen"
+   a blue field next to it. Inside: tiles with picture and name; nothing to open, everything is on the tile. */
 .waste {
-  --home: var(--accent);
-  --away: #2f5d9e;
-  --yes: var(--accent);
-  margin-top: var(--block);
+  --roof: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
 }
-.rules > h2,
-.waste > h2 {
-  margin: 0 0 var(--s4);
+.zone {
+  padding: var(--s3);
+  border-radius: var(--radius);
+  background: var(--zone);
 }
-.waste + .waste {
-  margin-top: var(--s9);
+.zone > h2 {
+  margin: 0 0 var(--s3);
+  text-align: center;
+  font-size: 1.3rem;
+  color: #fff;
 }
-/* Group badges (house / pin) a size larger than the ✓ / ✗ marks: they head a whole block */
-.waste > h2 .waste-badge {
-  width: 2.8rem;
-  height: 2.8rem;
-  margin: 0 0 var(--s4);
+.zone--home {
+  --zone: var(--accent);
+  margin-top: var(--roof);
+  position: relative;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
-.waste--home {
-  --group-ink: var(--home);
-  --group-bg: color-mix(in srgb, var(--home) 10%, #fff);
-  --group-line: color-mix(in srgb, var(--home) 40%, #fff);
+/* The roof: reaches 2px into the wall so no seam shows */
+.zone--home::before {
+  content: '';
+  position: absolute;
+  inset: calc(0px - var(--roof)) 0 auto;
+  height: calc(var(--roof) + 2px);
+  background: var(--zone);
+  clip-path: polygon(50% 0, 100% var(--roof), 100% 100%, 0 100%, 0 var(--roof));
 }
-.waste--away {
-  --group-ink: var(--away);
-  --group-bg: color-mix(in srgb, var(--away) 10%, #fff);
-  --group-line: #b9cbe6;
+.zone--away {
+  --zone: #2f5d9e;
+}
+.zone-bins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+/* Wide: house on the left, collection points on the right, both standing on one ground line */
+@media (min-width: 700px) {
+  .waste {
+    /* 1 + 3 columns of exactly the same tile: 5rem = the gap between the fields (1), their four
+       side paddings (3) and the two gaps between the blue tiles (1); 1.5rem = one field's paddings */
+    grid-template-columns: calc((100% - 5rem) / 4 + 1.5rem) minmax(0, 1fr);
+    align-items: start;
+  }
+  .zone--home .zone-bins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zone--away {
+    margin-top: var(--roof);
+  }
+  .zone--away .zone-bins {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.rules {
+  margin-top: var(--s7);
 }
 
 /* One tile for every small icon on the site — the look of the 3D app icons (a squircle with a soft
    gradient and a light edge): the group symbols, the ✓ / ✗ marks, the photo mark and the section
    icons of the document pages. One base colour each (--group-ink); the light end of the gradient
    is mixed from it. */
-.waste-badge,
-.mark,
 .dont-mark,
-.bin-sign,
 .doc-body h2[id]::before {
   --tile-a: color-mix(in srgb, var(--group-ink, var(--accent)) 66%, #fff);
   --tile-b: var(--group-ink, var(--accent));
@@ -882,14 +935,12 @@ ol {
     0 4px 8px -5px rgb(22 33 29 / 0.5);
 }
 /* Marks and badges carry the gradient alone; the doc tiles add their icon layer on top (own rule). */
-.waste-badge,
-.mark,
-.dont-mark,
-.bin-sign {
+.dont-mark {
   background: linear-gradient(145deg, var(--tile-a), var(--tile-b));
 }
 
-/* Marks: Lucide line icons on the site's small tile — sized by --size (px), the colour by --group-ink */
+/* Marks: flat line signs (✓ ✗ house pin) in their colour, no tile (owner, 22.12.: "überladen") —
+   only the ✗ on a photo sits on a tile, it needs the ground. Sized by --size, coloured by --group-ink */
 .mark {
   --size: 1.6rem;
   flex: none;
@@ -897,7 +948,7 @@ ol {
   place-items: center;
   width: var(--size);
   height: var(--size);
-  color: #fff;
+  color: var(--group-ink, var(--accent));
 }
 .mark :global(svg) {
   display: block;
@@ -934,39 +985,64 @@ ol {
   color: inherit;
   font-weight: inherit;
 }
-/* The one-second sign at the start of the meta line: the site's small tile (squircle, gradient)
-   in the group's colour — green house = in the house, blue pin = outside. Sized like the ✓/✗ marks. */
-.bin-sign {
-  --group-ink: var(--home);
-  --size: 1.5rem;
-  vertical-align: -0.4em;
-  margin-right: 0.2em;
+/* One ✓ for three lines, one ✗ for one. Signs centred under the picture; name, words and tip share
+   one left edge (--edge) */
+.bin-lines {
+  list-style: none;
+  margin: var(--s2) 0 0; /* the head stands apart from the lines */
+  padding: 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
 }
-.waste--away .bin-sign {
-  --group-ink: var(--away);
+.bin-lines li {
+  display: grid;
+  grid-template-columns: var(--edge) minmax(0, 1fr);
 }
-.bin-sign-text {
+.bin-lines .bin-no {
+  margin-top: var(--s2); /* a small breath before the ✗ */
+}
+.bin-lines li > span:not(.mark, .sr-only) {
+  grid-column: 2;
+}
+.bin-lines .mark {
+  --size: 1.35em; /* one text line high */
+  width: 18px;
+  margin-left: calc((var(--pic) - 18px) / 2);
+}
+.bin-tip {
+  margin: var(--s1) 0 0; /* with the grid gap: the same air as before the ✗ */
+  padding-left: var(--edge); /* on the words' edge, not under the signs */
+  font-size: 0.85rem;
   font-weight: 600;
-  color: var(--group-ink);
+  line-height: 1.35;
+  color: var(--accent-ink);
+  text-wrap: balance;
 }
-/* "Mehr dazu" — the MA 48 page of the bin: same weight and colour as the route links */
-.bin-info {
-  white-space: nowrap;
-  color: var(--group-ink, var(--accent));
-  font-weight: 500;
-  text-decoration: none;
+/* Name, then the distance — the link to the walking route in the city map */
+.bin-name {
+  display: flex;
+  flex-wrap: wrap; /* narrow tile: the distance goes under the name, still on the right */
+  align-items: baseline;
+  column-gap: var(--s1);
+  line-height: 1.2; /* two lines still fit beside the picture */
 }
-.bin-info:hover {
+.bin h3 {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.85rem; /* "Problemstoffe" fits half a phone */
+  font-weight: 600;
+  line-height: inherit;
+}
+.bin-name .bin-route {
+  margin: calc(0px - var(--s2)) 0 calc(0px - var(--s2)) auto; /* right edge of the tile */
+  padding-block: var(--s2); /* a finger-sized target; the negative margin takes the height back */
+  font-size: 0.8rem;
   text-decoration: underline;
-  text-underline-offset: 3px;
-}
-/* House bins: "↓ Im Haus" — same look, no link */
-.bin-route--home:hover {
-  text-decoration: none;
+  text-underline-offset: 2px;
 }
 
-/* Lists of the guide: the rules and the photo cards */
-.dos,
+/* The photo cards */
 .donts-list {
   list-style: none;
   margin: 0;
@@ -975,66 +1051,24 @@ ol {
   gap: var(--s3);
 }
 
-/* So ja · So nicht (no cards: icon, photo and text stand on their own, kept apart by space) */
-/* Four rules → a 2 × 2 grid on wide screens (auto-fit never leaves a lone item in a third column) */
-.dos {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
-  gap: var(--s6) var(--s7);
-  margin-bottom: var(--s7);
-}
+/* So nicht: photos, always three in a row, one short line under each */
 .donts-list {
-  gap: var(--s4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.waste-badge.mark--yes {
-  --group-ink: var(--yes);
-}
-.waste-badge.mark--no {
-  --group-ink: var(--no);
-}
-.do,
 .dont {
-  overflow: hidden;
-  background: var(--card-bg);
-  border-radius: var(--radius);
+  position: relative;
 }
-.do {
-  --mark-gap: var(--s4);
-}
-/* Small marks right next to their text: a rule's ✓ / ✗, the "so richtig" line, the list rows */
-.do > .media,
-.dont-body > .media,
-.rule-fix {
-  --mark-gap: var(--s2);
-}
-/* A rule's lines: the ✓ / ✗ mark is the media mark; title and examples share the text column */
-.rule-title,
-.rule-fix {
-  margin: 0;
-  line-height: 1.5; /* one mark (1.6rem) high — the first line sits centred on its mark */
-}
-/* Light on purpose: the ✓ / ✗ mark and the colour already sort the two lines — two heavy lines
-   under a photo read like a poster (owner, 20.12.: "zu fett"). Title and fix share one weight. */
 .rule-title {
-  font-weight: 500;
-}
-.rule-fix {
-  margin-top: var(--s2);
-  font-weight: 500;
-  color: var(--accent-ink);
-}
-.rule-examples {
-  list-style: none;
-  margin: var(--s1) 0 0;
-  padding: 0;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-}
-.rule-examples li {
-  display: inline;
-}
-.rule-examples li + li::before {
-  content: ' · '; /* spaces = line-break opportunities */
-  color: var(--muted);
+  position: absolute; /* on the photo — no line of its own */
+  inset: auto 0 0;
+  margin: 0;
+  padding: var(--s5) var(--s2) var(--s1);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+  border-radius: 0 0 var(--radius) var(--radius);
 }
 .dont-photo {
   position: relative;
@@ -1043,39 +1077,42 @@ ol {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 11; /* a strip, not a block: the mess is at the bottom of the portrait photos */
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: center 78%;
   border-radius: var(--radius);
 }
 .dont-mark {
   --group-ink: var(--no);
-  --size: 2.6rem;
+  --size: 2rem;
+  color: #fff;
   position: absolute;
-  top: var(--s3);
-  left: var(--s3);
+  top: var(--s2);
+  left: var(--s2);
 }
-.dont-body {
-  padding: var(--s3) var(--s4) var(--s4);
-}
-/* Wide screens: three photo cards side by side, each a strip with its text under it */
-@media (min-width: 700px) {
-  .donts-list {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: var(--s4);
-  }
-}
-
-/* Bins: the site's card, but in the colour of its group — a glance down the page tells "at home"
-   (green surface) from "take it out" (blue surface) before a single word is read. */
+/* A bin = the site's white card. Picture and name share the first row, the lines run below. */
 .bin {
-  margin-bottom: var(--s5);
-  padding: var(--card-pad);
-  background: var(--group-bg); /* the full group tint: mixed with white it vanished into the page */
+  --pic: 28px;
+  --pic-gap: var(--s1);
+  --edge: calc(var(--pic) + var(--pic-gap));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 2.25rem auto auto; /* head row = picture height — every tile the same size */
+  align-items: center;
+  gap: var(--s1) var(--pic-gap);
+  padding: var(--s4) var(--s2);
+  background: var(--card-bg);
   border-radius: var(--radius);
+  overflow-wrap: anywhere; /* very small phones: break a long word rather than leave the tile */
+  hyphens: auto;
 }
-.bin-head {
-  margin-bottom: var(--s4);
+.bin > .app-icon {
+  width: var(--pic) !important; /* Icon sets its size inline; the tile decides here */
+  height: var(--pic) !important;
+}
+.bin-lines,
+.bin-tip {
+  grid-column: 1 / -1;
 }
 .app-icon {
   flex: none;
@@ -1095,81 +1132,28 @@ ol {
   height: 82%;
   object-fit: contain;
 }
-/* One rule for the whole page: serif = section headings, bold sans = card titles */
-.bin-head h3 {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 1.15rem;
-  font-weight: 700;
-  line-height: 1.25;
+/* Wide: the tiles have room — more air, slightly larger words */
+@media (min-width: 700px) {
+  .bin {
+    --pic: 36px;
+    --pic-gap: var(--s2);
+    padding: var(--s4);
+  }
+  .bin h3 {
+    font-size: 1rem;
+  }
+  .bin-lines,
+  .bin-tip {
+    font-size: 0.9rem;
+  }
 }
-.bin-meta {
-  margin: var(--s1) 0 0;
-}
-.bin-where {
-  font-weight: 600;
-  color: var(--group-ink);
-}
-/* Pictures of what is meant (Pfand: bottle, can) — big icon, name, examples */
-.bin-gallery {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: var(--s4) var(--s5);
-  margin: 0 0 var(--s6);
-  padding: 0;
-}
-.bin-gallery li {
-  --mark-gap: var(--s4);
-}
-.bin-gallery li > div {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.4;
-}
-.bin-gallery span {
-  color: var(--ink-soft);
-  font-size: 0.95rem;
-}
-/* ✓ row: items in a run, separated by dots · ✗ row: one per line, ending in the pictogram of its bin */
-.bin-row {
-  --mark-gap: var(--s4);
-}
-.bin-row + .bin-row {
-  margin-top: var(--s2); /* two text lines of one card — a breath, not a section break */
-}
-.bin-row ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  line-height: 1.6; /* one mark high: the first item sits centred on its ✓ / ✗ */
-}
-.bin-row--yes li,
-.bin-row--no li {
-  display: inline;
-}
-.bin-row--yes li + li::before,
-.bin-row--no li + li::before {
-  content: ' · '; /* spaces = line-break opportunities (U+00B7 alone glues words) */
-  color: var(--muted);
-}
-.bin-note {
-  margin: var(--s4) 0 0;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-/* A collection point that is there only on some days (mobile Problemstoffsammlung) */
-.bin-mobile {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s2) var(--s4);
-  margin: var(--s4) 0 0;
-  padding: var(--s3) var(--s4);
-  background: var(--paper-2);
-  border-radius: var(--radius);
-  font-size: 0.93rem;
+@media (max-width: 700px) {
+  .zone {
+    padding: var(--s2);
+  }
+  .dont-photo img {
+    aspect-ratio: 1;
+  }
 }
 
 /* ---------- Motion ---------- */

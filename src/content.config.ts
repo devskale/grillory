@@ -114,6 +114,7 @@ const waste = defineCollection({
     examples: z.array(z.string()).max(3).default([]),
     // The MA 48 page that explains this bin in detail — "Mehr dazu" at the end of the meta line
     info: z.string().url().optional(),
+    tip: z.string().optional(), // one short tip on the tile, e.g. "Sack zubinden"
     note: z.string().optional(),
     // Nearest public bins, e.g. "Lorystraße 55 (gegenüber)", and — same order — their
     // positions "lon,lat" (WGS84, from the city's OGD datasets ALTSTOFFSAMMLUNGOGD /

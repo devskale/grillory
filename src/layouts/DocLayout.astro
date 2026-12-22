@@ -1,6 +1,6 @@
 ---
 // DocLayout — a document page (Hausordnung or one of its annexes):
-// breadcrumbs, editable kicker/title, the Markdown body, then the annexes.
+// editable kicker/title, the Markdown body, then the annexes.
 // The body comes from the page component (render(entry)) and is editable
 // inline through Caret's Markdown stamping.
 import { getCollection } from 'astro:content';
@@ -16,10 +16,10 @@ interface Props {
 const { doc } = Astro.props;
 const { entry, path } = doc;
 const parent = doc.parent;
-// Annex list: on a parent page its children, on an annex page its siblings + itself.
-// A legal page stands alone: no breadcrumbs into the house rules, no annex block.
+// Annex list on a parent page. An annex page has none: the nav leads back.
+// A legal page stands alone: no annex block.
 const legalPage = Boolean(entry.data.legal);
-const annexes = legalPage ? [] : parent ? [parent, ...parent.children] : doc.children;
+const annexes = legalPage || parent ? [] : doc.children;
 
 // Optional on a page: the floors of the house with their apartment numbers (src/content/floors).
 const floors = entry.data.floors ? (await getCollection('floors')).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id)) : [];
@@ -31,22 +31,6 @@ const count = (n: number) => WORDS[n] ?? String(n);
 
 <BaseLayout title={`${entry.data.title} – ${business.name} ${business.tagline}`} description={entry.data.description} path={`${path}/`}>
   <article class="doc container">
-    {!legalPage && (
-    <nav class="doc-crumb" aria-label="Sie sind hier">
-      <a href={withBase('/')}>Start</a>
-      {
-        parent && (
-          <>
-            <span aria-hidden="true">/</span>
-            <a href={withBase(`${parent.path}/`)}>{parent.entry.data.title}</a>
-          </>
-        )
-      }
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{entry.data.title}</span>
-    </nav>
-    )}
-
     {entry.data.kicker && <p class="kicker" data-caret={`docs::${entry.id}::kicker`}>{entry.data.kicker}</p>}
     <h1 data-caret={`docs::${entry.id}::title`}>{entry.data.title}</h1>
 
@@ -79,20 +63,22 @@ const count = (n: number) => WORDS[n] ?? String(n);
     {entry.data.lead && <p class="doc-lead" data-caret={`docs::${entry.id}::lead`}>{entry.data.lead}</p>}
 
     {/* Optional structured guide (e.g. the waste sorting help) between lead and body. */}
-    <slot name="guide" />
+    <div class="doc-main">
+      <slot name="guide" />
 
-    <div class="prose doc-body">
-      <slot />
+      <div class="prose doc-body">
+        <slot />
+      </div>
     </div>
 
     {
       annexes.length > 0 && (
         <aside class="doc-annex">
-          <h2>{parent ? `Hausordnung und Anhänge` : 'Anhänge'}</h2>
+          <h2>Anhänge</h2>
           <ul>
             {annexes.map((a) => (
               <li>
-                <a href={withBase(`${a.path}/`)} aria-current={a === doc ? 'page' : undefined}>
+                <a href={withBase(`${a.path}/`)}>
                   <strong>{a.entry.data.title}</strong>
                   {a.entry.data.kicker && <span>{a.entry.data.kicker}</span>}
                 </a>
