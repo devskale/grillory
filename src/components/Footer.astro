@@ -49,7 +49,7 @@ const contacts = (await localizeAll(await getCollection('contacts'), lang)).sort
         <a href={href(`${l.path}/`, lang)}>{l.entry.data.title}</a>
       ))}
       <a href={href('/', lang)}>{t.toTop}</a>
-      {t.translationNote && <span>{t.translationNote}</span>}
+      {t.translationNote && <span class="translation-note">{t.translationNote}</span>}
       <span>© {year}{business.legalName ? ` ${business.legalName}` : ''}</span>
     </div>
   </div>

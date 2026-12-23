@@ -64,11 +64,19 @@ const runs = Array.from({ length: LANES }, async () => {
         const netfail = ev.filter((m) => m.method === 'Network.loadingFailed' && !m.params.canceled).map((m) => `${m.params.errorText} (${m.params.type})`);
         const js = ev.filter((m) => m.method === 'Runtime.exceptionThrown').map((m) => (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).split('\n')[0]);
         const checks = await browser.eval(`(${PAGE_CHECKS})(${JSON.stringify([cases.layout, cases.page])}, ${JSON.stringify(HOME)})`).then((x) => x).catch((e) => [{ rule: 'engine', ok: false, value: String(e.message).slice(0, 200) }]);
+        // Printing, once (first viewport): number of A4 sheets, and the QR code carries this page's address
+        const sheets = [];
+        if (n === 0 && p in cases.print.maxSheets) {
+          const count = ((await browser.pdf()).toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length, max = cases.print.maxSheets[p];
+          const qr = await browser.eval("document.querySelector('.print-qr')?.dataset.url === document.querySelector('link[rel=canonical]').href");
+          sheets.push({ rule: 'print', ok: count > 0 && count <= max && qr, value: `${count} sheets, QR ${qr ? 'ok' : 'wrong'}`, want: `≤ ${max}` });
+        }
         const rows = [
           { rule: 'http', ok: http.length === 0, value: http.length ? http.join(', ') : resp.length + ' responses ok' },
           { rule: 'network', ok: netfail.length === 0, value: netfail.join(', ') || 'ok' },
           { rule: 'js', ok: !(cases.page.noJsExceptions && js.length), value: js.join(' | ') || 'ok' },
           ...checks,
+        ...sheets,
         ];
         const bad = rows.filter((x) => !x.ok);
         results[vp.name]['/' + p] = rows;

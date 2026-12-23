@@ -34,6 +34,21 @@
   "nav": {
     "_": "Kopf: Links in einer Zeile, Sprachwechsel „De / Ro“ auf Höhe der Marke."
   },
+  "print": {
+    "_": "Höchstens so viele A4-Blätter je Seite — Müll- und Parkplatzordnung hängen als EIN Blatt im Haus.",
+    "maxSheets": {
+      "": 2,
+      "das-haus/": 1,
+      "hausordnung/": 4,
+      "hausordnung/muellordnung/": 1,
+      "hausordnung/parkplatzordnung/": 1,
+      "ro/": 2,
+      "ro/das-haus/": 1,
+      "ro/hausordnung/": 4,
+      "ro/hausordnung/muellordnung/": 1,
+      "ro/hausordnung/parkplatzordnung/": 1
+    }
+  },
   "layout": {
     "_": "Die Regeln des Design-Systems (AGENTS.md „Ein System, keine Seiten-Sonderfälle“).",
     "oneScreenPx": 900,

@@ -31,7 +31,11 @@ const apartmentCount = floors.reduce((n, f) => n + f.data.wohnungen.length, 0);
 <BaseLayout title={`${entry.data.title} – ${business.name} ${business.tagline}`} description={entry.data.description} path={`${path}/`}>
   <article class="doc container">
     {entry.data.kicker && <p class="kicker" data-caret={caret(`docs::${entry.id}::kicker`, lang)}>{entry.data.kicker}</p>}
-    <h1 data-caret={caret(`docs::${entry.id}::title`, lang)}>{entry.data.title}</h1>
+    <div class="doc-title">
+      <h1 data-caret={caret(`docs::${entry.id}::title`, lang)}>{entry.data.title}</h1>
+      {/* The one line of script on the site: the browser's own print dialog (also "save as PDF"). */}
+      <button class="print-btn" type="button" onclick="window.print()">{t.print}</button>
+    </div>
 
     {
       floors.length > 0 && (

@@ -94,6 +94,11 @@ export async function openBrowser(port = PORT) {
       writeFileSync(file, Buffer.from(png.result.data, 'base64'));
       return file;
     },
+    /** The page as an A4 PDF, printed the way a person does it: background graphics off. */
+    async pdf() {
+      const res = await send('Page.printToPDF', { printBackground: false, preferCSSPageSize: true });
+      return Buffer.from(res.result.data, 'base64');
+    },
     async close() { try { ws.close(); } catch {} exit(); process.removeListener('exit', exit); },
   };
   return b;

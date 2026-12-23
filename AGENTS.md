@@ -217,6 +217,10 @@ Eine eigene „Anfrage Wohnung“-Sektion gab es kurz und wurde als redundant en
 - **Keine Redundanz:** keine Brotkrumen, auf Anhang-Seiten keine Liste der anderen Seiten (das Menü reicht).
 - **Breiten in Stufen, nicht in vw** (Eigentümer, 22.12.): Müllordnung unter 340 px 1 Kachel je Reihe, ab 340 2, ab 600 3 (Haus darüber,
   genau 2 Kacheln breit), ab 1000 Haus neben den Sammelstellen. Menü ab 1100 einzeilig, darunter Links als eine wischbare Zeile.
+- **Drucken / PDF** (Eigentümer, 22.12.): `styles/print.css`, A4. Knopf „Drucken“ neben dem Titel jeder Dokumentseite (`window.print()` —
+  die einzige Zeile Script der Site). Gedruckt wird ohne Menü, Knöpfe und Entwurf-Hinweis, mit Farben, Adresse und einem **QR-Code zur
+  selben Seite** (`PrintHead.astro`, beim Build als SVG gezeichnet, Adresse = canonical). Müll- und Parkplatzordnung = genau ein Blatt;
+  `pnpm verify` zählt die Blätter (`print.maxSheets`).
 - **Zweite Sprache: Rumänisch** (Eigentümer, 22.12.) unter `/ro/…`, gleiche Slugs; der Sprachwechsel „De / Ro“ steht im Kopf jeder Seite (aktive Sprache unterstrichen).
   Deutsch ist die Quelle. `src/content/ro/<collection>/<id>.md` enthält **nur** übersetzte Felder und den übersetzten Rumpf —
   Adressen, Koordinaten, Icons, Reihenfolge kommen immer aus der deutschen Datei. Feste Wörter der Vorlagen: `ui` in `lib/i18n.ts`.
@@ -286,6 +290,7 @@ src/
   components/WasteGuide.astro ← Müllordnung: Haus + Öffentliche Sammelstellen (Kacheln), darunter Fotos „So nicht“
   components/BinCard.astro    ← eine Kachel: Bild, Name, Entfernung, 3 Beispiele, Tipp; offen: Weg, ✗, Zeiten
   components/RouteLink.astro  ← Link „→ 150 m“ (Fußweg im Stadtplan); Rechnung in lib/places.ts
+  components/PrintHead.astro  ← Kopf der gedruckten Seite: Name, Adresse, QR-Code
   components/Icon.astro       ← 3D-Icon auf App-Kachel (astro:assets) — nur die 3D-Icons
   components/Mark.astro       ← kleines Linien-Zeichen auf der Nano-Kachel — die vier Glyphen aus lib/icons.ts
   assets/icons/*.webp         ← die 3D-Icons (512×512, transparent, normalisiert) — Quelle für den Build

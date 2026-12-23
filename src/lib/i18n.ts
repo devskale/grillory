@@ -63,6 +63,8 @@ export const ui = {
     contact: 'Kontakt',
     mainNav: 'Hauptnavigation',
     toTop: 'Nach oben',
+    print: 'Drucken',
+    thisPageOnline: 'Seite online',
     translationNote: '',
     annexes: 'Anhänge',
     floors: (floors: number, flats: number) =>
@@ -92,6 +94,8 @@ export const ui = {
     contact: 'Contact',
     mainNav: 'Meniu principal',
     toTop: 'Sus',
+    print: 'Tipărire',
+    thisPageOnline: 'Pagina online',
     translationNote: 'Traducere. Este valabilă versiunea în limba germană.',
     annexes: 'Anexe',
     floors: (floors: number, flats: number) =>

@@ -1,0 +1,213 @@
+/* Print / PDF — A4, for the notice board: no menu, no buttons, colours kept (browsers drop them by
+   default), nothing cut in two. Everything is in rem, so one font size on :root scales the page.
+   Page counts are checked by pnpm verify (fixtures/verify.json, "print"). */
+.print-head {
+  display: none;
+}
+.print-btn {
+  padding: var(--s2) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.doc-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--s4);
+}
+
+@page {
+  size: A4;
+  margin: 10mm 12mm;
+}
+@media print {
+  :root {
+    font-size: 13.5px;
+    --paper: #fff;
+    --block: var(--s6);
+    --space: var(--s5);
+    --after-h1: var(--s4);
+    --after-h2: var(--s3);
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    background: #fff;
+  }
+  .nav,
+  .draft-note,
+  .skip-link,
+  .print-btn,
+  .btn-row,
+  .bird,
+  .doc-annex,
+  .footer-id,
+  .footer-meta > :not(.translation-note) {
+    display: none !important;
+  }
+  .container,
+  .doc {
+    max-width: none !important;
+    padding-inline: 0;
+  }
+
+  .print-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: -13mm; /* the page title stands beside the QR code, not under it */
+  }
+  .print-head .brand-sub {
+    margin-left: var(--s2);
+  }
+  .print-head p {
+    margin: var(--s1) 0 0;
+  }
+  .print-qr {
+    width: 24mm;
+    margin: 0;
+    text-align: center;
+  }
+  .print-qr svg {
+    display: block;
+    width: 100%;
+  }
+  .print-qr figcaption {
+    margin-top: var(--s1);
+    font-size: 0.7rem;
+    line-height: 1.2;
+  }
+
+  .doc-title,
+  .doc > .kicker {
+    padding-right: 30mm;
+  }
+  .doc-lead {
+    margin-top: var(--s3);
+  }
+
+  /* Page breaks: a heading stays with its text, a card or photo is never cut */
+  h1,
+  h2,
+  h3,
+  .kicker,
+  .section-head {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  p,
+  li,
+  .zone,
+  .bin,
+  .rules,
+  .faq,
+  .doc-link,
+  .contact-card,
+  .contact-grid,
+  .floor-row,
+  .footer {
+    break-inside: avoid;
+  }
+
+  .doc {
+    padding-block: 0;
+  }
+  .doc-body,
+  .rules + .doc-body {
+    margin-top: var(--s5);
+  }
+  .rules {
+    margin-top: var(--s5);
+  }
+  /* Müllordnung: one sheet for the wall, with some room to spare (other browsers, other printers) */
+  :root:has(.waste) {
+    font-size: 13px;
+  }
+  .waste {
+    --roof: 1.1rem;
+    gap: var(--s3);
+  }
+  .zone > h2 {
+    margin-bottom: var(--s2);
+  }
+  .bin {
+    padding-block: var(--s2);
+  }
+  .doc-main .doc-body > * {
+    max-width: none;
+  }
+  .dont-photo img {
+    aspect-ratio: 2;
+  }
+  .doc-main > .rules + .doc-body {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .footer {
+    padding-block: var(--s4) 0;
+  }
+
+  /* Home: the picture smaller, every answer open, the contact block dark on white */
+  .hero {
+    padding-block: 15mm 0;
+  }
+  .section-head {
+    margin-bottom: var(--s3);
+  }
+  .hero-picture img {
+    width: auto;
+    max-height: 60mm;
+  }
+  .section--soft {
+    background: none;
+  }
+  details.faq > :not(summary) {
+    display: block;
+  }
+  details.faq::details-content {
+    display: block;
+    content-visibility: visible;
+    height: auto;
+  }
+  .faq,
+  .faq > *,
+  .doc-link,
+  .doc-sub {
+    margin-block: 0 !important;
+    padding: var(--s1) 0 !important;
+  }
+  .faq summary {
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .doc-sub a,
+  .floor-row,
+  .contact-card {
+    padding-block: var(--s2) !important;
+    padding-left: 0 !important;
+  }
+  .section--accent {
+    background: none;
+    --on-accent: var(--ink);
+    color: var(--ink);
+  }
+  .contact-card {
+    background: none;
+  }
+  /* The contacts stand right above — not twice on one sheet */
+  body:has(.hero) .footer-contact {
+    display: none;
+  }
+}
