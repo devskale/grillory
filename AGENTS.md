@@ -148,6 +148,7 @@ eigenen `<span class="contact-label">` davor — sonst speichert ein Klick das L
 
 - Hausverwaltung: **seit 2001**, und zwar **ausschließlich für dieses Haus** — es gibt keine anderen Objekte.
   Texte dürfen also nicht wie eine Verwaltung klingen, die neue Mandate sucht (keine „Leistungen für Eigentümer“-Werbung).
+- Hausverwaltung und Hausbesitzer sind **dieselben** (Eigentümer, 23.12.2026) — keine Texte, die beide trennen.
 - Haus: **Grillgasse 22, 1110 Wien** (Postleitzahl laut Stadtmessungsamt Wien bestätigt).
 - **Eckhaus, sieben Wohnungen:** Erdgeschoß 1, 2, 3; Obergeschoß 11, 12, 13, 14
   (`src/content/floors/`, angezeigt auf der Seite `/das-haus/`).
@@ -191,9 +192,9 @@ Eine eigene „Anfrage Wohnung“-Sektion gab es kurz und wurde als redundant en
   `lead` ist der Einleitungssatz unter dem Titel; `guide: waste` rendert die Trenn-Hilfe aus
   `content/waste/` zwischen Lead und Text (`WasteGuide.astro`) — in zwei Bereichen nach dem Feld `home`.
 - **Der Text ist der Markdown-Rumpf** (Absätze, Überschriften ab `##`, Listen, **fett**) und im
-  Editor direkt editierbar. Inhaltlicher Startpunkt der Hausordnung: Struktur nach dem Vorbild
-  von Wiener Wohnen (Einleitung, Wohnung, gemeinsame Räume, Ruhe, Müll, WC/Wasser, Brandschutz,
-  Keller/Dachboden, Fahrzeuge, Tiere, Schlüssel, Zutritt, Einhaltung), eigene Formulierung.
+  Editor direkt editierbar. **Hausordnung so einfach wie irgend möglich**
+  (Eigentümer, 23.12.): kurze Stichworte, „uns“ statt „die Hausverwaltung“, keine Amtssprache, gedruckt höchstens 2 Blatt.
+  Bei „Tiere“ muss die Ausnahme für übliche Kleintiere ausdrücklich dastehen, sonst kann die Erlaubnis-Regel ungültig sein (OGH 2 Ob 73/10i).
 - **Neue Seite:** Datei anlegen oder im Studio („Seiten“ → neu). Danach den Editor neu starten
   (`pnpm cms:stop && pnpm dev:cms`) — der Daemon lädt neue Routen und Collections nicht nach.
 - Die Startseite listet die obersten Seiten samt Anhängen im Block „Hausordnung“ (`docsTitle`,
