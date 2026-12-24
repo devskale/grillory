@@ -141,8 +141,9 @@
     margin-bottom: var(--s2);
   }
   .bin {
-    padding-block: var(--s2);
+    padding-block: var(--s3);
   }
+  .doc-main .doc-body,
   .doc-main .doc-body > * {
     max-width: none;
   }

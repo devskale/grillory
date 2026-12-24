@@ -222,6 +222,7 @@ Eine eigene „Anfrage Wohnung“-Sektion gab es kurz und wurde als redundant en
   die einzige Zeile Script der Site). Gedruckt wird ohne Menü, Knöpfe und Entwurf-Hinweis, mit Farben, Adresse und einem **QR-Code zur
   selben Seite** (`PrintHead.astro`, beim Build als SVG gezeichnet, Adresse = canonical). Müll- und Parkplatzordnung = genau ein Blatt;
   `pnpm verify` zählt die Blätter (`print.maxSheets`).
+  Fertige Aushänge der Müllordnung (de/ro, QR auf Pages; Blatt 2 = Karte der Sammelstellen, `lib/map-sheet.mjs`, Grundkarte basemap.at — Quellenangabe muss draufbleiben) liegen in `docs/pdf/`: nach jeder Änderung daran `pnpm pdf` (baut `dist/` mit Pages-Adresse) und mit-committen.
 - **Zweite Sprache: Rumänisch** (Eigentümer, 22.12.) unter `/ro/…`, gleiche Slugs; der Sprachwechsel „De / Ro“ steht im Kopf jeder Seite (aktive Sprache unterstrichen).
   Deutsch ist die Quelle. `src/content/ro/<collection>/<id>.md` enthält **nur** übersetzte Felder und den übersetzten Rumpf —
   Adressen, Koordinaten, Icons, Reihenfolge kommen immer aus der deutschen Datei. Feste Wörter der Vorlagen: `ui` in `lib/i18n.ts`.
