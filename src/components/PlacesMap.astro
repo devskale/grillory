@@ -1,0 +1,72 @@
+---
+// PlacesMap — the map of the Müllordnung: the house, the nearest public bins as numbers, and beside it
+// the same numbers with name, address and the link to the walking route. The map is a picture of our
+// own (lib/map.ts): nothing is loaded from others. Not printed — the poster (docs/pdf/) has its own sheet.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Icon from '@components/Icon.astro';
+import RouteLink from '@components/RouteLink.astro';
+import base from '../assets/map/sammelstellen.webp';
+import { cleanText } from '@lib/clean';
+import { langOf, localizeAll, ui } from '@lib/i18n';
+import type { IconName } from '@lib/icons';
+import { onMap } from '@lib/map';
+import { HOME, shownPlaces, type Place } from '@lib/places';
+
+const lang = langOf(Astro.url);
+const t = ui[lang];
+const bins = (await localizeAll(await getCollection('waste'), lang)).sort((a, b) => a.data.order - b.data.order);
+
+// Bins at the same address share one number
+const spots: { place: Place; bins: typeof bins; at?: { x: number; y: number }; nr?: number }[] = [];
+for (const bin of bins) {
+  const place = shownPlaces(bin)[0];
+  if (!place?.to) continue;
+  const same = spots.find((s) => String(s.place.to) === String(place.to));
+  if (same) same.bins.push(bin);
+  else spots.push({ place, bins: [bin], at: onMap(place.to) });
+}
+spots.sort((a, b) => a.place.metres! - b.place.metres!);
+spots.filter((s) => s.at).forEach((s, i) => (s.nr = i + 1));
+const names = (s: (typeof spots)[number]) => s.bins.map((b) => cleanText(b.data.title)).join(', ');
+const pos = (at?: { x: number; y: number }) => `left:${at?.x.toFixed(2)}%;top:${at?.y.toFixed(2)}%`;
+const home = onMap(HOME);
+---
+
+<section class="places" aria-labelledby="karte">
+  <h2 id="karte">{t.map}</h2>
+  <div class="places-grid">
+    <figure class="places-map">
+      <div class="places-picture">
+      <Image src={base} alt={t.mapAlt} widths={[480, 800, 1200, 1488]} sizes="(min-width: 1000px) 760px, 100vw" />
+      <div aria-hidden="true">
+        {spots.filter((s) => s.at).map((s) => (
+          <span class="places-pin" style={pos(s.at)}>
+            <b class="places-nr">{s.nr}</b>
+            <span class="places-label">
+              {s.bins.map((b) => <Icon name={cleanText(b.data.icon) as IconName} size={28} />)}
+              {names(s)}
+            </span>
+          </span>
+        ))}
+        {home && <b class="places-home" style={pos(home)}>22</b>}
+      </div>
+      </div>
+      <figcaption>Grundkarte: <a href="https://basemap.at" target="_blank" rel="noopener">basemap.at</a></figcaption>
+    </figure>
+    <ol class="places-list">
+      {spots.map((s) => (
+        <li>
+          <b class:list={['places-nr', !s.nr && 'places-nr--off']} aria-hidden="true">{s.nr ?? '↖'}</b>
+          <div>
+            <strong>{names(s)}</strong>
+            <span>{[s.place.label, s.place.address].filter(Boolean).join(', ')}</span>
+            {s.bins.some((b) => b.data.mobile) && <span>{cleanText(s.bins[0].data.tip ?? '')}</span>}
+            {!s.at && <span>{t.offMap}</span>}
+          </div>
+          <RouteLink place={s.place} short />
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

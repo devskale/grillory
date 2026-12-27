@@ -30,6 +30,7 @@ Hausordnung, Müll, Parken und Kontakt. So einfach wie möglich, auf Deutsch und
 ## Was sie ausmacht
 
 - **Wenig Text.** Bilder, ✓ und ✗ statt langer Sätze.
+- **Karte.** Die nächsten Sammelstellen mit Fußweg, ohne fremde Dienste einzubetten.
 - **Zum Aushängen.** „Drucken“ macht ein sauberes A4-Blatt, mit QR-Code zur Seite.
 - **Für jedes Gerät.** Vom kleinen Handy bis zum großen Bildschirm.
 - **Privat.** Keine Cookies, keine Statistik, keine fremden Schriften. Nicht für Suchmaschinen.

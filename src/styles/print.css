@@ -40,6 +40,15 @@
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+    /* PDF viewers draw soft shadows as grey boxes */
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+  }
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    filter: none !important;
   }
   body {
     background: #fff;
@@ -51,6 +60,7 @@
   .btn-row,
   .bird,
   .doc-annex,
+  .places,
   .footer-id,
   .footer-meta > :not(.translation-note) {
     display: none !important;

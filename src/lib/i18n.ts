@@ -83,6 +83,9 @@ export const ui = {
     notLikeThis: 'So nicht',
     not: 'Nicht',
     wayTo: 'Weg zu',
+    map: 'Karte',
+    mapAlt: 'Karte: Grillgasse 22 und die nächsten öffentlichen Sammelstellen',
+    offMap: 'Nicht auf der Karte',
   },
   ro: {
     htmlLang: 'ro',
@@ -114,5 +117,8 @@ export const ui = {
     notLikeThis: 'Așa nu',
     not: 'Nu',
     wayTo: 'Drumul până la',
+    map: 'Hartă',
+    mapAlt: 'Hartă: Grillgasse 22 și cele mai apropiate puncte publice de colectare',
+    offMap: 'Nu este pe hartă',
   },
 } satisfies Record<Lang, Record<string, unknown>>;

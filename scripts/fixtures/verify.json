@@ -76,6 +76,7 @@
       ".bin-mobile",
       ".dont",
       ".faq",
+      ".places-list li",
       ".doc-link",
       ".contact-card",
       ".floor-row",

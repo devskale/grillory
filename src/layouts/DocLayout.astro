@@ -73,6 +73,7 @@ const apartmentCount = floors.reduce((n, f) => n + f.data.wohnungen.length, 0);
         <slot />
       </div>
     </div>
+    <slot name="after" />
 
     {
       annexes.length > 0 && (

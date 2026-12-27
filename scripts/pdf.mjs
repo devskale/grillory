@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openBrowser } from './lib/browser.mjs';
-import { addMapSheet } from './lib/map-sheet.mjs';
+import { addMapSheet, addPosterLayout } from './lib/poster.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const env = { ...process.env, BASE: '/grillory', SITE_URL: 'https://devskale.github.io' };
@@ -33,9 +33,13 @@ try {
   await browser.viewport({ width: 1280, mobile: false });
   for (const [lang, prefix] of [['de', ''], ['ro', 'ro/']]) {
     await browser.goto(`http://127.0.0.1:${server.address().port}/grillory/${prefix}hausordnung/muellordnung/`);
+    await addPosterLayout(browser);
     await addMapSheet(browser, lang);
     const file = `docs/pdf/muellordnung-${lang}.pdf`;
-    writeFileSync(join(root, file), await browser.pdf());
+    const pdf = await browser.pdf();
+    const sheets = (pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length;
+    if (sheets !== 2) throw new Error(`${file}: ${sheets} sheets, expected 2 — text too long for the poster (scripts/lib/poster.mjs)`);
+    writeFileSync(join(root, file), pdf);
     console.log(`✓ ${file}`);
   }
 } finally {

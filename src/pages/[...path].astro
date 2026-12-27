@@ -3,6 +3,7 @@
 // Paths come from src/content/docs/ (filename = slug, `parent` = parent slug).
 import { render } from 'astro:content';
 import DocLayout from '@layouts/DocLayout.astro';
+import PlacesMap from '@components/PlacesMap.astro';
 import WasteGuide from '@components/WasteGuide.astro';
 import { getDocs } from '@lib/content';
 import { cleanText } from '@lib/clean';
@@ -24,4 +25,5 @@ const guide = doc.entry.data.guide ? cleanText(doc.entry.data.guide) : undefined
 <DocLayout doc={doc}>
   {guide === 'waste' && <WasteGuide slot="guide" />}
   <Content />
+  {guide === 'waste' && <PlacesMap slot="after" />}
 </DocLayout>
